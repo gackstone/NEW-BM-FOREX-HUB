@@ -365,7 +365,13 @@ export async function initDatabase(): Promise<IDatabase | null> {
       'ALTER TABLE subscriptions ADD COLUMN payment_id TEXT',
       'ALTER TABLE subscriptions ADD COLUMN granted_by TEXT',
       'ALTER TABLE subscriptions ADD COLUMN notes TEXT',
-      'ALTER TABLE subscriptions ADD COLUMN username TEXT'
+      'ALTER TABLE subscriptions ADD COLUMN username TEXT',
+      'CREATE TABLE IF NOT EXISTS bot_signals (id TEXT PRIMARY KEY, signal_id TEXT UNIQUE NOT NULL, ticket INTEGER, symbol TEXT NOT NULL, canonical_symbol TEXT NOT NULL, direction TEXT NOT NULL, strategy_name TEXT NOT NULL, timeframe TEXT NOT NULL DEFAULT \'M15\', entry_price REAL NOT NULL, current_price REAL, stop_loss REAL NOT NULL, initial_sl REAL, take_profit REAL NOT NULL, tp1 REAL, tp2 REAL, tp3 REAL, rr_ratio REAL NOT NULL DEFAULT 2.0, confidence REAL NOT NULL DEFAULT 85.0, risk_usd REAL, risk_pct REAL, lot_size REAL DEFAULT 0.01, floating_pnl REAL DEFAULT 0.0, realized_pnl REAL, lifecycle_status TEXT NOT NULL DEFAULT \'PUBLISHED\', break_even_status TEXT NOT NULL DEFAULT \'INACTIVE\', break_even_price REAL, locked_profit_usd REAL DEFAULT 0.0, trailing_status TEXT NOT NULL DEFAULT \'INACTIVE\', trailing_sl_price REAL, trailing_distance REAL, exit_price REAL, exit_reason TEXT, instance_id TEXT, raw_payload_json TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, closed_at TEXT)',
+      'CREATE INDEX IF NOT EXISTS idx_bot_signals_symbol ON bot_signals(symbol)',
+      'CREATE INDEX IF NOT EXISTS idx_bot_signals_canonical ON bot_signals(canonical_symbol)',
+      'CREATE INDEX IF NOT EXISTS idx_bot_signals_status ON bot_signals(lifecycle_status)',
+      'CREATE INDEX IF NOT EXISTS idx_bot_signals_ticket ON bot_signals(ticket)',
+      'CREATE INDEX IF NOT EXISTS idx_bot_signals_created ON bot_signals(created_at DESC)'
     ];
     for (const sql of safeMigrations) {
       try {

@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { BotService } from '../services/bot.service';
 import { requireUserAuth, AuthenticatedRequest, logAuditEvent } from '../middlewares/auth.middleware';
 import { getDatabaseAsync } from '../db/db';
+import { LiveSignalGridService } from '../services/liveSignalGrid.service';
 
 const router = Router();
 
@@ -529,6 +530,14 @@ router.post('/events/sync', requireAgentAuth, async (req: any, res) => {
           [uuidv4(), userId, instanceId, ev.eventType || 'event', JSON.stringify(ev.payload || {}), dedupId]
         );
         inserted++;
+
+        // Synchronize trading signals directly to Live Signal Grid
+        if (ev.payload && (ev.eventType || '').match(/trade|setup|breakeven|target|stoploss|partial|order/i)) {
+          LiveSignalGridService.recordBotEvent(ev.eventType, {
+            ...ev.payload,
+            instance_id: instanceId
+          }).catch(() => {});
+        }
       } catch {}
     }
 
