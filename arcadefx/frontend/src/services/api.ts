@@ -2148,6 +2148,21 @@ class ApiClient {
   async getCongressionalDisclosures() {
     return this.request('/intelligence/disclosures/congress');
   }
+
+  // ==========================================
+  // Live Signal Grid
+  // ==========================================
+  async getLiveSignals(force = false) {
+    return this.request(`/signals/grid${force ? '?force=true' : ''}`);
+  }
+
+  async getSignalsHistory() {
+    return this.request('/signals/history');
+  }
+
+  async getSignalSpotlight(symbol: string) {
+    return this.request(`/signals/spotlight/${encodeURIComponent(symbol)}`);
+  }
 }
 
 export const api = new ApiClient();

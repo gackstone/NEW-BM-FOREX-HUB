@@ -52,6 +52,7 @@ const MacroCalendarPage = lazy(() => import('./pages/MacroCalendarPage').then(m 
 const CurrencyStrengthPage = lazy(() => import('./pages/CurrencyStrengthPage').then(m => ({ default: m.CurrencyStrengthPage })));
 const SecTrackerPage = lazy(() => import('./pages/SecTrackerPage').then(m => ({ default: m.SecTrackerPage })));
 const ContactCommunityPage = lazy(() => import('./pages/ContactCommunityPage').then(m => ({ default: m.ContactCommunityPage })));
+const LiveSignalGridPage = lazy(() => import('./pages/LiveSignalGridPage').then(m => ({ default: m.LiveSignalGridPage })));
 
 const RouteLoadingFallback: React.FC = () => (
   <div className="min-h-[60vh] flex items-center justify-center text-content-muted text-xs font-mono">
@@ -142,6 +143,8 @@ export const App: React.FC = () => {
           >
             {/* Core Product Pillars */}
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/signals" element={<LiveSignalGridPage />} />
+            <Route path="/signal-grid" element={<Navigate to="/signals" replace />} />
             <Route path="/billing" element={<BillingHistoryPage />} />
             <Route path="/subscription" element={<Navigate to="/billing" replace />} />
             <Route path="/kyc" element={<KYCPage />} />

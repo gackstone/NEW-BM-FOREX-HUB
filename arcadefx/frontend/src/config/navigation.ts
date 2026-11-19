@@ -15,7 +15,8 @@ import {
   Zap,
   Layers,
   CreditCard,
-  Users
+  Users,
+  Activity
 } from 'lucide-react';
 import { BOT_NAME } from './appConfig';
 
@@ -38,6 +39,7 @@ export interface NavGroupConfig {
 
 export const PRIMARY_NAV_ITEMS: NavItemConfig[] = [
   { id: 'dashboard', name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
+  { id: 'signals', name: 'Live Signal Grid', to: '/signals', icon: Activity },
   { id: 'journal', name: 'Trading Journal', to: '/journal', icon: BookOpen },
   { id: 'charts', name: 'Charts', to: '/charts', icon: TrendingUp },
   { id: 'order-book', name: 'Order Book Intelligence', to: '/order-book', icon: Layers },
@@ -54,8 +56,9 @@ export const MARKET_INTEL_GROUP: NavGroupConfig = {
   id: 'market-intel',
   name: 'Market Intelligence',
   icon: TrendingUp,
-  basePaths: ['/charts', '/order-book', '/macro-calendar', '/currency-strength', '/sec-tracker'],
+  basePaths: ['/signals', '/charts', '/order-book', '/macro-calendar', '/currency-strength', '/sec-tracker'],
   items: [
+    { id: 'signals', name: 'Live Signal Grid', to: '/signals', icon: Activity },
     { id: 'charts', name: 'Charts', to: '/charts', icon: TrendingUp },
     { id: 'order-book', name: 'Order Book Intelligence', to: '/order-book', icon: Layers },
     { id: 'macro-calendar', name: 'Economic Calendar', to: '/macro-calendar', icon: Calendar },

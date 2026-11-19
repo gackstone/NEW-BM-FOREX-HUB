@@ -37,6 +37,7 @@ import kycRoutes from './routes/kyc.routes';
 import emailRoutes from './routes/email.routes';
 import classesRoutes from './routes/classes.routes';
 import indicatorRoutes from './routes/indicator.routes';
+import signalsRoutes from './routes/signals.routes';
 
 const app = express();
 
@@ -192,7 +193,8 @@ const routePairs = [
   ['/kyc', kycRoutes],
   ['/email', emailRoutes],
   ['/classes', classesRoutes],
-  ['/indicators', indicatorRoutes]
+  ['/indicators', indicatorRoutes],
+  ['/signals', signalsRoutes]
 ] as const;
 
 routePairs.forEach(([prefix, router]) => {
