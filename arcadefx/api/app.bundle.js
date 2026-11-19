@@ -51137,7 +51137,15 @@ async function initDatabase() {
       "CREATE TABLE IF NOT EXISTS email_logs (id TEXT PRIMARY KEY, recipient_email TEXT NOT NULL, subject TEXT NOT NULL, provider TEXT NOT NULL, status TEXT NOT NULL, message_id TEXT, error TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
       "CREATE TABLE IF NOT EXISTS live_classes (id TEXT PRIMARY KEY, title TEXT NOT NULL, instructor TEXT NOT NULL, class_date TEXT NOT NULL, class_time TEXT NOT NULL, duration_minutes INTEGER NOT NULL DEFAULT 60, description TEXT, meeting_link TEXT NOT NULL, is_live INTEGER NOT NULL DEFAULT 0, meeting_ready INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
       "CREATE TABLE IF NOT EXISTS indicator_entitlements (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, tradingview_username TEXT, indicator_name TEXT NOT NULL, access_granted INTEGER NOT NULL DEFAULT 1, granted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, expires_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
-      "CREATE INDEX IF NOT EXISTS idx_indicator_user ON indicator_entitlements(user_id)"
+      "CREATE INDEX IF NOT EXISTS idx_indicator_user ON indicator_entitlements(user_id)",
+      "CREATE TABLE IF NOT EXISTS copy_traders (id TEXT PRIMARY KEY, user_id TEXT, full_name TEXT, email TEXT, subscription_plan TEXT DEFAULT 'copytrading', payment_reference TEXT, broker_name TEXT, mt5_login TEXT, mt5_password TEXT, mt5_server TEXT, notes TEXT, status TEXT DEFAULT 'Pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS elite_circle_enrollments (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, member_name TEXT NOT NULL, id_passport_number TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL, country TEXT NOT NULL, investment_amount REAL NOT NULL, currency TEXT NOT NULL DEFAULT 'USD', payment_reference TEXT, investment_start_date TEXT NOT NULL, expected_cycle_completion_date TEXT NOT NULL, terms_version TEXT NOT NULL DEFAULT '1.0', terms_content_hash TEXT NOT NULL, accepted INTEGER NOT NULL DEFAULT 1, accepted_at TEXT NOT NULL, notes TEXT, status TEXT NOT NULL DEFAULT 'ACTIVE', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS trading_signals (id TEXT PRIMARY KEY, symbol TEXT NOT NULL, direction TEXT NOT NULL, entry_price REAL NOT NULL, stop_loss REAL NOT NULL, take_profit_1 REAL NOT NULL, take_profit_2 REAL, timeframe TEXT DEFAULT 'H1', status TEXT NOT NULL DEFAULT 'ACTIVE', notes TEXT, dispatched_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, closed_at TEXT)",
+      "CREATE TABLE IF NOT EXISTS educational_articles (id TEXT PRIMARY KEY, title TEXT NOT NULL, slug TEXT, short_description TEXT, category TEXT DEFAULT 'General', article_content TEXT, status TEXT DEFAULT 'published', author TEXT DEFAULT 'BM Forex Hub', views INTEGER DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS featured_videos (id TEXT PRIMARY KEY, title TEXT NOT NULL, video_url TEXT NOT NULL, thumbnail_url TEXT, category TEXT DEFAULT 'General', status TEXT DEFAULT 'published', is_featured INTEGER DEFAULT 0, priority INTEGER DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS promotions (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, banner_url TEXT, button_text TEXT, button_link TEXT, start_date TEXT, end_date TEXT, status TEXT DEFAULT 'active', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS market_announcements (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, priority INTEGER DEFAULT 0, status TEXT DEFAULT 'published', button_text TEXT, button_link TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE TABLE IF NOT EXISTS contact_inquiries (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, subject TEXT, message TEXT NOT NULL, status TEXT DEFAULT 'NEW', notes TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_at TEXT)"
     ];
     for (const sql of safeMigrations) {
       try {
@@ -88841,8 +88849,8 @@ var SyncService = class {
 // src/buildInfo.ts
 var BUILD_INFO = {
   version: "1.0.6",
-  gitCommit: "4d50f987e56e91a6554e11ffa6fd8ec686ebfbd5",
-  buildTimestamp: "2026-11-19T11:29:04.243Z",
+  gitCommit: "f95a1f6281c7aef4ddb9b890f8c29747dedcd150",
+  buildTimestamp: "2026-11-19T11:41:24.382Z",
   environment: process.env.NODE_ENV || "production",
   sourceOrigin: "backend/src"
 };
@@ -92353,6 +92361,360 @@ router15.post("/subscriptions/revoke", requireUserAuth, requireAdmin, async (req
       details: { reason: reason || "Admin manual revocation" }
     });
     res.json({ success: true, message: "Subscription and trade entitlements revoked." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/copy-traders", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const copyTraders = await db.query("SELECT * FROM copy_traders ORDER BY created_at DESC");
+    res.json({ success: true, copyTraders });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/copy-traders", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { fullName, email, brokerName, mt5Login, mt5Password, mt5Server, plan, notes } = req.body;
+    if (!fullName || !email) {
+      return res.status(400).json({ error: "fullName and email are required." });
+    }
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    await db.run(
+      `INSERT INTO copy_traders (id, full_name, email, broker_name, mt5_login, mt5_password, mt5_server, subscription_plan, notes, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+      [id, fullName, email, brokerName || "", mt5Login || "", mt5Password || "", mt5Server || "", plan || "copytrading", notes || ""]
+    );
+    await logAuditEvent({
+      userId: req.user.userId,
+      action: "ADMIN_COPY_TRADER_GRANTED",
+      entityType: "COPY_TRADING",
+      entityId: id,
+      ipAddress: req.ip || req.socket.remoteAddress,
+      details: { email, brokerName }
+    });
+    res.json({ success: true, id, message: "Copy trading granted successfully." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.patch("/copy-traders/:id/status", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, notes } = req.body;
+    const db = await getDatabaseAsync();
+    await db.run("UPDATE copy_traders SET status = ?, notes = COALESCE(?, notes), updated_at = CURRENT_TIMESTAMP WHERE id = ?", [status, notes || null, id]);
+    res.json({ success: true, message: "Copy trader status updated." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/elite-enrollments", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const enrollments = await db.query("SELECT * FROM elite_circle_enrollments ORDER BY created_at DESC");
+    res.json({ success: true, enrollments });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/elite-enrollments", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { userId, memberName, idPassportNumber, phone, email, country, investmentAmount, currency, notes } = req.body;
+    if (!memberName || !email || !investmentAmount) {
+      return res.status(400).json({ error: "memberName, email, and investmentAmount are required." });
+    }
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    const targetUserId = userId || req.user.userId;
+    await db.run(
+      `INSERT INTO elite_circle_enrollments (id, user_id, member_name, id_passport_number, phone, email, country, investment_amount, currency, investment_start_date, expected_cycle_completion_date, terms_version, terms_content_hash, accepted, accepted_at, notes, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now', '+90 days'), '1.0', 'MANUAL_ADMIN_ENROLLMENT', 1, CURRENT_TIMESTAMP, ?, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+      [id, targetUserId, memberName, idPassportNumber || "PASSPORT_ADMIN_VERIFIED", phone || "", email, country || "GLOBAL", parseFloat(investmentAmount), currency || "USD", notes || ""]
+    );
+    await logAuditEvent({
+      userId: req.user.userId,
+      action: "ADMIN_ELITE_MEMBER_ENROLLED",
+      entityType: "ELITE_CIRCLE",
+      entityId: id,
+      ipAddress: req.ip || req.socket.remoteAddress,
+      details: { memberName, email, investmentAmount }
+    });
+    res.json({ success: true, id, message: "Elite Circle member enrolled successfully." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/signals", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const signals = await db.query("SELECT * FROM trading_signals ORDER BY created_at DESC");
+    res.json({ success: true, signals });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/signals", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { symbol, direction, entryPrice, stopLoss, takeProfit1, takeProfit2, timeframe, notes } = req.body;
+    if (!symbol || !direction || !entryPrice || !stopLoss || !takeProfit1) {
+      return res.status(400).json({ error: "symbol, direction, entryPrice, stopLoss, and takeProfit1 are required." });
+    }
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    await db.run(
+      `INSERT INTO trading_signals (id, symbol, direction, entry_price, stop_loss, take_profit_1, take_profit_2, timeframe, status, notes, dispatched_by, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, CURRENT_TIMESTAMP)`,
+      [id, symbol.toUpperCase(), direction.toUpperCase(), parseFloat(entryPrice), parseFloat(stopLoss), parseFloat(takeProfit1), takeProfit2 ? parseFloat(takeProfit2) : null, timeframe || "H1", notes || "", req.user.email || "Admin"]
+    );
+    await logAuditEvent({
+      userId: req.user.userId,
+      action: "ADMIN_SIGNAL_DISPATCHED",
+      entityType: "SIGNAL",
+      entityId: id,
+      ipAddress: req.ip || req.socket.remoteAddress,
+      details: { symbol, direction, entryPrice }
+    });
+    res.json({ success: true, id, message: "Trading signal broadcast successfully." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.patch("/signals/:id/status", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const db = await getDatabaseAsync();
+    await db.run("UPDATE trading_signals SET status = ?, closed_at = CURRENT_TIMESTAMP WHERE id = ?", [status, id]);
+    res.json({ success: true, message: "Signal status updated." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.delete("/signals/:id", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDatabaseAsync();
+    await db.run("DELETE FROM trading_signals WHERE id = ?", [id]);
+    res.json({ success: true, message: "Signal deleted." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/articles", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const articles = await db.query("SELECT * FROM educational_articles ORDER BY created_at DESC");
+    res.json({ success: true, articles });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/articles", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { title, slug, category, shortDescription, content } = req.body;
+    if (!title) return res.status(400).json({ error: "title is required." });
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    const cleanSlug = slug || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    await db.run(
+      `INSERT INTO educational_articles (id, title, slug, category, short_description, article_content, status, author, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'published', 'BM Forex Hub', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+      [id, title, cleanSlug, category || "Education", shortDescription || "", content || ""]
+    );
+    res.json({ success: true, id, message: "Article created successfully." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.delete("/articles/:id", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDatabaseAsync();
+    await db.run("DELETE FROM educational_articles WHERE id = ?", [id]);
+    res.json({ success: true, message: "Article removed." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/videos", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const videos = await db.query("SELECT * FROM featured_videos ORDER BY created_at DESC");
+    res.json({ success: true, videos });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/videos", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { title, videoUrl, category, isFeatured } = req.body;
+    if (!title || !videoUrl) return res.status(400).json({ error: "title and videoUrl are required." });
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    await db.run(
+      `INSERT INTO featured_videos (id, title, video_url, category, status, is_featured, created_at)
+       VALUES (?, ?, ?, ?, 'published', ?, CURRENT_TIMESTAMP)`,
+      [id, title, videoUrl, category || "Analysis", isFeatured ? 1 : 0]
+    );
+    res.json({ success: true, id, message: "Video added successfully." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.delete("/videos/:id", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDatabaseAsync();
+    await db.run("DELETE FROM featured_videos WHERE id = ?", [id]);
+    res.json({ success: true, message: "Video removed." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/announcements", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const announcements = await db.query("SELECT * FROM market_announcements ORDER BY created_at DESC");
+    res.json({ success: true, announcements });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/announcements", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { title, description, buttonText, buttonLink, priority } = req.body;
+    if (!title || !description) return res.status(400).json({ error: "title and description are required." });
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    await db.run(
+      `INSERT INTO market_announcements (id, title, description, button_text, button_link, priority, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'published', CURRENT_TIMESTAMP)`,
+      [id, title, description, buttonText || "", buttonLink || "", parseInt(priority, 10) || 0]
+    );
+    res.json({ success: true, id, message: "Announcement published successfully." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.delete("/announcements/:id", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDatabaseAsync();
+    await db.run("DELETE FROM market_announcements WHERE id = ?", [id]);
+    res.json({ success: true, message: "Announcement removed." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/contacts", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const contacts = await db.query("SELECT * FROM contact_inquiries ORDER BY created_at DESC");
+    res.json({ success: true, contacts });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.patch("/contacts/:id/status", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, notes } = req.body;
+    const db = await getDatabaseAsync();
+    await db.run("UPDATE contact_inquiries SET status = ?, notes = COALESCE(?, notes), resolved_at = CURRENT_TIMESTAMP WHERE id = ?", [status, notes || null, id]);
+    res.json({ success: true, message: "Contact inquiry updated." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/classes", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const classes = await db.query("SELECT * FROM live_classes ORDER BY class_date DESC, class_time DESC");
+    res.json({ success: true, classes });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/classes", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { title, instructor, classDate, classTime, durationMinutes, meetingLink, description } = req.body;
+    if (!title || !instructor || !classDate || !classTime || !meetingLink) {
+      return res.status(400).json({ error: "title, instructor, classDate, classTime, and meetingLink are required." });
+    }
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    await db.run(
+      `INSERT INTO live_classes (id, title, instructor, class_date, class_time, duration_minutes, meeting_link, description, is_live, meeting_ready, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 1, CURRENT_TIMESTAMP)`,
+      [id, title, instructor, classDate, classTime, parseInt(durationMinutes, 10) || 60, meetingLink, description || ""]
+    );
+    res.json({ success: true, id, message: "Live class scheduled successfully." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.delete("/classes/:id", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDatabaseAsync();
+    await db.run("DELETE FROM live_classes WHERE id = ?", [id]);
+    res.json({ success: true, message: "Class removed." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.get("/indicators", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const db = await getDatabaseAsync();
+    const entitlements = await db.query(
+      `SELECT e.*, u.email as user_email
+       FROM indicator_entitlements e
+       LEFT JOIN users u ON e.user_id = u.id
+       ORDER BY e.created_at DESC`
+    );
+    res.json({ success: true, entitlements });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.post("/indicators/grant", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { targetUserId, tradingviewUsername, indicatorName, durationDays } = req.body;
+    if (!tradingviewUsername) {
+      return res.status(400).json({ error: "tradingviewUsername is required." });
+    }
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    const userId = targetUserId || req.user.userId;
+    const indName = indicatorName || "BM_Quantum_Edge";
+    const days = parseInt(durationDays, 10) || 30;
+    await db.run(
+      `INSERT INTO indicator_entitlements (id, user_id, tradingview_username, indicator_name, access_granted, expires_at, created_at)
+       VALUES (?, ?, ?, ?, 1, datetime('now', '+' || ? || ' days'), CURRENT_TIMESTAMP)`,
+      [id, userId, tradingviewUsername, indName, days]
+    );
+    await logAuditEvent({
+      userId: req.user.userId,
+      action: "ADMIN_INDICATOR_ACCESS_GRANTED",
+      entityType: "INDICATOR",
+      entityId: id,
+      ipAddress: req.ip || req.socket.remoteAddress,
+      details: { tradingviewUsername, indicatorName: indName, days }
+    });
+    res.json({ success: true, id, message: `Access granted to TradingView user @${tradingviewUsername}` });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+router15.delete("/indicators/:id", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = await getDatabaseAsync();
+    await db.run("DELETE FROM indicator_entitlements WHERE id = ?", [id]);
+    res.json({ success: true, message: "Indicator entitlement revoked." });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

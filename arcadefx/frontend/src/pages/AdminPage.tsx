@@ -22,15 +22,44 @@ import {
   Mail,
   ShieldAlert,
   Send,
-  Trash2
+  Trash2,
+  Layers,
+  Award,
+  Zap,
+  BookOpen,
+  LineChart,
+  Video,
+  MessageSquare
 } from 'lucide-react';
 import { APP_NAME, BOT_NAME } from '../config/appConfig';
 import { AdminCryptoPaymentsTab } from '../components/admin/AdminCryptoPaymentsTab';
 import { SuspendUserModal } from '../components/admin/SuspendUserModal';
 import { DeleteUserModal } from '../components/admin/DeleteUserModal';
+import { AdminCopyTradersTab } from '../components/admin/AdminCopyTradersTab';
+import { AdminEliteEnrollmentsTab } from '../components/admin/AdminEliteEnrollmentsTab';
+import { AdminSignalsTab } from '../components/admin/AdminSignalsTab';
+import { AdminContentCmsTab } from '../components/admin/AdminContentCmsTab';
+import { AdminIndicatorsTab } from '../components/admin/AdminIndicatorsTab';
+import { AdminClassesTab } from '../components/admin/AdminClassesTab';
+import { AdminContactsTab } from '../components/admin/AdminContactsTab';
 
 export const AdminPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'instances' | 'audit' | 'support' | 'crypto-payments' | 'kyc' | 'email'>('overview');
+  const [activeTab, setActiveTab] = useState<
+    | 'overview'
+    | 'users'
+    | 'copy-traders'
+    | 'elites'
+    | 'signals'
+    | 'indicators'
+    | 'classes'
+    | 'content'
+    | 'contacts'
+    | 'crypto-payments'
+    | 'kyc'
+    | 'email'
+    | 'audit'
+    | 'support'
+  >('overview');
   const [adminData, setAdminData] = useState<any | null>(null);
   const [usersList, setUsersList] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
@@ -240,6 +269,13 @@ export const AdminPage: React.FC = () => {
         {[
           { id: 'overview', label: 'Fleet Health & Metrics', icon: Activity },
           { id: 'users', label: 'Users & Subscriptions', icon: Users },
+          { id: 'copy-traders', label: 'Copy Trading Accounts', icon: Layers },
+          { id: 'elites', label: 'Elite Circle Members', icon: Award },
+          { id: 'signals', label: 'Trading Signals Hub', icon: Zap },
+          { id: 'indicators', label: 'TradingView Indicators', icon: LineChart },
+          { id: 'classes', label: 'Live Mentorship Classes', icon: Video },
+          { id: 'content', label: 'CMS Articles & Videos', icon: BookOpen },
+          { id: 'contacts', label: 'Trader Support & Leads', icon: MessageSquare },
           { id: 'crypto-payments', label: 'Binance USDT Payments', icon: Wallet },
           { id: 'kyc', label: 'Didit KYC Verification', icon: ShieldAlert },
           { id: 'email', label: 'Email Campaigns (Resend)', icon: Mail },
@@ -636,6 +672,27 @@ export const AdminPage: React.FC = () => {
           </form>
         </div>
       )}
+
+      {/* TAB: COPY TRADING */}
+      {activeTab === 'copy-traders' && <AdminCopyTradersTab />}
+
+      {/* TAB: ELITE CIRCLE */}
+      {activeTab === 'elites' && <AdminEliteEnrollmentsTab />}
+
+      {/* TAB: SIGNALS */}
+      {activeTab === 'signals' && <AdminSignalsTab />}
+
+      {/* TAB: TRADINGVIEW INDICATORS */}
+      {activeTab === 'indicators' && <AdminIndicatorsTab />}
+
+      {/* TAB: LIVE MENTORSHIP CLASSES */}
+      {activeTab === 'classes' && <AdminClassesTab />}
+
+      {/* TAB: CMS CONTENT & ANNOUNCEMENTS */}
+      {activeTab === 'content' && <AdminContentCmsTab />}
+
+      {/* TAB: CONTACT INQUIRIES */}
+      {activeTab === 'contacts' && <AdminContactsTab />}
 
       {/* SUSPEND USER MODAL */}
       <SuspendUserModal
