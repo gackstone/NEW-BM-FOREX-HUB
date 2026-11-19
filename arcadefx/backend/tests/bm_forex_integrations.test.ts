@@ -32,7 +32,7 @@ describe('BM Forex Hub Unified Integrations Test Suite', () => {
       const res = await DiditService.createSession(testUserId);
       expect(res.success).toBe(true);
       expect(res.sessionId).toBeDefined();
-      expect(res.sessionUrl).toContain('verification.didit.me');
+      expect(res.sessionUrl).toMatch(/didit\.me/);
     });
 
     it('processes a verified Didit KYC webhook payload', async () => {

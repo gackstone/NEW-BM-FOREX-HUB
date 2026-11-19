@@ -48,12 +48,16 @@ app.use(helmet({
 
 // Dynamic CORS configuration for production and local development
 const allowedOrigins = [
+  'https://bmforexhub.exchange',
+  'https://www.bmforexhub.exchange',
+  'https://admin.bmforexhub.exchange',
   'https://alpha-coach-nine.vercel.app',
   'https://alpha-coach-pi.vercel.app',
   'https://alpha-coach.vercel.app',
   'https://www.arcadefx.live',
   'https://arcadefx.live',
   process.env.FRONTEND_URL,
+  process.env.APP_URL,
   'http://localhost:5173',
   'http://localhost:3000',
   'http://127.0.0.1:5173'

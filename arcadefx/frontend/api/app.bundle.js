@@ -88841,8 +88841,8 @@ var SyncService = class {
 // src/buildInfo.ts
 var BUILD_INFO = {
   version: "1.0.6",
-  gitCommit: "0a88394200cd09c85033cc1e90345218c3e190be",
-  buildTimestamp: "2026-11-19T10:58:54.754Z",
+  gitCommit: "4d50f987e56e91a6554e11ffa6fd8ec686ebfbd5",
+  buildTimestamp: "2026-11-19T11:29:04.243Z",
   environment: process.env.NODE_ENV || "production",
   sourceOrigin: "backend/src"
 };
@@ -112793,12 +112793,16 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false
 }));
 var allowedOrigins = [
+  "https://bmforexhub.exchange",
+  "https://www.bmforexhub.exchange",
+  "https://admin.bmforexhub.exchange",
   "https://alpha-coach-nine.vercel.app",
   "https://alpha-coach-pi.vercel.app",
   "https://alpha-coach.vercel.app",
   "https://www.arcadefx.live",
   "https://arcadefx.live",
   process.env.FRONTEND_URL,
+  process.env.APP_URL,
   "http://localhost:5173",
   "http://localhost:3000",
   "http://127.0.0.1:5173"
