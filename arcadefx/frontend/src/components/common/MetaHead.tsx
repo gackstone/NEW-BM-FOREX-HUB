@@ -12,8 +12,8 @@ interface MetaHeadProps {
   noIndex?: boolean;
 }
 
-const SITE_URL = 'https://alpha-coach-pi.vercel.app';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/arcade-fx-og.png`;
+const SITE_URL = 'https://bmforexhub.exchange';
+const DEFAULT_OG_IMAGE = `${SITE_URL}/BM-ForexHub-Logo-Circle.png`;
 
 export const MetaHead: React.FC<MetaHeadProps> = ({
   title,
@@ -29,7 +29,7 @@ export const MetaHead: React.FC<MetaHeadProps> = ({
   const canonicalUrl = `${SITE_URL}${currentPath === '/' ? '' : currentPath}`;
   const fullTitle = title.includes("Arcade Fx") || title.includes('Meta Coach')
     ? (title.includes('Meta Coach') ? title.replace(/Meta Coach/g, "Arcade Fx") : title)
-    : `${title} | Arcade Fx`;
+    : `${title} | BM Forex Hub`;
 
   return (
     <Helmet>
@@ -47,7 +47,7 @@ export const MetaHead: React.FC<MetaHeadProps> = ({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`} />
-      <meta property="og:site_name" content="Arcade Fx" />
+      <meta property="og:site_name" content="BM Forex Hub" />
 
       {/* Twitter Cards */}
       <meta name="twitter:card" content="summary_large_image" />

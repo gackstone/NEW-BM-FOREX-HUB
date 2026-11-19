@@ -175,7 +175,7 @@ export const BillingHistoryPage: React.FC = () => {
               </div>
             )}
             <p className="text-[10px] text-content-muted text-center lg:text-right">
-              Need assistance? Email billing@arcadefx.live
+              Need assistance? Email billing@bmforexhub.exchange
             </p>
           </div>
         </div>

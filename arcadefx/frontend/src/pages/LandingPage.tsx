@@ -37,7 +37,7 @@ import { BinanceUsdtCheckoutModal } from '../components/payments/BinanceUsdtChec
 const SOFTWARE_APPLICATION_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: "Arcade Fx",
+  name: "BM Forex Hub",
   operatingSystem: 'Windows, macOS, Linux, iOS, Android, Web',
   applicationCategory: 'FinanceApplication',
   offers: {
@@ -138,7 +138,7 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-background text-content-primary flex flex-col antialiased transition-colors duration-200">
       <MetaHead
-        title="Arcade Fx — Automated MT5 Trading Journal & Performance OS"
+        title="BM Forex Hub — Professional Forex Intelligence & MT5 Bot Management OS"
         description="Automated MetaTrader 5 trading journal, mathematical trade reconstruction, disciplined risk parameters, and grounded AI coaching."
         canonicalPath="/"
         structuredData={[SOFTWARE_APPLICATION_SCHEMA, getFAQSchema()]}
@@ -214,7 +214,7 @@ export const LandingPage: React.FC = () => {
                       <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
                     </div>
                     <span className="text-[11px] font-mono text-content-muted uppercase tracking-widest font-semibold">
-                      Arcade Fx OS v1.0.6
+                      BM Forex Hub OS v2.0.0
                     </span>
                   </div>
 
@@ -469,7 +469,7 @@ export const LandingPage: React.FC = () => {
               <span>Verified Track Record &amp; Empirical Transparency Policy</span>
             </div>
             <p className="text-xs sm:text-sm text-content-secondary leading-relaxed">
-              In accordance with strict transparency standards, Arcade Fx never publishes hypothetical, unverified, or cherry-picked marketing track records. Any performance figures shown in product documentation derive exclusively from verified, cryptographically signed MetaTrader 5 deal histories explicitly labelled with account mode (LIVE or DEMO), verification period, maximum peak-to-trough drawdown, and closed deal count.
+              In accordance with strict transparency standards, BM Forex Hub never publishes hypothetical, unverified, or cherry-picked marketing track records. Any performance figures shown in product documentation derive exclusively from verified, cryptographically signed MetaTrader 5 deal histories explicitly labelled with account mode (LIVE or DEMO), verification period, maximum peak-to-trough drawdown, and closed deal count.
             </p>
             <div className="pt-2 border-t border-border text-[11px] text-content-muted leading-normal flex items-start gap-2">
               <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />

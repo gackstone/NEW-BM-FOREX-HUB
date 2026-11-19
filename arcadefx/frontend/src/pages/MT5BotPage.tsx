@@ -582,7 +582,7 @@ export const MT5BotPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-1.5 font-medium">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-content-secondary">ArcadeFx Cloud:</span>
+                <span className="text-content-secondary">BM Forex Hub Cloud:</span>
                 <span className="font-bold text-profit">ONLINE</span>
               </div>
 
@@ -624,7 +624,7 @@ export const MT5BotPage: React.FC = () => {
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-content-primary">No MT5 Bot Instances Paired Yet</h3>
               <p className="text-xs text-content-muted max-w-md mx-auto">
-                Pair your Windows PC or VPS where MetaTrader 5 is installed. The ArcadeFX Companion App connects securely via outbound HTTPS to synchronize telemetry and receive safe controls.
+                Pair your Windows PC or VPS where MetaTrader 5 is installed. The BM Forex Hub Companion App connects securely via outbound HTTPS to synchronize telemetry and receive safe controls.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -712,7 +712,7 @@ export const MT5BotPage: React.FC = () => {
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-profit font-semibold">Recommended</span>
               </div>
               <p className="text-[11px] text-content-secondary leading-relaxed">
-                Launch the ArcadeFX Companion App, click <b>Pair Device</b> in the top navigation, and enter the 6-character code above.
+                Launch the BM Forex Hub Companion App, click <b>Pair Device</b> in the top navigation, and enter the 6-character code above.
               </p>
               <button
                 type="button"

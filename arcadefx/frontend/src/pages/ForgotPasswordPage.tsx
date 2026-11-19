@@ -38,8 +38,8 @@ export const ForgotPasswordPage: React.FC = () => {
     <AuthLayout
       title="RESET PASSWORD"
       subtitle="Enter your email to receive recovery instructions"
-      metaTitle="Forgot Password — Arcade Fx Trading OS"
-      metaDescription="Reset your Arcade Fx trading account password to regain access to your automated MT5 trade journals and performance metrics."
+      metaTitle="Forgot Password — BM Forex Hub Trading OS"
+      metaDescription="Reset your BM Forex Hub trading account password to regain access to your automated MT5 trade journals and performance metrics."
       canonicalPath="/forgot-password"
     >
       {/* Success Notification Card */}

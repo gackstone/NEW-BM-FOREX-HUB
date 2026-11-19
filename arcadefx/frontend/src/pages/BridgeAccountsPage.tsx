@@ -384,7 +384,7 @@ export const BridgeAccountsPage: React.FC = () => {
               }`}
             >
               <Bot className="w-3.5 h-3.5" />
-              <span>ArcadeFX Companion App</span>
+              <span>BM Forex Hub Companion App</span>
               <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                 selectedAppId === 'companion' ? 'bg-white/20 text-white' : 'bg-surface border border-border text-content-muted'
               }`}>
@@ -513,7 +513,7 @@ export const BridgeAccountsPage: React.FC = () => {
         <div className="p-4 rounded-2xl bg-surface border border-border flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
           <div className="flex items-center space-x-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-content-secondary font-sans">Arcade Fx Cloud:</span>
+            <span className="text-content-secondary font-sans">BM Forex Hub Cloud:</span>
             <span className="text-profit font-bold">ONLINE</span>
           </div>
 

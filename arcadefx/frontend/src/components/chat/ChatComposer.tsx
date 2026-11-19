@@ -63,7 +63,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         </button>
       </div>
       <p className="text-[10px] text-content-muted text-center mt-1.5 leading-tight">
-        ArcadeFx analyzes trading journals &amp; macro fundamentals. Educational, not financial advice.
+        BM Forex Hub analyzes trading journals &amp; macro fundamentals. Educational, not financial advice.
       </p>
     </div>
   );

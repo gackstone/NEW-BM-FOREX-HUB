@@ -80,7 +80,17 @@ export function normalizeApiError(err: any): NormalizedApiError {
   };
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
+function resolveApiBaseUrl(): string {
+  const envUrl = (import.meta.env.VITE_API_URL || '').trim();
+  if (typeof window !== 'undefined' && window.location.hostname && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    if (envUrl.includes('localhost') || envUrl.includes('127.0.0.1') || !envUrl) {
+      return '/api/v1';
+    }
+  }
+  return envUrl || '/api/v1';
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 const USE_CUSTOM_BACKEND = Boolean(API_BASE_URL && API_BASE_URL.trim() !== '');
 
 // ─── Session-Invalid State Machine ────────────────────────────────────────────
@@ -312,9 +322,9 @@ class ApiClient {
       const isHtml = text.includes('<html') || text.includes('<!DOCTYPE') || text.includes('DEPLOYMENT_NOT_FOUND');
       const isDeploymentNotFound = text.includes('DEPLOYMENT_NOT_FOUND');
       const cleanMessage = isDeploymentNotFound
-        ? 'The Arcade Fx backend service is temporarily deploying or updating. Please try again shortly.'
+        ? 'The BM Forex Hub backend service is temporarily deploying or updating. Please try again shortly.'
         : isHtml
-          ? 'Unable to reach the Arcade Fx backend service. Please check your connection or try again shortly.'
+          ? 'Unable to reach the BM Forex Hub backend service. Please check your connection or try again shortly.'
           : (text || response.statusText || 'Unable to communicate with the server.');
 
       data = {

@@ -68,7 +68,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             <Link
               to="/"
               className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl transition-transform hover:scale-[1.02]"
-              aria-label="Go to Arcade Fx home"
+              aria-label="Go to BM Forex Hub home"
             >
               <Logo size="md" variant="full" priority={true} />
             </Link>

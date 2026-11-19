@@ -61,8 +61,8 @@ export const RegisterPage: React.FC = () => {
     <AuthLayout
       title="SIGN UP"
       subtitle="Start automating your MetaTrader 5 performance journals"
-      metaTitle="Sign Up — Arcade Fx Trading OS"
-      metaDescription="Create your Arcade Fx account to automate MetaTrader 5 trade journaling, evaluate setup expectancies, and maintain psychological discipline."
+      metaTitle="Sign Up — BM Forex Hub Trading OS"
+      metaDescription="Create your BM Forex Hub account to automate MetaTrader 5 trade journaling, evaluate setup expectancies, and maintain psychological discipline."
       canonicalPath="/register"
     >
       {/* Error Message */}

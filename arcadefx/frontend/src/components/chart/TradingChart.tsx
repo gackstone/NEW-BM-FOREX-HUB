@@ -397,7 +397,10 @@ export const TradingChart: React.FC<TradingChartProps> = ({
 
     try {
       const baseUrl = import.meta.env.VITE_API_URL || "";
-      const streamUrl = `${baseUrl}/api/v1/forex/stream?symbol=${currentSymbol}`;
+      const apiBase = (typeof window !== 'undefined' && window.location.hostname && !['localhost', '127.0.0.1'].includes(window.location.hostname) && (baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')))
+        ? '/api/v1'
+        : (baseUrl.endsWith('/api/v1') ? baseUrl : `${baseUrl.replace(/\/api$/, '')}/api/v1`);
+      const streamUrl = `${apiBase}/forex/stream?symbol=${currentSymbol}`;
       eventSource = new EventSource(streamUrl);
 
       eventSource.onopen = () => {

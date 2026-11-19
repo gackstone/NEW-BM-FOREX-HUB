@@ -50,7 +50,7 @@ export const PairDevicePage: React.FC = () => {
     } else {
       setIsLoading(false);
       setError({
-        message: 'No pairing session provided in URL. Please initiate pairing from the ArcadeFX MT5 Bridge application.',
+        message: 'No pairing session provided in URL. Please initiate pairing from the BM Forex Hub MT5 Bridge application.',
         code: 'MISSING_SESSION_PARAM'
       });
     }
@@ -68,7 +68,7 @@ export const PairDevicePage: React.FC = () => {
         setRejected(true);
       } else if (data.status === 'EXPIRED') {
         setError({
-          message: 'This pairing session has expired (10-minute limit). Please restart the ArcadeFX MT5 Bridge to generate a fresh pairing link.',
+          message: 'This pairing session has expired (10-minute limit). Please restart the BM Forex Hub MT5 Bridge to generate a fresh pairing link.',
           code: 'PAIRING_SESSION_EXPIRED'
         });
       }
@@ -162,7 +162,7 @@ export const PairDevicePage: React.FC = () => {
             Authorize MT5 Desktop Bridge
           </h1>
           <p className="text-xs text-content-muted">
-            Connect your local MetaTrader 5 terminal to your Arcade Fx account
+            Connect your local MetaTrader 5 terminal to your BM Forex Hub account
           </p>
         </div>
 
@@ -174,7 +174,7 @@ export const PairDevicePage: React.FC = () => {
               <span>Authentication Required</span>
             </div>
             <p className="text-content-secondary">
-              Please sign in to your Arcade Fx account to authorize this MT5 Bridge device.
+              Please sign in to your BM Forex Hub account to authorize this MT5 Bridge device.
             </p>
             <Link
               to={`/login?redirect=${encodeURIComponent(`/pair?session=${sessionCode || ''}`)}`}
@@ -245,7 +245,7 @@ export const PairDevicePage: React.FC = () => {
             <div className="space-y-1">
               <h3 className="font-extrabold text-sm text-profit">Device Successfully Connected!</h3>
               <p className="text-content-secondary">
-                Your Arcade Fx MT5 Bridge is now paired and authorized. You can switch back to the desktop application to begin synchronizing your trading activity.
+                Your BM Forex Hub MT5 Bridge is now paired and authorized. You can switch back to the desktop application to begin synchronizing your trading activity.
               </p>
             </div>
             <div className="pt-2 flex flex-col gap-2">
@@ -303,7 +303,7 @@ export const PairDevicePage: React.FC = () => {
                 <span>Zero Broker Password Exposure</span>
               </div>
               <p className="text-[11px] text-content-secondary leading-relaxed">
-                Authorizing gives the local MT5 Bridge permission to send your read-only orders and deal histories to your private Arcade Fx journal.
+                Authorizing gives the local MT5 Bridge permission to send your read-only orders and deal histories to your private BM Forex Hub journal.
               </p>
             </div>
 

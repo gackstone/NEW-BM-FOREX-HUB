@@ -200,7 +200,7 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
                 </span>
               </div>
               <p className="text-[11px] text-content-secondary">
-                Direct wallet transfer to ArcadeFX receiving vault
+                Direct wallet transfer to BM Forex Hub receiving vault
               </p>
             </div>
           </div>

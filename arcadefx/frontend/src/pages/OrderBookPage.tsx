@@ -47,7 +47,17 @@ interface DOMData {
   pathOfLeastResistance: 'UP' | 'DOWN' | 'NEUTRAL';
 }
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+function resolveOrderBookApiBase(): string {
+  const envUrl = (import.meta.env.VITE_API_URL || '').trim();
+  if (typeof window !== 'undefined' && window.location.hostname && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    if (envUrl.includes('localhost') || envUrl.includes('127.0.0.1') || !envUrl) {
+      return '/api/v1';
+    }
+  }
+  return envUrl || '/api/v1';
+}
+
+const API_BASE = resolveOrderBookApiBase();
 
 export const OrderBookPage: React.FC = () => {
   const [symbol, setSymbol] = useState<string>('EURUSD');

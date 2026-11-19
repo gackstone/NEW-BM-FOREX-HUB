@@ -108,7 +108,7 @@ export const NotificationPermissionPrompt: React.FC = () => {
               </h3>
             </div>
             <p className="text-xs text-content-secondary leading-relaxed">
-              Enable notifications to receive important trading signals, executed trades, market updates, and critical system alerts even when ArcadeFX.live is running in the background.
+              Enable notifications to receive important trading signals, executed trades, market updates, and critical system alerts even when BM Forex Hub is running in the background.
             </p>
           </div>
         </div>

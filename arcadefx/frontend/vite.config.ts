@@ -12,6 +12,7 @@ export default defineConfig({
       includeAssets: [
         'favicon.ico',
         'favicon.png',
+        'BM-ForexHub-Logo-Circle.png',
         'logo.svg',
         'apple-touch-icon.png',
         'pwa-192x192.png',

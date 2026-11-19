@@ -314,7 +314,7 @@ export const MacroCalendarPage: React.FC = () => {
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
       <MetaHead
-        title="Live Economic Calendar & Macro Intelligence | ArcadeFX.live"
+        title="Live Economic Calendar & Macro Intelligence | BM Forex Hub"
         description="Institutional Forex economic calendar with live releases, actual vs consensus metrics, high-impact gold alerts, and central bank macro regime intelligence."
       />
 

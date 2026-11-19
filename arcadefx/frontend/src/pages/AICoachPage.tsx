@@ -151,8 +151,8 @@ export const AICoachPage: React.FC<AICoachPageProps> = ({ compact = false }) => 
   return (
     <div className="max-w-6xl mx-auto flex gap-6 lg:gap-8 min-h-[calc(100dvh-9rem)] animate-in fade-in duration-300">
       <MetaHead
-        title="ArcadeFx AI Trading Coach — Intelligent Journal Analysis & Forex Knowledge"
-        description="Interact with the ArcadeFx AI Trading Coach. Grounded in your MetaTrader 5 execution data, journal analytics, and deep forex knowledge."
+        title="BM Forex Hub AI Trading Coach — Intelligent Journal Analysis & Forex Knowledge"
+        description="Interact with the BM Forex Hub AI Trading Coach. Grounded in your MetaTrader 5 execution data, journal analytics, and deep forex knowledge."
       />
 
       {/* Desktop Side Rail */}
@@ -278,7 +278,7 @@ export const AICoachPage: React.FC<AICoachPageProps> = ({ compact = false }) => 
             <div className="flex items-center justify-between py-2 border-b border-border-subtle shrink-0">
               <div className="flex items-center space-x-2">
                 <div className="w-2 h-2 rounded-full bg-profit animate-pulse" />
-                <span className="text-xs font-bold text-content-primary">ArcadeFx AI Assistant</span>
+                <span className="text-xs font-bold text-content-primary">BM Forex Hub AI Assistant</span>
               </div>
               <button
                 type="button"

@@ -5,7 +5,17 @@
 import { supabase } from '../lib/supabase';
 import { CryptoPaymentConfig, CryptoInvoice, AdminCryptoStats } from '../types/cryptoPayment';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
+function resolveCryptoApiBase(): string {
+  const envUrl = (import.meta.env.VITE_API_URL || '').trim();
+  if (typeof window !== 'undefined' && window.location.hostname && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    if (envUrl.includes('localhost') || envUrl.includes('127.0.0.1') || !envUrl) {
+      return '/api/v1';
+    }
+  }
+  return envUrl || '/api/v1';
+}
+
+const API_BASE_URL = resolveCryptoApiBase();
 
 async function getAuthHeader(): Promise<Record<string, string>> {
   try {

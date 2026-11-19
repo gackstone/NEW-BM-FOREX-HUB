@@ -383,12 +383,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               }
             }}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-full flex items-center justify-center"
-            aria-label="Arcade Fx Dashboard"
+            aria-label="BM Forex Hub Dashboard"
           >
             <div className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[var(--sidebar-bg)] border border-[var(--sidebar-logo-ring)] flex items-center justify-center shadow-xs hover:scale-105 transition-all duration-200">
               <img
-                src="/brand/arcade-fx-badge.png"
-                alt="Arcade Fx"
+                src="/BM-ForexHub-Logo-Circle.png"
+                alt="BM Forex Hub"
                 width={26}
                 height={26}
                 className="w-6.5 h-6.5 object-contain"
@@ -492,13 +492,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             to="/dashboard"
             onClick={handleNavClick}
             className="flex items-center min-w-0 h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg group"
-            aria-label="Arcade Fx Dashboard"
+            aria-label="BM Forex Hub Dashboard"
           >
             <div className="w-[48px] h-full flex items-center justify-center shrink-0">
               <div className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-lg bg-surface-secondary border border-border flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform duration-150">
                 <img
-                  src="/brand/arcade-fx-badge.png"
-                  alt="Arcade Fx"
+                  src="/BM-ForexHub-Logo-Circle.png"
+                  alt="BM Forex Hub"
                   width={22}
                   height={22}
                   className="w-5.5 h-5.5 object-contain"
@@ -509,7 +509,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               </div>
             </div>
             <span className="sidebar-label font-heading font-extrabold text-[15px] tracking-tight text-content-primary whitespace-nowrap overflow-hidden truncate pl-1">
-              Arcade Fx
+              BM Forex Hub
             </span>
           </NavLink>
         </div>

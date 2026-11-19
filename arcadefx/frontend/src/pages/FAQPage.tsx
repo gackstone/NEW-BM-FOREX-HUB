@@ -85,8 +85,8 @@ export const FAQPage: React.FC = () => {
             </div>
             <p className="text-xs text-content-muted">
               Contact our engineering and trader support team at{' '}
-              <a href="mailto:support@arcadefx.io" className="text-brand-500 hover:underline font-semibold font-mono">
-                support@arcadefx.io
+              <a href="mailto:info@bmforexhub.exchange" className="text-brand-500 hover:underline font-semibold font-mono">
+                info@bmforexhub.exchange
               </a>
               . We reply within 24 hours.
             </p>

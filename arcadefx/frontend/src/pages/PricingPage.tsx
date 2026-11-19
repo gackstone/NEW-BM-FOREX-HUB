@@ -89,7 +89,7 @@ export const PricingPage: React.FC = () => {
         <section className="py-14 text-center px-4 max-w-4xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-extrabold border border-primary/20">
             <CreditCard className="w-3.5 h-3.5" />
-            <span>Official Commercial Catalog · ArcadeFX &amp; BM Forex Hub</span>
+            <span>Official Commercial Catalog · BM Forex Hub</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-content-primary">

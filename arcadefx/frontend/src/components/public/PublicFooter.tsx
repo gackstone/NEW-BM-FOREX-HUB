@@ -120,7 +120,7 @@ export const PublicFooter: React.FC = () => {
               Important Financial & Analytical Disclaimer
             </p>
             <p>
-              Arcade Fx is a software tool developed solely for trade recording, historical analysis, mathematical performance metrics, risk awareness, and personal journaling. Arcade Fx does not provide personalized investment advice, trading recommendations, or financial brokerage services. Trading foreign exchange, commodities, indices, cryptocurrencies, and equities on margin carries high risk and may not be suitable for all investors. Past performance recorded in historical journals does not guarantee future results.
+              BM Forex Hub is a software tool developed solely for trade recording, historical analysis, mathematical performance metrics, risk awareness, and personal journaling. BM Forex Hub does not provide personalized investment advice, trading recommendations, or financial brokerage services. Trading foreign exchange, commodities, indices, cryptocurrencies, and equities on margin carries high risk and may not be suitable for all investors. Past performance recorded in historical journals does not guarantee future results.
             </p>
           </div>
 
