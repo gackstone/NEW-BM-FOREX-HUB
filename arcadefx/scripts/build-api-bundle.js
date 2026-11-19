@@ -12,6 +12,9 @@ const { execSync } = require('child_process');
 const rootDir = path.resolve(__dirname, '..');
 const apiDir = path.join(rootDir, 'api');
 const frontendApiDir = path.join(rootDir, 'frontend', 'api');
+const repoRootDir = path.resolve(rootDir, '..');
+const repoApiDir = path.join(repoRootDir, 'api');
+const isNestedUnderParentRepo = fs.existsSync(path.join(repoRootDir, 'arcadefx'));
 
 // 1. Resolve Git Commit SHA and Build Metadata
 let gitCommit = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || '';
@@ -57,7 +60,11 @@ try {
 }
 
 // 3. Ensure target directories exist
-[apiDir, frontendApiDir].forEach(dir => {
+const targetDirs = [apiDir, frontendApiDir];
+if (isNestedUnderParentRepo) {
+  targetDirs.push(repoApiDir);
+}
+targetDirs.forEach(dir => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
@@ -142,11 +149,23 @@ try {
   // Safely write target bundles
   writeSafe(targetBundleFile, bundleContent);
   writeSafe(targetFrontendBundleFile, bundleContent);
+  if (isNestedUnderParentRepo) {
+    writeSafe(path.join(repoApiDir, 'app.bundle.js'), bundleContent);
+    const rootIndexContent = `const bundle = require('./app.bundle.js');
+const app = bundle.app || bundle.default || bundle;
+
+module.exports = app;
+`;
+    writeSafe(path.join(repoApiDir, 'index.js'), rootIndexContent);
+  }
 
   // Write build manifests
   const manifestJson = JSON.stringify(manifest, null, 2);
   writeSafe(path.join(apiDir, 'build-manifest.json'), manifestJson);
   writeSafe(path.join(frontendApiDir, 'build-manifest.json'), manifestJson);
+  if (isNestedUnderParentRepo) {
+    writeSafe(path.join(repoApiDir, 'build-manifest.json'), manifestJson);
+  }
 
   // Verify bundle output
   const stat = fs.statSync(targetBundleFile);

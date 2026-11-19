@@ -1,0 +1,40 @@
+# =============================================================================
+# NEW BM FOREX HUB - Vercel Deployment Ignore Configuration
+# =============================================================================
+
+# Never deploy Git metadata or offline backups
+.git
+.git/**
+.git_nested_backup
+.git_nested_backup/**
+.git_backups
+.git_backups/**
+
+# Legacy PHP application - hosted separately if needed
+BM Forex
+BM Forex/**
+
+# Python desktop scripts, local bridges and tools (NOT web entrypoints)
+*.py
+arcadefx/bridge
+arcadefx/bridge/**
+arcadefx/agent
+arcadefx/agent/**
+
+# Desktop build artifacts and installers
+*.exe
+downloads
+downloads/**
+arcadefx/downloads
+arcadefx/downloads/**
+
+# Windows Batch & PowerShell scripts
+*.bat
+*.ps1
+
+# TradingView Pine Script files (hosted on TradingView)
+indicators
+indicators/**
+arcadefx/indicators
+arcadefx/indicators/**
+*.pine

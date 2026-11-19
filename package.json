@@ -1,0 +1,16 @@
+{
+  "name": "new-bm-forex-hub",
+  "version": "2.0.0",
+  "description": "BM Forex Hub - Professional Forex Intelligence, Algorithmic Indicators & MT5 Bot Management OS",
+  "private": true,
+  "engines": {
+    "node": ">=20.18.0 <25.0.0"
+  },
+  "scripts": {
+    "build": "cd arcadefx && npm run build",
+    "build:api": "cd arcadefx && npm run build:api",
+    "build:frontend": "cd arcadefx && npm run build:frontend",
+    "build:backend": "cd arcadefx && npm run build:backend",
+    "test": "cd arcadefx && npm test"
+  }
+}

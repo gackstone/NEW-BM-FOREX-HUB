@@ -1,16 +1,21 @@
-﻿
-# Git metadata - never deploy
+﻿# Git metadata - never deploy
 .git
 .git/**
+.git_nested_backup
+.git_nested_backup/**
+
+# Python desktop scripts, local bridges and tools (NOT web entrypoints)
+bridge/
+agent/
+*.py
 
 # Windows Companion installers - hosted separately
 downloads/
 
 # Desktop application installers
-bridge/dist/AlphaCoach-MT5-Companion-Setup.exe
-bridge/dist/ArcadeFX-MT5-Bridge-Setup.exe
-bridge/dist/AlphaCoach-MT5-Companion.exe
-bridge/dist/ArcadeFX-MT5-Bridge.exe
-
-# Compiled desktop bridge build artifacts
+bridge/dist/
 bridge/build/
+
+# Windows Batch & PowerShell scripts
+*.bat
+*.ps1
