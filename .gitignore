@@ -89,8 +89,10 @@ Homestead.json
 *.db-journal
 *.db-wal
 *.db-shm
-data/
-*/data/
+/data/
+/arcadefx/data/
+/arcadefx/backend/data/
+!**/src/data/**
 storage/logs/
 storage/framework/
 storage/pail/

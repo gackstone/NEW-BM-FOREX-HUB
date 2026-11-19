@@ -17,7 +17,7 @@ export const FAQPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-canvas text-content-primary flex flex-col antialiased ambient-glow-bg">
       <MetaHead
-        title="Frequently Asked Questions (FAQ) | Arcade Fx"
+        title="Frequently Asked Questions (FAQ) | BM Forex Hub"
         description="Clear answers about MetaTrader 5 integration, Windows/Mac support, Zero-Password security architecture, pricing, and automated synchronization."
         canonicalPath="/faq"
         structuredData={getFAQSchema()}
