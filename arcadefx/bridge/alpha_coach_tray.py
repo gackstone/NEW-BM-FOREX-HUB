@@ -2,7 +2,7 @@
 ArcadeFX MT5 Bridge - Windows System Tray Application
 Authoritative Version: 1.0.6
 Runs quietly in the Windows notification area, monitors MetaTrader 5,
-and keeps your Meta Coach trade journal synchronized in the background.
+and keeps your BM Forex Hub trade journal synchronized in the background.
 """
 
 import sys

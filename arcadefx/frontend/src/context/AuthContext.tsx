@@ -12,6 +12,9 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (email: string, pass: string) => Promise<void>;
   register: (data: any) => Promise<{ user: User; token: string | null; session: any; requiresEmailConfirmation: boolean }>;
+  verifyOtp: (email: string, code: string, type?: 'signup' | 'recovery') => Promise<{ success: boolean; user?: any; session?: any }>;
+  resendOtp: (email: string, type?: 'signup' | 'recovery') => Promise<{ success: boolean }>;
+  signInWithOAuth: (provider: 'google' | 'github') => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -186,13 +189,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const register = async (data: any) => {
+    const cleanEmail = data.email.trim();
     const { data: authData, error } = await supabase.auth.signUp({
-      email: data.email.trim(),
+      email: cleanEmail,
       password: data.password,
       options: {
         data: {
           first_name: data.firstName,
           last_name: data.lastName,
+          country_code: data.countryCode || '',
+          phone: data.phone || '',
+          phone_number: data.phone || '',
           timezone: data.timezone || 'UTC',
           currency: data.currency || 'USD',
           subscription_tier: 'PRO',
@@ -209,11 +216,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('Registration failed: no user record returned from authentication service.');
     }
 
+    // Trigger backend OTP email dispatch via configured mailing service (Resend / SMTP)
+    try {
+      await fetch('/api/v1/auth/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleanEmail,
+          firstName: data.firstName || 'Trader',
+          type: 'signup'
+        })
+      });
+    } catch {
+      // Non-blocking if Supabase Auth handles email verification directly
+    }
+
     const currentSession = authData.session;
     setSession(currentSession);
     const userObj = buildUserFromSession(currentSession) || {
       id: authData.user.id,
-      email: authData.user.email || data.email.trim(),
+      email: authData.user.email || cleanEmail,
       first_name: data.firstName,
       last_name: data.lastName,
       role: 'trader',
@@ -234,6 +256,98 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       session: currentSession,
       requiresEmailConfirmation: !currentSession
     };
+  };
+
+  const verifyOtp = async (email: string, code: string, type: 'signup' | 'recovery' = 'signup') => {
+    const cleanEmail = email.trim();
+    const cleanCode = code.trim();
+
+    // 1. First attempt Supabase Auth verifyOtp
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: cleanEmail,
+        token: cleanCode,
+        type: type === 'recovery' ? 'recovery' : 'signup'
+      });
+
+      if (!error && data?.session) {
+        markSessionValid();
+        setSession(data.session);
+        const builtUser = buildUserFromSession(data.session);
+        setUser(builtUser);
+        userIdRef.current = builtUser?.id ?? null;
+        return { success: true, user: builtUser, session: data.session };
+      }
+    } catch {
+      // Proceed to backend OTP verification fallback
+    }
+
+    // 2. Fallback to backend OtpService verification
+    try {
+      const resp = await fetch('/api/v1/auth/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, code: cleanCode, type })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        throw new Error(data.error || 'Invalid or expired verification code.');
+      }
+      return { success: true, verified: true };
+    } catch (err: any) {
+      throw new Error(err.message || 'Verification failed. Please check the code.');
+    }
+  };
+
+  const resendOtp = async (email: string, type: 'signup' | 'recovery' = 'signup') => {
+    const cleanEmail = email.trim();
+    let sent = false;
+
+    // 1. Attempt Supabase Auth resend
+    try {
+      if (type === 'signup') {
+        const { error } = await supabase.auth.resend({
+          type: 'signup',
+          email: cleanEmail
+        });
+        if (!error) {
+          sent = true;
+        }
+      }
+    } catch {}
+
+    // 2. Call backend OTP service for guaranteed delivery via Resend/SMTP
+    try {
+      const resp = await fetch('/api/v1/auth/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, type })
+      });
+      const data = await resp.json();
+      if (resp.ok && data.success) {
+        sent = true;
+      } else if (!sent && data.error) {
+        throw new Error(data.error);
+      }
+    } catch (err: any) {
+      if (!sent) {
+        throw new Error(err.message || 'Failed to resend code.');
+      }
+    }
+
+    return { success: true };
+  };
+
+  const signInWithOAuth = async (provider: 'google' | 'github') => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/welcome`
+      }
+    });
+    if (error) {
+      throw error;
+    }
   };
 
   const logout = async () => {
@@ -261,6 +375,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: Boolean(user && session),
         login,
         register,
+        verifyOtp,
+        resendOtp,
+        signInWithOAuth,
         logout,
         refreshUser
       }}

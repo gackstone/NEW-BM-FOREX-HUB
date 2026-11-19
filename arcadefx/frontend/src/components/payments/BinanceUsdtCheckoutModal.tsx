@@ -384,7 +384,7 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
                       <li>Choose <strong>Send via Crypto Network</strong>.</li>
                       <li>Scan the QR code above or paste the receiving address: <code className="text-content-primary font-mono select-all">TPP26iUrsJmstHVGh38rHYBipo6drZvj9D</code></li>
                       <li>Select network: <strong>TRON (TRC20)</strong>.</li>
-                      <li>Enter amount: <strong>{invoice?.amountUsdt.toFixed(2)} USDT</strong> (+ standard Binance TRON fee so ArcadeFX receives the full amount).</li>
+                      <li>Enter amount: <strong>{invoice?.amountUsdt.toFixed(2)} USDT</strong> (+ standard Binance TRON fee so BM Forex Hub receives the full amount).</li>
                       <li>Confirm the withdrawal and copy the <strong>Transaction Hash (TXID)</strong> once completed.</li>
                     </ol>
                   </div>

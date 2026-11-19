@@ -537,7 +537,7 @@ export const AdminPage: React.FC = () => {
         <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h3 className="text-sm font-bold text-content-primary">Didit Identity Verification (KYC) Console</h3>
+              <h3 className="text-sm font-bold text-content-primary">Didit KYC Verification Console</h3>
               <p className="text-xs text-content-muted">Automated identity verification, AML compliance, and manual administrative reviews.</p>
             </div>
             <button

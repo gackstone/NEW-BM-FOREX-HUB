@@ -44,7 +44,7 @@ export const PublicNavbar: React.FC = () => {
       <header className="sticky top-0 z-50 w-full transition-colors duration-200 bg-surface/85 backdrop-blur-md border-b border-border text-content-primary shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 group focus:outline-none" aria-label="Arcade Fx home">
+          <Link to="/" className="flex items-center gap-3 group focus:outline-none" aria-label="BM Forex Hub home">
             <Logo size="sm" />
           </Link>
 

@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 import { AuthService } from '../services/auth.service';
 import { TotpService } from '../services/totp.service';
+import { OtpService } from '../services/otp.service';
 import { requireUserAuth, AuthenticatedRequest, logAuditEvent } from '../middlewares/auth.middleware';
 import { getDatabaseAsync } from '../db/db';
 
@@ -221,7 +222,7 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
   }
 });
 
-// Email Verification
+// Email Verification Token
 router.post('/verify-email', async (req, res) => {
   try {
     const { token } = req.body;
@@ -239,6 +240,77 @@ router.post('/verify-email', async (req, res) => {
 });
 
 // =============================================================================
+// Email One-Time Password (OTP) Verification Engine
+// =============================================================================
+
+// Dispatch / Resend 6-Digit Email OTP
+router.post(['/otp/send', '/otp/resend'], authLimiter, async (req, res) => {
+  try {
+    const { email, type = 'signup', firstName = 'Trader' } = req.body;
+    if (!email) {
+      res.status(400).json({ success: false, error: 'Email address is required.' });
+      return;
+    }
+
+    const result = await OtpService.generateAndSendOtp(email, type, firstName);
+    if (!result.success) {
+      res.status(result.cooldownSeconds ? 429 : 400).json({
+        success: false,
+        error: result.message,
+        cooldownSeconds: result.cooldownSeconds
+      });
+      return;
+    }
+
+    res.json({
+      success: true,
+      message: result.message,
+      cooldownSeconds: result.cooldownSeconds
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message || 'Failed to dispatch OTP.' });
+  }
+});
+
+// Verify 6-Digit Email OTP
+router.post('/otp/verify', authLimiter, async (req, res) => {
+  try {
+    const { email, code, type = 'signup' } = req.body;
+    if (!email || !code) {
+      res.status(400).json({ success: false, error: 'Email and 6-digit code are required.' });
+      return;
+    }
+
+    const result = await OtpService.verifyOtp(email, code, type);
+    if (!result.success) {
+      const statusCode = result.status === 'MAX_ATTEMPTS_EXCEEDED' ? 429 : 401;
+      res.status(statusCode).json({
+        success: false,
+        status: result.status,
+        error: result.message
+      });
+      return;
+    }
+
+    await logAuditEvent({
+      action: 'EMAIL_OTP_VERIFIED',
+      entityType: 'USER',
+      entityId: email,
+      ipAddress: req.ip || req.socket.remoteAddress
+    });
+
+    res.json({
+      success: true,
+      verified: true,
+      email,
+      message: 'Email successfully verified.'
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message || 'Failed to verify OTP.' });
+  }
+});
+
+// =============================================================================
 // Two-Factor Authentication (TOTP - RFC 6238)
 // =============================================================================
 
@@ -246,7 +318,7 @@ router.post('/verify-email', async (req, res) => {
 router.post('/2fa/setup', requireUserAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const secret = TotpService.generateSecret();
-    const otpauthUri = TotpService.getOtpauthUri(secret, req.user!.email, 'ArcadeFx');
+    const otpauthUri = TotpService.getOtpauthUri(secret, req.user!.email, 'BM Forex Hub');
     const { plainCodes, hashedCodes } = TotpService.generateBackupCodes();
 
     const db = await getDatabaseAsync();

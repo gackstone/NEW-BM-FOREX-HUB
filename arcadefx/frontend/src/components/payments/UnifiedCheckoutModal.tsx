@@ -77,7 +77,7 @@ export const UnifiedCheckoutModal: React.FC<UnifiedCheckoutModalProps> = ({
           <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-wider text-primary font-bold">
-                Secure Checkout · ArcadeFX
+                Secure Checkout · BM Forex Hub
               </span>
               <h2 className="text-lg font-extrabold text-content-primary tracking-tight mt-0.5">
                 {plan.name}

@@ -55,14 +55,14 @@ export const BRIDGE_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
   releasesPageUrl: string;
 } = {
   id: 'bridge',
-  appName: 'ArcadeFX MT5 Bridge',
-  tagline: 'Connect your local MT5 trading environment to ArcadeFX cloud telemetry',
+  appName: 'BM Forex Hub MT5 Bridge',
+  tagline: 'Connect your local MT5 trading environment to BM Forex Hub cloud telemetry',
   description: 'Lightweight background sync daemon that reads untruncated MT5 deal history, orders, live positions, and balance directly from your MetaTrader 5 terminal.',
   version: '1.0.6',
   platform: 'Windows 10 / 11 (64-bit)',
   installerFilename: 'ArcadeFX-MT5-Bridge-Setup.exe',
   portableFilename: 'ArcadeFX-MT5-Bridge.exe',
-  publisher: 'ArcadeFX',
+  publisher: 'BM Forex Hub',
   fileSize: '35.6 MB',
   sha256: 'e056e77fb9911fd7c67cc49b3e32590cd8ec1eadec6e5f24933df17f7cfce403',
   // Canonical GitHub latest release direct download URL
@@ -113,7 +113,7 @@ export const BRIDGE_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
   troubleshooting: [
     {
       question: 'Browser does not open automatically on launch?',
-      answer: 'Check your tray icons in the Windows taskbar. Right-click the ArcadeFX icon and select "Pair Device" or manually open https://arcadefx.live/pair.'
+      answer: 'Check your tray icons in the Windows taskbar. Right-click the BM Forex Hub icon and select "Pair Device" or manually open https://bmforexhub.exchange/pair.'
     },
     {
       question: 'Windows SmartScreen warning displayed?',
@@ -127,23 +127,23 @@ export const BRIDGE_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
 };
 
 /**
- * ArcadeFX Companion Desktop Application release configuration.
+ * BM Forex Hub Companion Desktop Application release configuration.
  * Full desktop bot execution cockpit with quantitative engine and Telegram dispatch.
  */
 export const COMPANION_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
   apiUrl: string;
 } = {
   id: 'companion',
-  appName: 'ArcadeFX Companion App',
-  tagline: 'Windows Companion App to manage, execute and monitor your ArcadeFX MT5 bot fleet',
+  appName: 'BM Forex Hub Companion App',
+  tagline: 'Windows Companion App to manage, execute and monitor your BM Forex Hub MT5 bot fleet',
   description: 'Full-featured desktop execution cockpit bundling the MT5-001 quantitative scalping engine, autonomous bot agent, local IPC bridge server, MQL5 EA deployer, manual position manager, and real-time telemetry console.',
   version: '1.2.0',
   platform: 'Windows 10 / 11 (64-bit)',
   installerFilename: 'MT5-OO1-Companion-Setup.exe',
-  publisher: 'ArcadeFX',
+  publisher: 'BM Forex Hub',
   fileSize: '150.9 MB',
   sha256: 'e740cf3064c84b1c0fac6a1f1aa9c85b916aa5a0ba2c9abeb6b45a36b6ab4b3c',
-  // Official ArcadeFX Vercel Blob Download API Endpoint
+  // Official BM Forex Hub Vercel Blob Download API Endpoint
   primaryDownloadUrl: '/api/downloads/mt5-companion?download=1',
   tagFallbackUrl: '/api/downloads/mt5-companion?download=1',
   backendDownloadUrl: '/api/downloads/mt5-companion?download=1',
@@ -155,7 +155,7 @@ export const COMPANION_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
     'Windows 10 or Windows 11 (64-bit)',
     'MetaTrader 5 Desktop Terminal (build 5440+ recommended)',
     '"Allow Algo Trading" enabled in MT5 (Tools -> Options -> Expert Advisors)',
-    'Active ArcadeFX user account'
+    'Active BM Forex Hub user account'
   ],
   features: [
     'Interactive desktop dashboard with real-time PnL & Margin metrics',
@@ -180,8 +180,8 @@ export const COMPANION_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
     },
     {
       step: 3,
-      title: 'Pair with ArcadeFX Cloud',
-      description: 'Click "Pair Device" inside the Companion App, generate a single-use 6-character code in your ArcadeFX Bot tab, and submit.'
+      title: 'Pair with BM Forex Hub Cloud',
+      description: 'Click "Pair Device" inside the Companion App, generate a single-use 6-character code in your BM Forex Hub Bot tab, and submit.'
     },
     {
       step: 4,
@@ -192,7 +192,7 @@ export const COMPANION_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
   troubleshooting: [
     {
       question: 'Where do I obtain the 6-character pairing code?',
-      answer: 'Log in to arcadefx.live, open the "MT5 Bot" page from the left sidebar, click "Generate 10-Minute Pairing Code", and enter that 6-character code into the Companion App pairing dialog.'
+      answer: 'Log in to your BM Forex Hub account, open the "MT5 Bot" page from the left sidebar, click "Generate 10-Minute Pairing Code", and enter that 6-character code into the Companion App pairing dialog.'
     },
     {
       question: 'EA not executing trades or receiving commands?',

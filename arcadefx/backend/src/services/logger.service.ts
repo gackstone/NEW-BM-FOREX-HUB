@@ -1,5 +1,5 @@
 /**
- * Meta Coach Structured Logger & Monitoring Bridge
+ * BM Forex Hub Structured Logger & Monitoring Bridge
  * Produces structured JSON logs for log aggregators (Datadog, CloudWatch, Vercel)
  * and optionally integrates with Sentry if SENTRY_DSN is provided.
  */

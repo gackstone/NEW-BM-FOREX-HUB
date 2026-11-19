@@ -794,7 +794,7 @@ export const MT5BotPage: React.FC = () => {
             </div>
 
             <ol className="text-xs text-content-secondary space-y-2 list-decimal list-inside p-2">
-              <li>Open Telegram and search for <strong>@ArcadeFxAlertsBot</strong></li>
+              <li>Open Telegram and search for <strong>@BMForexHubAlertsBot</strong></li>
               <li>Press <strong>Start</strong></li>
               <li>Send your link code: <code className="font-mono font-bold text-sky-400">{telegramCode || 'TG-A8F29C'}</code></li>
             </ol>

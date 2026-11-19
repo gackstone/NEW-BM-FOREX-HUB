@@ -27,9 +27,10 @@ export const MetaHead: React.FC<MetaHeadProps> = ({
   const location = useLocation();
   const currentPath = canonicalPath || location.pathname;
   const canonicalUrl = `${SITE_URL}${currentPath === '/' ? '' : currentPath}`;
-  const fullTitle = title.includes("Arcade Fx") || title.includes('Meta Coach')
-    ? (title.includes('Meta Coach') ? title.replace(/Meta Coach/g, "Arcade Fx") : title)
-    : `${title} | BM Forex Hub`;
+  const cleanedTitle = title.replace(/Arcade\s*Fx|Meta\s*Coach/gi, 'BM Forex Hub');
+  const fullTitle = cleanedTitle.includes("BM Forex Hub")
+    ? cleanedTitle
+    : `${cleanedTitle} | BM Forex Hub`;
 
   return (
     <Helmet>

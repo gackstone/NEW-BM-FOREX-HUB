@@ -393,7 +393,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 height={26}
                 className="w-6.5 h-6.5 object-contain"
                 onError={(e) => {
-                  e.currentTarget.src = '/assets/arcadefx-logo.svg';
+                  e.currentTarget.src = '/BM-ForexHub-Logo-Circle.png';
                 }}
               />
             </div>
@@ -503,7 +503,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   height={22}
                   className="w-5.5 h-5.5 object-contain"
                   onError={(e) => {
-                    e.currentTarget.src = '/assets/arcadefx-logo.svg';
+                    e.currentTarget.src = '/BM-ForexHub-Logo-Circle.png';
                   }}
                 />
               </div>
@@ -528,6 +528,53 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             return (
               <div key={item.id} className="relative py-0.5">
                 {/* 3px rounded accent bar flush against the sidebar's left edge */}
+                {active && (
+                  <span
+                    className="absolute left-[-12px] top-1.5 bottom-1.5 w-[3px] rounded-r-[3px] bg-primary z-10"
+                    aria-hidden="true"
+                  />
+                )}
+                <NavLink
+                  to={item.to}
+                  onClick={handleNavClick}
+                  aria-label={item.name}
+                  aria-current={active ? 'page' : undefined}
+                  className={`group flex items-center min-h-[42px] h-[42px] rounded-[10px] text-[15px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    active
+                      ? 'bg-primary/10 text-primary font-semibold'
+                      : 'text-content-secondary hover:text-content-primary hover:bg-surface-secondary font-medium'
+                  }`}
+                >
+                  <div className="w-[48px] h-full flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-[10px] flex items-center justify-center">
+                      <Icon className={`w-5 h-5 ${active ? 'text-primary stroke-[2.2]' : 'stroke-[1.75]'}`} />
+                    </div>
+                  </div>
+                  <span className="sidebar-label whitespace-nowrap overflow-hidden leading-none truncate">
+                    {item.name}
+                  </span>
+                  {item.badge && (
+                    <span className="sidebar-badge ml-auto mr-3 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-danger-soft text-danger border border-danger/20 shrink-0">
+                      {item.badge}
+                    </span>
+                  )}
+                </NavLink>
+              </div>
+            );
+          })}
+
+          {/* Divider between Primary and Bottom Navigation in Desktop */}
+          <div className="my-2 border-t border-border" />
+
+          {/* KYC Verification & Additional Services on Desktop */}
+          {BOTTOM_NAV_ITEMS.filter((item) => item.id !== 'settings' && item.id !== 'admin').map((item) => {
+            const Icon = item.icon;
+            const active =
+              location.pathname === item.to ||
+              (item.to !== '/dashboard' && location.pathname.startsWith(item.to + '/'));
+
+            return (
+              <div key={item.id} className="relative py-0.5">
                 {active && (
                   <span
                     className="absolute left-[-12px] top-1.5 bottom-1.5 w-[3px] rounded-r-[3px] bg-primary z-10"

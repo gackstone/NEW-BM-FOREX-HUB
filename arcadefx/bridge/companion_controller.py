@@ -142,7 +142,7 @@ class CompanionController:
             self.is_pairing = True
             try:
                 companion_logger.info("Re-pairing initiated by user...")
-                self.notify("Pairing Initiated", "Opening browser for 1-click Meta Coach authorization...")
+                self.notify("Pairing Initiated", "Opening browser for 1-click BM Forex Hub authorization...")
                 self.bridge.device_token = ""
                 self.bridge.save_config()
                 self.bridge.state = BridgeState.UNPAIRED
@@ -172,7 +172,7 @@ class CompanionController:
                     self.notify("Update Available", msg)
                     webbrowser.open(download_url)
                 else:
-                    self.notify("Meta Coach Companion", msg)
+                    self.notify("BM Forex Hub Companion", msg)
             except Exception as e:
                 companion_logger.error(f"Update check failed: {e}")
                 self.notify("Update Check", f"Could not verify updates: {e}")

@@ -65,7 +65,7 @@ export const MARKET_INTEL_GROUP: NavGroupConfig = {
 
 export const BOTTOM_NAV_ITEMS: NavItemConfig[] = [
   { id: 'billing', name: 'Subscriptions & Billing', to: '/billing', icon: CreditCard },
-  { id: 'kyc', name: 'Identity (KYC)', to: '/kyc', icon: ShieldCheck },
+  { id: 'kyc', name: 'KYC Verification', to: '/kyc', icon: ShieldCheck },
   { id: 'rewards', name: 'Our Community', to: '/rewards', icon: Trophy },
   { id: 'settings', name: 'Settings', to: '/settings', icon: Settings, badge: '!' },
   { id: 'admin', name: 'Admin Terminal', to: '/admin', icon: ShieldCheck, adminOnly: true }

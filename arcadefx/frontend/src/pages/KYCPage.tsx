@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ShieldCheck, ShieldAlert, ArrowRight, CheckCircle2, Clock, XCircle, AlertTriangle } from 'lucide-react';
 import { api } from '../services/api';
 import { APP_NAME } from '../config/appConfig';
 
 export const KYCPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const isOnboarding = searchParams.get('onboarding') === 'true';
+
   const [kycStatus, setKycStatus] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isStartingSession, setIsStartingSession] = useState<boolean>(false);
@@ -57,14 +61,26 @@ export const KYCPage: React.FC = () => {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-content-primary">
-              Identity Verification (KYC / AML)
+              KYC Verification
             </h1>
             <p className="text-xs text-content-muted mt-1">
-              Powered by Didit Identity Verification. Secure, institutional-grade compliance for {APP_NAME}.
+              Powered by Didit Identity Verification. Secure, institutional-grade compliance for BM Forex Hub.
             </p>
           </div>
         </div>
       </div>
+
+      {isOnboarding && (
+        <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 flex items-start space-x-3 text-xs text-content-primary animate-in fade-in">
+          <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold text-sm block text-primary">Onboarding Step 2 of 2: KYC Identity Verification</span>
+            <p className="text-content-secondary mt-1 leading-relaxed">
+              Your email has been verified successfully! To complete your BM Forex Hub account activation and access the live signal terminal, please complete identity verification with Didit below.
+            </p>
+          </div>
+        </div>
+      )}
 
       {errorMsg && (
         <div className="p-4 rounded-xl bg-loss/10 border border-loss/20 text-loss text-xs flex items-center space-x-2">
@@ -110,7 +126,7 @@ export const KYCPage: React.FC = () => {
                 disabled={isStartingSession}
                 className="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center space-x-2 transition-colors shadow-md disabled:opacity-50"
               >
-                <span>{isStartingSession ? 'Launching Didit Verification...' : status === 'DECLINED' ? 'Resubmit Verification' : 'Start Identity Verification'}</span>
+                <span>{isStartingSession ? 'Launching Didit Verification...' : status === 'DECLINED' ? 'Resubmit KYC Verification' : 'Start KYC Verification'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
@@ -138,9 +154,9 @@ export const KYCPage: React.FC = () => {
 
       {/* WHY VERIFICATION MATTERS */}
       <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-        <h3 className="text-base font-bold text-content-primary">Why Complete Identity Verification?</h3>
+        <h3 className="text-base font-bold text-content-primary">Why Complete KYC Verification?</h3>
         <p className="text-xs text-content-secondary leading-relaxed">
-          {APP_NAME} complies with international anti-money laundering (AML) and counter-terrorist financing (CTF) standards.
+          BM Forex Hub complies with international anti-money laundering (AML) and counter-terrorist financing (CTF) standards.
           Completing Didit verification protects your trading accounts, unlocks institutional bot fleet orchestration, and enables crypto settlement.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">

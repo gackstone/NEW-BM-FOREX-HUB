@@ -57,7 +57,7 @@ export const SupervisedBackgroundServices: React.FC<SupervisedBackgroundServices
           },
           {
             id: 'cloud_sync',
-            name: 'ArcadeFX Cloud Sync',
+            name: 'BM Forex Hub Cloud Sync',
             description: 'Telemetry, heartbeats and signed controls.',
             status: 'RUNNING',
             pid: '—',

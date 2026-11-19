@@ -89,7 +89,7 @@ export class TotpService {
   /**
    * Generates otpauth:// URI for QR code generators.
    */
-  public static getOtpauthUri(secret: string, accountName: string, issuer: string = 'ArcadeFx'): string {
+  public static getOtpauthUri(secret: string, accountName: string, issuer: string = 'BM Forex Hub'): string {
     const encodedIssuer = encodeURIComponent(issuer);
     const encodedAccount = encodeURIComponent(accountName);
     return `otpauth://totp/${encodedIssuer}:${encodedAccount}?secret=${secret}&issuer=${encodedIssuer}&algorithm=SHA1&digits=6&period=30`;
