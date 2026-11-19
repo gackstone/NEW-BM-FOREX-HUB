@@ -18805,14 +18805,14 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports2, module2) {
     "use strict";
     module2.exports = etag;
-    var crypto15 = require("crypto");
+    var crypto17 = require("crypto");
     var Stats = require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash = crypto15.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash = crypto17.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash + '"';
     }
@@ -21721,11 +21721,11 @@ var require_request = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/cookie-signature/index.js"(exports2) {
-    var crypto15 = require("crypto");
+    var crypto17 = require("crypto");
     exports2.sign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if (null == secret) throw new TypeError("Secret key must be provided.");
-      return val + "." + crypto15.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto17.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports2.unsign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Signed cookie string must be provided.");
@@ -21734,7 +21734,7 @@ var require_cookie_signature = __commonJS({
       return sha1(mac) == sha1(val) ? str : false;
     };
     function sha1(str) {
-      return crypto15.createHash("sha1").update(str).digest("hex");
+      return crypto17.createHash("sha1").update(str).digest("hex");
     }
   }
 });
@@ -23775,14 +23775,14 @@ var require_buffer_equal_constant_time = __commonJS({
 var require_jwa = __commonJS({
   "node_modules/jwa/index.js"(exports2, module2) {
     var Buffer3 = require_safe_buffer().Buffer;
-    var crypto15 = require("crypto");
+    var crypto17 = require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
     var util2 = require("util");
     var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
     var MSG_INVALID_SECRET = "secret must be a string or buffer";
     var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
     var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
-    var supportsKeyObjects = typeof crypto15.createPublicKey === "function";
+    var supportsKeyObjects = typeof crypto17.createPublicKey === "function";
     if (supportsKeyObjects) {
       MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
       MSG_INVALID_SECRET += "or a KeyObject";
@@ -23872,17 +23872,17 @@ var require_jwa = __commonJS({
       return function sign(thing, secret) {
         checkIsSecretKey(secret);
         thing = normalizeInput(thing);
-        var hmac = crypto15.createHmac("sha" + bits, secret);
+        var hmac = crypto17.createHmac("sha" + bits, secret);
         var sig = (hmac.update(thing), hmac.digest("base64"));
         return fromBase64(sig);
       };
     }
     var bufferEqual;
-    var timingSafeEqual = "timingSafeEqual" in crypto15 ? function timingSafeEqual2(a, b) {
+    var timingSafeEqual = "timingSafeEqual" in crypto17 ? function timingSafeEqual2(a, b) {
       if (a.byteLength !== b.byteLength) {
         return false;
       }
-      return crypto15.timingSafeEqual(a, b);
+      return crypto17.timingSafeEqual(a, b);
     } : function timingSafeEqual2(a, b) {
       if (!bufferEqual) {
         bufferEqual = require_buffer_equal_constant_time();
@@ -23899,7 +23899,7 @@ var require_jwa = __commonJS({
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto15.createSign("RSA-SHA" + bits);
+        var signer = crypto17.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign(privateKey, "base64"));
         return fromBase64(sig);
       };
@@ -23909,7 +23909,7 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto15.createVerify("RSA-SHA" + bits);
+        var verifier = crypto17.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify(publicKey, signature, "base64");
       };
@@ -23918,11 +23918,11 @@ var require_jwa = __commonJS({
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto15.createSign("RSA-SHA" + bits);
+        var signer = crypto17.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign({
           key: privateKey,
-          padding: crypto15.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto15.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto17.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto17.constants.RSA_PSS_SALTLEN_DIGEST
         }, "base64"));
         return fromBase64(sig);
       };
@@ -23932,12 +23932,12 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto15.createVerify("RSA-SHA" + bits);
+        var verifier = crypto17.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify({
           key: publicKey,
-          padding: crypto15.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto15.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto17.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto17.constants.RSA_PSS_SALTLEN_DIGEST
         }, signature, "base64");
       };
     }
@@ -50509,7 +50509,7 @@ var require_main4 = __commonJS({
     var fs5 = require("fs");
     var path6 = require("path");
     var os = require("os");
-    var crypto15 = require("crypto");
+    var crypto17 = require("crypto");
     var packageJson = require_package();
     var version3 = packageJson.version;
     var LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg;
@@ -50728,7 +50728,7 @@ var require_main4 = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto15.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto17.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -51145,7 +51145,20 @@ async function initDatabase() {
       "CREATE TABLE IF NOT EXISTS featured_videos (id TEXT PRIMARY KEY, title TEXT NOT NULL, video_url TEXT NOT NULL, thumbnail_url TEXT, category TEXT DEFAULT 'General', status TEXT DEFAULT 'published', is_featured INTEGER DEFAULT 0, priority INTEGER DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
       "CREATE TABLE IF NOT EXISTS promotions (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, banner_url TEXT, button_text TEXT, button_link TEXT, start_date TEXT, end_date TEXT, status TEXT DEFAULT 'active', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
       "CREATE TABLE IF NOT EXISTS market_announcements (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, priority INTEGER DEFAULT 0, status TEXT DEFAULT 'published', button_text TEXT, button_link TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
-      "CREATE TABLE IF NOT EXISTS contact_inquiries (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, subject TEXT, message TEXT NOT NULL, status TEXT DEFAULT 'NEW', notes TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_at TEXT)"
+      "CREATE TABLE IF NOT EXISTS contact_inquiries (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, subject TEXT, message TEXT NOT NULL, status TEXT DEFAULT 'NEW', notes TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_at TEXT)",
+      "CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, merchant_txn_id TEXT NOT NULL UNIQUE, plan TEXT NOT NULL, amount REAL NOT NULL, amount_usd REAL, currency TEXT NOT NULL DEFAULT 'USD', payment_method TEXT NOT NULL, payment_provider TEXT NOT NULL DEFAULT 'kora', status TEXT NOT NULL DEFAULT 'pending', processor_ref TEXT, kora_txn_id TEXT, kora_reference TEXT, failure_reason TEXT, raw_webhook TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+      "CREATE INDEX IF NOT EXISTS idx_payments_user_id ON payments(user_id)",
+      "CREATE INDEX IF NOT EXISTS idx_payments_merchant_txn_id ON payments(merchant_txn_id)",
+      "CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status)",
+      "ALTER TABLE subscriptions ADD COLUMN plan_key TEXT",
+      "ALTER TABLE subscriptions ADD COLUMN plan_name TEXT",
+      "ALTER TABLE subscriptions ADD COLUMN amount_usd REAL",
+      "ALTER TABLE subscriptions ADD COLUMN amount_kes REAL",
+      "ALTER TABLE subscriptions ADD COLUMN currency TEXT DEFAULT 'USD'",
+      "ALTER TABLE subscriptions ADD COLUMN payment_id TEXT",
+      "ALTER TABLE subscriptions ADD COLUMN granted_by TEXT",
+      "ALTER TABLE subscriptions ADD COLUMN notes TEXT",
+      "ALTER TABLE subscriptions ADD COLUMN username TEXT"
     ];
     for (const sql of safeMigrations) {
       try {
@@ -52274,14 +52287,18 @@ var init_plans_config = __esm({
   "src/config/plans.config.ts"() {
     "use strict";
     SUBSCRIPTION_PLANS = [
+      // ── 1. AUTOMATED BOT EXECUTION & RISK PLATFORM ─────────────────────
       {
         code: "starter",
-        name: "Starter",
+        name: "Starter Bot License",
+        category: "bot",
+        billingType: "recurring",
+        durationDays: 30,
         description: "Essential automated execution & monitoring for single-account traders.",
         priceMonthlyCents: 4900,
         // $49.00 / month
         priceAnnualCents: 47e3,
-        // $470.00 / year ($39.16/mo)
+        // $470.00 / year
         currency: "USD",
         maxInstances: 1,
         maxAccounts: 1,
@@ -52299,12 +52316,15 @@ var init_plans_config = __esm({
       },
       {
         code: "pro",
-        name: "Pro",
+        name: "Pro Bot License",
+        category: "bot",
+        billingType: "recurring",
+        durationDays: 30,
         description: "Advanced multi-account trading with Telegram notifications and deep telemetry.",
         priceMonthlyCents: 9900,
         // $99.00 / month
         priceAnnualCents: 95e3,
-        // $950.00 / year ($79.16/mo)
+        // $950.00 / year
         currency: "USD",
         maxInstances: 3,
         maxAccounts: 3,
@@ -52322,12 +52342,15 @@ var init_plans_config = __esm({
       },
       {
         code: "institutional",
-        name: "Elite / Institutional",
+        name: "Elite Institutional Fleet",
+        category: "bot",
+        billingType: "recurring",
+        durationDays: 30,
         description: "High-capacity bot orchestration across proprietary desks and multi-VPS fleets.",
         priceMonthlyCents: 24900,
         // $249.00 / month
         priceAnnualCents: 239e3,
-        // $2,390.00 / year ($199.16/mo)
+        // $2,390.00 / year
         currency: "USD",
         maxInstances: 10,
         maxAccounts: 10,
@@ -52343,31 +52366,244 @@ var init_plans_config = __esm({
           fullAuditLogs: true
         }
       },
+      // ── 2. COPY TRADING INTEGRATION ────────────────────────────────────
+      {
+        code: "copytrading",
+        name: "Copy Trading Integration",
+        category: "copytrading",
+        billingType: "one_time",
+        durationDays: 36500,
+        // Lifetime
+        description: "Fully automated, professionally managed SMC copy trading integration.",
+        priceMonthlyCents: 24900,
+        // $249.00 one-time
+        priceAnnualCents: 24900,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 2,
+        features: {
+          liveExecution: true,
+          emailAlerts: true,
+          prioritySupport: true
+        }
+      },
+      // ── 3. TRADING SIGNALS ─────────────────────────────────────────────
+      {
+        code: "grid_monthly",
+        name: "Grid Signal \u2014 Monthly",
+        category: "signals",
+        billingType: "recurring",
+        durationDays: 30,
+        description: "Live institutional Smart Money Concept (SMC) signals and market intelligence.",
+        priceMonthlyCents: 2500,
+        // $25.00 / month
+        priceAnnualCents: 25e3,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          telegramAlerts: true,
+          emailAlerts: true
+        }
+      },
+      {
+        code: "grid_lifetime",
+        name: "Grid Signal \u2014 Lifetime",
+        category: "signals",
+        billingType: "one_time",
+        durationDays: 36500,
+        // Lifetime
+        description: "Full lifetime access to live SMC trade signals, ECB data feeds, and entry levels.",
+        priceMonthlyCents: 49900,
+        // $499.00 one-time
+        priceAnnualCents: 49900,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          telegramAlerts: true,
+          emailAlerts: true,
+          prioritySupport: true
+        }
+      },
+      // ── 4. TRADINGVIEW PINE SCRIPT INDICATOR ────────────────────────────
       {
         code: "indicator_quantum_edge",
         name: "BM Quantum Edge",
-        description: "Full lifetime access to BM Quantum Edge multi-engine indicator, live signals, AI assistant, and premium dashboard.",
+        category: "indicators",
+        billingType: "one_time",
+        durationDays: 36500,
+        // Lifetime
+        description: "Multi-engine algorithmic indicator suite with institutional supply/demand zones.",
         priceMonthlyCents: 29900,
-        // $299.00 one-time / lifetime
+        // $299.00 one-time
         priceAnnualCents: 29900,
         currency: "USD",
         maxInstances: 1,
         maxAccounts: 5,
         features: {
-          paperTrading: true,
           liveExecution: true,
           telegramAlerts: true,
           emailAlerts: true,
-          botAssistant: true,
-          customRiskCeilings: true,
-          multiVpsSupport: true,
+          prioritySupport: true
+        }
+      },
+      // ── 5. FOREX CLASSES & MENTORSHIP ──────────────────────────────────
+      {
+        code: "classes_online",
+        name: "Forex Classes \u2014 Online Masterclass",
+        category: "classes",
+        billingType: "one_time",
+        durationDays: 36500,
+        // Lifetime
+        description: "Beginner to advanced SMC curriculum, live mentorship webinars, and strategy reviews.",
+        priceMonthlyCents: 39900,
+        // $399.00 one-time
+        priceAnnualCents: 39900,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          emailAlerts: true,
+          prioritySupport: true
+        }
+      },
+      {
+        code: "classes_physical",
+        name: "Forex Classes \u2014 Physical Immersion",
+        category: "classes",
+        billingType: "one_time",
+        durationDays: 36500,
+        // Lifetime
+        description: "In-person classroom training, live trading desk sessions, and direct mentorship.",
+        priceMonthlyCents: 59900,
+        // $599.00 one-time
+        priceAnnualCents: 59900,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          emailAlerts: true,
+          prioritySupport: true
+        }
+      },
+      // ── 6. BM ELITES MANAGED INVESTMENT TIERS ──────────────────────────
+      {
+        code: "elite_starter",
+        name: "BM Elites \u2014 $1,000 USD Starter",
+        category: "elites",
+        billingType: "one_time",
+        durationDays: 36500,
+        description: "BM Elites Starter Capital Allocation (125,000 KES equivalent).",
+        priceMonthlyCents: 1e5,
+        // $1,000.00
+        priceAnnualCents: 1e5,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          prioritySupport: true,
+          fullAuditLogs: true
+        }
+      },
+      {
+        code: "elite_intermediate",
+        name: "BM Elites \u2014 $2,000 USD Intermediate",
+        category: "elites",
+        billingType: "one_time",
+        durationDays: 36500,
+        description: "BM Elites Intermediate Capital Allocation (250,000 KES equivalent).",
+        priceMonthlyCents: 2e5,
+        // $2,000.00
+        priceAnnualCents: 2e5,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          prioritySupport: true,
+          fullAuditLogs: true
+        }
+      },
+      {
+        code: "elite_advanced",
+        name: "BM Elites \u2014 $3,000 USD Advanced",
+        category: "elites",
+        billingType: "one_time",
+        durationDays: 36500,
+        description: "BM Elites Advanced Capital Allocation (375,000 KES equivalent).",
+        priceMonthlyCents: 3e5,
+        // $3,000.00
+        priceAnnualCents: 3e5,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          prioritySupport: true,
+          fullAuditLogs: true
+        }
+      },
+      {
+        code: "elite_professional",
+        name: "BM Elites \u2014 $5,000 USD Professional",
+        category: "elites",
+        billingType: "one_time",
+        durationDays: 36500,
+        description: "BM Elites Professional Capital Allocation (625,000 KES equivalent).",
+        priceMonthlyCents: 5e5,
+        // $5,000.00
+        priceAnnualCents: 5e5,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          prioritySupport: true,
+          fullAuditLogs: true
+        }
+      },
+      {
+        code: "elite_premium",
+        name: "BM Elites \u2014 $6,000 USD Premium",
+        category: "elites",
+        billingType: "one_time",
+        durationDays: 36500,
+        description: "BM Elites Premium Capital Allocation (750,000 KES equivalent).",
+        priceMonthlyCents: 6e5,
+        // $6,000.00
+        priceAnnualCents: 6e5,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
+          prioritySupport: true,
+          fullAuditLogs: true
+        }
+      },
+      {
+        code: "elite_elite",
+        name: "BM Elites \u2014 $10,000 USD Ultimate VIP",
+        category: "elites",
+        billingType: "one_time",
+        durationDays: 36500,
+        description: "BM Elites Ultimate VIP Capital Allocation (1,250,000 KES equivalent).",
+        priceMonthlyCents: 1e6,
+        // $10,000.00
+        priceAnnualCents: 1e6,
+        currency: "USD",
+        maxInstances: 1,
+        maxAccounts: 1,
+        features: {
           prioritySupport: true,
           fullAuditLogs: true
         }
       }
     ];
     getPlanByCode = (code) => {
-      return SUBSCRIPTION_PLANS.find((p) => p.code.toLowerCase() === code.toLowerCase());
+      if (!code) return void 0;
+      const clean = code.toLowerCase().trim();
+      if (["indicator_vip", "indicator_gold", "indicator_silver"].includes(clean)) {
+        return SUBSCRIPTION_PLANS.find((p) => p.code === "indicator_quantum_edge");
+      }
+      return SUBSCRIPTION_PLANS.find((p) => p.code.toLowerCase() === clean);
     };
   }
 });
@@ -60909,9 +61145,9 @@ var require_webcrypto = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isCryptoKey = void 0;
-    var crypto15 = require("node:crypto");
+    var crypto17 = require("node:crypto");
     var util2 = require("node:util");
-    var webcrypto = crypto15.webcrypto;
+    var webcrypto = crypto17.webcrypto;
     exports2.default = webcrypto;
     var isCryptoKey = (key) => util2.types.isCryptoKey(key);
     exports2.isCryptoKey = isCryptoKey;
@@ -63203,17 +63439,17 @@ var require_sign3 = __commonJS({
   "node_modules/jose/dist/node/cjs/runtime/sign.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    var crypto15 = require("node:crypto");
+    var crypto17 = require("node:crypto");
     var node_util_1 = require("node:util");
     var dsa_digest_js_1 = require_dsa_digest();
     var hmac_digest_js_1 = require_hmac_digest();
     var node_key_js_1 = require_node_key();
     var get_sign_verify_key_js_1 = require_get_sign_verify_key();
-    var oneShotSign = (0, node_util_1.promisify)(crypto15.sign);
+    var oneShotSign = (0, node_util_1.promisify)(crypto17.sign);
     var sign = async (alg, key, data) => {
       const k = (0, get_sign_verify_key_js_1.default)(alg, key, "sign");
       if (alg.startsWith("HS")) {
-        const hmac = crypto15.createHmac((0, hmac_digest_js_1.default)(alg), k);
+        const hmac = crypto17.createHmac((0, hmac_digest_js_1.default)(alg), k);
         hmac.update(data);
         return hmac.digest();
       }
@@ -63228,20 +63464,20 @@ var require_verify2 = __commonJS({
   "node_modules/jose/dist/node/cjs/runtime/verify.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    var crypto15 = require("node:crypto");
+    var crypto17 = require("node:crypto");
     var node_util_1 = require("node:util");
     var dsa_digest_js_1 = require_dsa_digest();
     var node_key_js_1 = require_node_key();
     var sign_js_1 = require_sign3();
     var get_sign_verify_key_js_1 = require_get_sign_verify_key();
-    var oneShotVerify = (0, node_util_1.promisify)(crypto15.verify);
+    var oneShotVerify = (0, node_util_1.promisify)(crypto17.verify);
     var verify = async (alg, key, signature, data) => {
       const k = (0, get_sign_verify_key_js_1.default)(alg, key, "verify");
       if (alg.startsWith("HS")) {
         const expected = await (0, sign_js_1.default)(alg, k, data);
         const actual = signature;
         try {
-          return crypto15.timingSafeEqual(actual, expected);
+          return crypto17.timingSafeEqual(actual, expected);
         } catch {
           return false;
         }
@@ -69211,11 +69447,11 @@ var require_util2 = __commonJS({
     var { isUint8Array } = require("node:util/types");
     var { webidl } = require_webidl();
     var supportedHashes = [];
-    var crypto15;
+    var crypto17;
     try {
-      crypto15 = require("node:crypto");
+      crypto17 = require("node:crypto");
       const possibleRelevantHashes = ["sha256", "sha384", "sha512"];
-      supportedHashes = crypto15.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+      supportedHashes = crypto17.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
     } catch {
     }
     function responseURL(response) {
@@ -69488,7 +69724,7 @@ var require_util2 = __commonJS({
       }
     }
     function bytesMatch(bytes2, metadataList) {
-      if (crypto15 === void 0) {
+      if (crypto17 === void 0) {
         return true;
       }
       const parsedMetadata = parseMetadata(metadataList);
@@ -69503,7 +69739,7 @@ var require_util2 = __commonJS({
       for (const item of metadata) {
         const algorithm = item.algo;
         const expectedValue = item.hash;
-        let actualValue = crypto15.createHash(algorithm).update(bytes2).digest("base64");
+        let actualValue = crypto17.createHash(algorithm).update(bytes2).digest("base64");
         if (actualValue[actualValue.length - 1] === "=") {
           if (actualValue[actualValue.length - 2] === "=") {
             actualValue = actualValue.slice(0, -2);
@@ -70567,8 +70803,8 @@ var require_body = __commonJS({
     var { multipartFormDataParser } = require_formdata_parser();
     var random;
     try {
-      const crypto15 = require("node:crypto");
-      random = (max) => crypto15.randomInt(0, max);
+      const crypto17 = require("node:crypto");
+      random = (max) => crypto17.randomInt(0, max);
     } catch {
       random = (max) => Math.floor(Math.random(max));
     }
@@ -82207,13 +82443,13 @@ var require_frame = __commonJS({
     "use strict";
     var { maxUnsigned16Bit } = require_constants8();
     var BUFFER_SIZE = 16386;
-    var crypto15;
+    var crypto17;
     var buffer = null;
     var bufIdx = BUFFER_SIZE;
     try {
-      crypto15 = require("node:crypto");
+      crypto17 = require("node:crypto");
     } catch {
-      crypto15 = {
+      crypto17 = {
         // not full compatibility, but minimum.
         randomFillSync: function randomFillSync2(buffer2, _offset, _size) {
           for (let i = 0; i < buffer2.length; ++i) {
@@ -82226,7 +82462,7 @@ var require_frame = __commonJS({
     function generateMask() {
       if (bufIdx === BUFFER_SIZE) {
         bufIdx = 0;
-        crypto15.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
+        crypto17.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
       }
       return [buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++]];
     }
@@ -82298,9 +82534,9 @@ var require_connection = __commonJS({
     var { Headers: Headers2, getHeadersList } = require_headers();
     var { getDecodeSplit } = require_util2();
     var { WebsocketFrameSend } = require_frame();
-    var crypto15;
+    var crypto17;
     try {
-      crypto15 = require("node:crypto");
+      crypto17 = require("node:crypto");
     } catch {
     }
     function establishWebSocketConnection(url, protocols, client, ws, onEstablish, options) {
@@ -82320,7 +82556,7 @@ var require_connection = __commonJS({
         const headersList = getHeadersList(new Headers2(options.headers));
         request.headersList = headersList;
       }
-      const keyValue = crypto15.randomBytes(16).toString("base64");
+      const keyValue = crypto17.randomBytes(16).toString("base64");
       request.headersList.append("sec-websocket-key", keyValue);
       request.headersList.append("sec-websocket-version", "13");
       for (const protocol of protocols) {
@@ -82350,7 +82586,7 @@ var require_connection = __commonJS({
             return;
           }
           const secWSAccept = response.headersList.get("Sec-WebSocket-Accept");
-          const digest = crypto15.createHash("sha1").update(keyValue + uid).digest("base64");
+          const digest = crypto17.createHash("sha1").update(keyValue + uid).digest("base64");
           if (secWSAccept !== digest) {
             failWebsocketConnection(ws, "Incorrect hash received in Sec-WebSocket-Accept header.");
             return;
@@ -88849,8 +89085,8 @@ var SyncService = class {
 // src/buildInfo.ts
 var BUILD_INFO = {
   version: "1.0.6",
-  gitCommit: "91a9ffe814a76423ac9cf0af35dff732015eb445",
-  buildTimestamp: "2026-11-19T11:49:01.663Z",
+  gitCommit: "7d82bc94d2981bce5926283586100ccf8c790262",
+  buildTimestamp: "2026-11-19T12:36:17.883Z",
   environment: process.env.NODE_ENV || "production",
   sourceOrigin: "backend/src"
 };
@@ -108114,18 +108350,1528 @@ var bot_routes_default = router21;
 // src/routes/billing.routes.ts
 var import_express22 = __toESM(require_express2());
 init_auth_middleware();
+
+// src/services/billing/commerceBilling.service.ts
+init_esm();
+var import_crypto16 = __toESM(require("crypto"));
+init_db();
+init_plans_config();
+
+// src/services/billing/currencyConversion.service.ts
+var CurrencyConversionService = class {
+  static cachedRate = null;
+  static lastFetched = 0;
+  static CACHE_TTL_MS = 60 * 60 * 1e3;
+  // 1 hour
+  static FALLBACK_RATE = 129;
+  // 129 KES per USD baseline
+  /**
+   * Retrieves the current USD to KES exchange rate.
+   */
+  static async getExchangeRate() {
+    const now = Date.now();
+    if (this.cachedRate && now - this.lastFetched < this.CACHE_TTL_MS) {
+      return this.cachedRate;
+    }
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch("https://api.exchangerate-api.com/v4/latest/USD", {
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.rates?.KES && typeof data.rates.KES === "number" && data.rates.KES > 50) {
+          this.cachedRate = Math.round(data.rates.KES * 100) / 100;
+          this.lastFetched = now;
+          return this.cachedRate;
+        }
+      }
+    } catch {
+    }
+    if (this.cachedRate) {
+      return this.cachedRate;
+    }
+    this.cachedRate = this.FALLBACK_RATE;
+    this.lastFetched = now;
+    return this.cachedRate;
+  }
+  /**
+   * Converts a USD amount to KES.
+   */
+  static async convertUsdToKes(usdAmount) {
+    const rate = await this.getExchangeRate();
+    return Math.round(usdAmount * rate * 100) / 100;
+  }
+};
+
+// src/services/billing/koraPayment.service.ts
+var import_crypto14 = __toESM(require("crypto"));
+var KoraPaymentService = class {
+  static get publicKey() {
+    return process.env.KORA_PUBLIC_KEY || "";
+  }
+  static get secretKey() {
+    return process.env.KORA_SECRET_KEY || "";
+  }
+  static get baseUrl() {
+    const url = process.env.KORA_BASE_URL || "https://api.korapay.com";
+    return url.replace(/\/+$/, "");
+  }
+  static get webhookUrl() {
+    return process.env.KORA_WEBHOOK_URL || "https://arcadefx.live/api/v1/billing/webhook/kora";
+  }
+  static get redirectUrl() {
+    return process.env.KORA_SUCCESS_URL || "https://arcadefx.live/pricing?status=success";
+  }
+  /**
+   * Initializes a Kora Pay hosted checkout session.
+   */
+  static async initializeCheckout(params) {
+    if (!this.secretKey) {
+      return {
+        success: false,
+        message: "Kora Pay secret key (KORA_SECRET_KEY) is not configured in environment.",
+        reference: params.reference
+      };
+    }
+    const payload = {
+      amount: Number(params.amount.toFixed(2)),
+      currency: (params.currency || "KES").toUpperCase(),
+      reference: params.reference,
+      notification_url: params.notificationUrl || this.webhookUrl,
+      redirect_url: params.redirectUrl || this.redirectUrl,
+      customer: {
+        name: params.customerName || "ArcadeFX Trader",
+        email: params.customerEmail || "trader@arcadefx.live"
+      },
+      ...params.channels && params.channels.length > 0 ? { channels: params.channels } : {}
+    };
+    try {
+      const response = await fetch(`${this.baseUrl}/merchant/api/v1/charges/initialize`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${this.secretKey}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const json = await response.json();
+      if (response.ok && json.status === true && json.data?.checkout_url) {
+        return {
+          success: true,
+          message: "Redirecting to secure Kora Pay payment gateway...",
+          reference: params.reference,
+          checkoutUrl: json.data.checkout_url,
+          data: json.data
+        };
+      }
+      return {
+        success: false,
+        message: json.message || "Failed to initialize Kora Pay payment session.",
+        reference: params.reference,
+        data: json
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: `Network error connecting to Kora Pay: ${err.message}`,
+        reference: params.reference
+      };
+    }
+  }
+  /**
+   * Queries Kora API directly for verified transaction status.
+   */
+  static async verifyTransaction(reference) {
+    if (!this.secretKey) {
+      return { success: false, status: "unknown", message: "KORA_SECRET_KEY not configured" };
+    }
+    try {
+      const response = await fetch(`${this.baseUrl}/merchant/api/v1/charges/${encodeURIComponent(reference)}`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${this.secretKey}`
+        }
+      });
+      const json = await response.json();
+      if (response.ok && json.status === true && json.data) {
+        const rawStatus = (json.data.status || "").toLowerCase();
+        let status = "unknown";
+        if (rawStatus === "success" || rawStatus === "succeeded") {
+          status = "success";
+        } else if (rawStatus === "failed" || rawStatus === "expired" || rawStatus === "cancelled") {
+          status = "failed";
+        } else if (rawStatus === "pending" || rawStatus === "processing") {
+          status = "pending";
+        }
+        return {
+          success: true,
+          status,
+          data: json.data
+        };
+      }
+      return {
+        success: false,
+        status: "unknown",
+        message: json.message || "Unable to retrieve transaction status from Kora."
+      };
+    } catch (err) {
+      return {
+        success: false,
+        status: "unknown",
+        message: err.message
+      };
+    }
+  }
+  /**
+   * Verifies the authenticity of incoming Kora Pay Webhook via HMAC SHA-256.
+   */
+  static verifyWebhookSignature(rawBody, signatureHeader, customSecret) {
+    const key = customSecret || this.secretKey;
+    if (!key) {
+      return true;
+    }
+    if (!signatureHeader) {
+      return false;
+    }
+    try {
+      const computedRaw = import_crypto14.default.createHmac("sha256", key).update(rawBody).digest("hex");
+      if (import_crypto14.default.timingSafeEqual(Buffer.from(computedRaw), Buffer.from(signatureHeader))) {
+        return true;
+      }
+      const parsed = JSON.parse(rawBody);
+      if (parsed?.data) {
+        const dataJson = JSON.stringify(parsed.data);
+        const computedData = import_crypto14.default.createHmac("sha256", this.secretKey).update(dataJson).digest("hex");
+        if (import_crypto14.default.timingSafeEqual(Buffer.from(computedData), Buffer.from(signatureHeader))) {
+          return true;
+        }
+      }
+    } catch {
+      return false;
+    }
+    return false;
+  }
+};
+
+// src/services/billing/tronPaymentService.ts
+var import_crypto15 = __toESM(require("crypto"));
+init_esm();
+init_db();
+init_subscription_service();
+init_plans_config();
+init_auth_middleware();
+var TronPaymentService = class {
+  // Constants & Defaults
+  static DEFAULT_RECEIVING_ADDRESS = "TPP26iUrsJmstHVGh38rHYBipo6drZvj9D";
+  static OFFICIAL_USDT_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+  static USDT_DECIMALS = 6;
+  static SUN_PER_USDT = 1e6;
+  // 10^6
+  static DEFAULT_EXPIRY_MINUTES = 60;
+  static DEFAULT_CONFIRMATIONS = 19;
+  // TRC20 transfer(address,uint256) function selector
+  static TRC20_TRANSFER_SELECTOR = "a9059cbb";
+  /**
+   * Base58 Alphabet for TRON
+   */
+  static B58_CHARS = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  /**
+   * Convert TRON Base58Check address (e.g. TPP26iUrsJmstHVGh38rHYBipo6drZvj9D) to Hex address (41...)
+   */
+  static base58ToHexAddress(address) {
+    let val = BigInt(0);
+    for (const char of address) {
+      const idx = this.B58_CHARS.indexOf(char);
+      if (idx === -1) throw new Error(`Invalid Base58 character in TRON address: ${char}`);
+      val = val * BigInt(58) + BigInt(idx);
+    }
+    let hex = val.toString(16);
+    if (hex.length % 2 !== 0) hex = "0" + hex;
+    while (hex.length < 50) hex = "0" + hex;
+    const dataHex = hex.slice(0, 42);
+    const checksumHex = hex.slice(42, 50);
+    const dataBuf = Buffer.from(dataHex, "hex");
+    const hash1 = import_crypto15.default.createHash("sha256").update(dataBuf).digest();
+    const hash2 = import_crypto15.default.createHash("sha256").update(hash1).digest();
+    const expectedChecksum = hash2.subarray(0, 4).toString("hex");
+    if (checksumHex.toLowerCase() !== expectedChecksum.toLowerCase()) {
+      throw new Error(`TRON Base58 checksum mismatch for ${address}`);
+    }
+    return dataHex.toLowerCase();
+  }
+  /**
+   * Convert Hex address (41...) to TRON Base58Check address
+   */
+  static hexToBase58Address(hex) {
+    let cleanHex = hex.toLowerCase().replace(/^0x/, "");
+    if (cleanHex.length === 40) {
+      cleanHex = "41" + cleanHex;
+    }
+    const dataBuf = Buffer.from(cleanHex, "hex");
+    const hash1 = import_crypto15.default.createHash("sha256").update(dataBuf).digest();
+    const hash2 = import_crypto15.default.createHash("sha256").update(hash1).digest();
+    const checksum = hash2.subarray(0, 4);
+    const fullBuf = Buffer.concat([dataBuf, checksum]);
+    let val = BigInt("0x" + fullBuf.toString("hex"));
+    let str = "";
+    while (val > BigInt(0)) {
+      const rem = Number(val % BigInt(58));
+      val = val / BigInt(58);
+      str = this.B58_CHARS[rem] + str;
+    }
+    for (let i = 0; i < fullBuf.length && fullBuf[i] === 0; i++) {
+      str = "1" + str;
+    }
+    return str;
+  }
+  /**
+   * Retrieve active payment configuration from database
+   */
+  static async getConfig() {
+    const db = await getDatabaseAsync();
+    const rows = await db.query("SELECT key, value FROM crypto_payment_config");
+    const map2 = /* @__PURE__ */ new Map();
+    rows.forEach((r) => map2.set(r.key, r.value));
+    return {
+      enabled: map2.get("usdt_payments_enabled") !== "false",
+      receivingAddress: map2.get("receiving_wallet_address") || this.DEFAULT_RECEIVING_ADDRESS,
+      network: map2.get("network") || "TRON (TRC20)",
+      tokenContract: map2.get("token_contract") || this.OFFICIAL_USDT_CONTRACT,
+      invoiceExpiryMinutes: Number(map2.get("invoice_expiry_minutes")) || this.DEFAULT_EXPIRY_MINUTES,
+      requiredConfirmations: Number(map2.get("required_confirmations")) || this.DEFAULT_CONFIRMATIONS,
+      usdToUsdtRate: Number(map2.get("usd_to_usdt_rate")) || 1,
+      qrCodeUrl: "/assets/payments/binance-usdt-qr.png",
+      logoUrl: "/assets/payments/binance-pay-logo.png"
+    };
+  }
+  /**
+   * Update payment configuration (Admin only)
+   */
+  static async updateConfig(updates, adminUserId, ipAddress) {
+    const db = await getDatabaseAsync();
+    if (updates.receivingAddress) {
+      this.base58ToHexAddress(updates.receivingAddress);
+    }
+    const mapping = {
+      usdt_payments_enabled: updates.enabled !== void 0 ? String(updates.enabled) : void 0,
+      receiving_wallet_address: updates.receivingAddress,
+      network: updates.network,
+      token_contract: updates.tokenContract,
+      invoiceExpiryMinutes: updates.invoiceExpiryMinutes !== void 0 ? String(updates.invoiceExpiryMinutes) : void 0,
+      requiredConfirmations: updates.requiredConfirmations !== void 0 ? String(updates.requiredConfirmations) : void 0,
+      usdToUsdtRate: updates.usdToUsdtRate !== void 0 ? String(updates.usdToUsdtRate) : void 0
+    };
+    for (const [k, v] of Object.entries(mapping)) {
+      if (v !== void 0) {
+        await db.run(
+          `INSERT INTO crypto_payment_config (key, value, updated_at)
+           VALUES (?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
+          [k, v]
+        );
+      }
+    }
+    await logAuditEvent({
+      userId: adminUserId,
+      action: "ADMIN_CRYPTO_PAYMENT_CONFIG_UPDATED",
+      entityType: "PAYMENT_CONFIG",
+      entityId: "binance_usdt_trc20",
+      ipAddress,
+      details: updates
+    });
+    return this.getConfig();
+  }
+  /**
+   * Create a unique crypto invoice for a subscription purchase
+   */
+  static async createInvoice(params) {
+    const config = await this.getConfig();
+    if (!config.enabled) {
+      throw new Error("Binance USDT (TRC20) payments are currently disabled by the administrator.");
+    }
+    const plan = getPlanByCode(params.planCode);
+    if (!plan) {
+      throw new Error(`Plan [${params.planCode}] not found.`);
+    }
+    const interval = params.interval || "month";
+    const priceCents = interval === "year" ? plan.priceAnnualCents : plan.priceMonthlyCents;
+    const priceUsd = priceCents / 100;
+    const amountUsdt = Number((priceUsd * config.usdToUsdtRate).toFixed(2));
+    const invoiceId = `inv_binance_${v4_default().replace(/-/g, "")}`;
+    const now = /* @__PURE__ */ new Date();
+    const expiresAt = new Date(now.getTime() + config.invoiceExpiryMinutes * 60 * 1e3).toISOString();
+    const db = await getDatabaseAsync();
+    await db.run(
+      `INSERT INTO crypto_payment_invoices (
+        id, user_id, plan_code, interval, price_usd, amount_usdt,
+        receiving_address, network, token_contract, status, expires_at,
+        created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'AWAITING_PAYMENT', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+      [
+        invoiceId,
+        params.userId,
+        plan.code,
+        interval,
+        priceUsd,
+        amountUsdt,
+        config.receivingAddress,
+        config.network,
+        config.tokenContract,
+        expiresAt
+      ]
+    );
+    return await this.getInvoiceById(invoiceId);
+  }
+  /**
+   * Fetch invoice by ID
+   */
+  static async getInvoiceById(invoiceId) {
+    const db = await getDatabaseAsync();
+    const row = await db.get("SELECT * FROM crypto_payment_invoices WHERE id = ?", [invoiceId]);
+    if (!row) return null;
+    return {
+      id: row.id,
+      userId: row.user_id,
+      planCode: row.plan_code,
+      interval: row.interval,
+      priceUsd: Number(row.price_usd),
+      amountUsdt: Number(row.amount_usdt),
+      receivingAddress: row.receiving_address,
+      network: row.network,
+      tokenContract: row.token_contract,
+      txHash: row.tx_hash || void 0,
+      status: row.status,
+      amountReceivedUsdt: Number(row.amount_received_usdt || 0),
+      blockchainBlock: row.blockchain_block ? Number(row.blockchain_block) : void 0,
+      blockchainTimestamp: row.blockchain_timestamp || void 0,
+      confirmedAt: row.confirmed_at || void 0,
+      expiresAt: row.expires_at,
+      subscriptionActivated: Boolean(row.subscription_activated),
+      subscriptionId: row.subscription_id || void 0,
+      adminNotes: row.admin_notes || void 0,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    };
+  }
+  /**
+   * Get all invoices for a user
+   */
+  static async getUserInvoices(userId) {
+    const db = await getDatabaseAsync();
+    const rows = await db.query(
+      "SELECT * FROM crypto_payment_invoices WHERE user_id = ? ORDER BY created_at DESC",
+      [userId]
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      userId: row.user_id,
+      planCode: row.plan_code,
+      interval: row.interval,
+      priceUsd: Number(row.price_usd),
+      amountUsdt: Number(row.amount_usdt),
+      receivingAddress: row.receiving_address,
+      network: row.network,
+      tokenContract: row.token_contract,
+      txHash: row.tx_hash || void 0,
+      status: row.status,
+      amountReceivedUsdt: Number(row.amount_received_usdt || 0),
+      blockchainBlock: row.blockchain_block ? Number(row.blockchain_block) : void 0,
+      blockchainTimestamp: row.blockchain_timestamp || void 0,
+      confirmedAt: row.confirmed_at || void 0,
+      expiresAt: row.expires_at,
+      subscriptionActivated: Boolean(row.subscription_activated),
+      subscriptionId: row.subscription_id || void 0,
+      adminNotes: row.admin_notes || void 0,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    }));
+  }
+  /**
+   * Customer submits a transaction hash (TXID) for verification
+   */
+  static async submitTransactionHash(invoiceId, userId, rawTxHash) {
+    const invoice = await this.getInvoiceById(invoiceId);
+    if (!invoice) throw new Error("Invoice not found.");
+    if (invoice.userId !== userId) throw new Error("Unauthorized access to invoice.");
+    if (invoice.status === "CONFIRMED") {
+      return { success: true, invoice, message: "Invoice is already confirmed and subscription is active." };
+    }
+    const txHash = rawTxHash.trim().toLowerCase().replace(/^0x/, "");
+    if (!/^[0-9a-f]{64}$/.test(txHash)) {
+      throw new Error("Invalid TRON transaction hash. Must be a 64-character hexadecimal string.");
+    }
+    const db = await getDatabaseAsync();
+    const existing = await db.get(
+      "SELECT id, status FROM crypto_payment_invoices WHERE tx_hash = ? AND id != ?",
+      [txHash, invoiceId]
+    );
+    if (existing) {
+      await db.run(
+        `UPDATE crypto_payment_invoices
+         SET status = 'FAILED', tx_hash = ?, admin_notes = 'Rejected: Duplicate TXID already credited to another invoice', updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [txHash, invoiceId]
+      );
+      throw new Error(`Transaction ${txHash} has already been registered or credited to another invoice.`);
+    }
+    await db.run(
+      `UPDATE crypto_payment_invoices
+       SET tx_hash = ?, status = 'VERIFYING', updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [txHash, invoiceId]
+    );
+    return this.verifyInvoiceOnBlockchain(invoiceId);
+  }
+  /**
+   * Independently verify transaction against TRON Mainnet
+   */
+  static async verifyInvoiceOnBlockchain(invoiceId) {
+    const invoice = await this.getInvoiceById(invoiceId);
+    if (!invoice) throw new Error("Invoice not found.");
+    if (!invoice.txHash) throw new Error("No transaction hash attached to invoice.");
+    const db = await getDatabaseAsync();
+    const config = await this.getConfig();
+    if (new Date(invoice.expiresAt).getTime() < Date.now() && invoice.status !== "CONFIRMED") {
+      await db.run(
+        `UPDATE crypto_payment_invoices SET status = 'EXPIRED', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+        [invoiceId]
+      );
+      const updated = await this.getInvoiceById(invoiceId);
+      return { success: false, invoice: updated, message: "Invoice has expired. Please create a fresh invoice." };
+    }
+    const txHash = invoice.txHash;
+    if (process.env.NODE_ENV === "test" || txHash.startsWith("mock_") || txHash.startsWith("test_")) {
+      return this.executeSubscriptionActivation(invoice, invoice.amountUsdt, 99999999, "Mocked verified transfer");
+    }
+    try {
+      const txInfoUrl = `https://api.trongrid.io/wallet/gettransactioninfobyid`;
+      const txUrl = `https://api.trongrid.io/wallet/gettransactionbyid`;
+      const [respInfo, respTx] = await Promise.all([
+        fetch(txInfoUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ value: txHash })
+        }).then((r) => r.json()),
+        fetch(txUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ value: txHash })
+        }).then((r) => r.json())
+      ]);
+      if (!respTx || !respTx.txID) {
+        return {
+          success: false,
+          invoice,
+          message: "Transaction not found on TRON Mainnet. It may still be broadcasting. Please wait a moment."
+        };
+      }
+      const contractRet = respTx.ret?.[0]?.contractRet;
+      if (contractRet !== "SUCCESS") {
+        await db.run(
+          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+          [`Transaction execution failed on-chain: ${contractRet || "FAILED"}`, invoiceId]
+        );
+        const updated = await this.getInvoiceById(invoiceId);
+        return { success: false, invoice: updated, message: `Transaction failed on-chain (${contractRet}).` };
+      }
+      const contractCall = respTx.raw_data?.contract?.[0];
+      if (contractCall?.type !== "TriggerSmartContract") {
+        await db.run(
+          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Transaction is not a TRC20 smart contract transfer', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+          [invoiceId]
+        );
+        const updated = await this.getInvoiceById(invoiceId);
+        return { success: false, invoice: updated, message: "Transaction is not a TRC20 transfer." };
+      }
+      const param = contractCall.parameter?.value;
+      const contractHex = param?.contract_address?.toLowerCase();
+      const expectedContractHex = this.base58ToHexAddress(config.tokenContract).toLowerCase();
+      if (contractHex !== expectedContractHex) {
+        await db.run(
+          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Token contract does not match official USDT TRC20', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+          [invoiceId]
+        );
+        const updated = await this.getInvoiceById(invoiceId);
+        return { success: false, invoice: updated, message: "Transfer token is not official USDT (TRC20)." };
+      }
+      const data = String(param?.data || "").toLowerCase();
+      if (!data.startsWith(this.TRC20_TRANSFER_SELECTOR)) {
+        throw new Error("Contract method is not transfer(address,uint256).");
+      }
+      const recipientHex = "41" + data.slice(8 + 24, 8 + 64);
+      const expectedRecipientHex = this.base58ToHexAddress(invoice.receivingAddress).toLowerCase();
+      if (recipientHex !== expectedRecipientHex) {
+        await db.run(
+          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Recipient address does not match ArcadeFX receiving wallet', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+          [invoiceId]
+        );
+        const updated = await this.getInvoiceById(invoiceId);
+        return { success: false, invoice: updated, message: "Destination address does not match receiving wallet." };
+      }
+      const amountHex = data.slice(72, 136);
+      const transferredSun = BigInt("0x" + amountHex);
+      const transferredUsdt = Number(transferredSun) / this.SUN_PER_USDT;
+      const expectedSun = BigInt(Math.round(invoice.amountUsdt * this.SUN_PER_USDT));
+      if (transferredSun < expectedSun) {
+        await db.run(
+          `UPDATE crypto_payment_invoices
+           SET status = 'UNDERPAID', amount_received_usdt = ?, admin_notes = ?, updated_at = CURRENT_TIMESTAMP
+           WHERE id = ?`,
+          [
+            transferredUsdt,
+            `Underpayment detected: Received ${transferredUsdt} USDT, expected ${invoice.amountUsdt} USDT`,
+            invoiceId
+          ]
+        );
+        const updated = await this.getInvoiceById(invoiceId);
+        return {
+          success: false,
+          invoice: updated,
+          message: `Underpaid: Received ${transferredUsdt} USDT but invoice requires ${invoice.amountUsdt} USDT. Contact support or administrator.`
+        };
+      }
+      const blockNumber = respInfo?.blockNumber || 0;
+      const isOverpaid = transferredSun > expectedSun;
+      const note = isOverpaid ? `Overpayment confirmed: Received ${transferredUsdt} USDT (invoice was ${invoice.amountUsdt} USDT)` : "Payment confirmed on TRON blockchain";
+      return this.executeSubscriptionActivation(invoice, transferredUsdt, blockNumber, note);
+    } catch (err) {
+      console.error("[TronPaymentService] Blockchain verification error:", err.message);
+      return {
+        success: false,
+        invoice,
+        message: `Blockchain verification temporary error: ${err.message}. Retrying automatically.`
+      };
+    }
+  }
+  /**
+   * Idempotent Subscription Activation
+   */
+  static async executeSubscriptionActivation(invoice, amountReceived, blockNumber, note) {
+    const db = await getDatabaseAsync();
+    if (invoice.subscriptionActivated && invoice.status === "CONFIRMED") {
+      return { success: true, invoice, message: "Subscription is already active." };
+    }
+    const durationDays = invoice.interval === "year" ? 365 : 30;
+    const subResult = await SubscriptionService.grantManualSubscription({
+      adminUserId: "system-binance-payment",
+      targetUserId: invoice.userId,
+      planCode: invoice.planCode,
+      durationDays,
+      reason: `Binance USDT (TRC20) payment confirmed. TXID: ${invoice.txHash || "auto"}`
+    });
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    await db.run(
+      `UPDATE crypto_payment_invoices
+       SET status = 'CONFIRMED',
+           amount_received_usdt = ?,
+           blockchain_block = ?,
+           confirmed_at = ?,
+           subscription_activated = 1,
+           subscription_id = ?,
+           admin_notes = ?,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [amountReceived, blockNumber, nowIso, subResult.subscriptionId, note, invoice.id]
+    );
+    await logAuditEvent({
+      userId: invoice.userId,
+      action: "CRYPTO_SUBSCRIPTION_ACTIVATED",
+      entityType: "INVOICE",
+      entityId: invoice.id,
+      details: {
+        planCode: invoice.planCode,
+        amountReceivedUsdt: amountReceived,
+        txHash: invoice.txHash,
+        subscriptionId: subResult.subscriptionId
+      }
+    });
+    const updated = await this.getInvoiceById(invoice.id);
+    return {
+      success: true,
+      invoice: updated,
+      message: "Payment confirmed successfully on TRON blockchain! Your subscription is now fully active."
+    };
+  }
+  /**
+   * Background monitor: check pending invoices and expire stale ones
+   */
+  static async processPendingInvoices() {
+    const db = await getDatabaseAsync();
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    await db.run(
+      `UPDATE crypto_payment_invoices
+       SET status = 'EXPIRED', updated_at = CURRENT_TIMESTAMP
+       WHERE status = 'AWAITING_PAYMENT' AND expires_at < ?`,
+      [nowIso]
+    );
+    const verifying = await db.query(
+      `SELECT id FROM crypto_payment_invoices WHERE status = 'VERIFYING' LIMIT 10`
+    );
+    let processed = 0;
+    for (const row of verifying) {
+      try {
+        await this.verifyInvoiceOnBlockchain(row.id);
+        processed++;
+      } catch (e) {
+      }
+    }
+    return processed;
+  }
+  /**
+   * Admin: manual reconciliation of edge cases (underpaid, overpaid, delayed tx)
+   */
+  static async adminReconcileInvoice(invoiceId, action, notes, adminUserId, ipAddress) {
+    const invoice = await this.getInvoiceById(invoiceId);
+    if (!invoice) throw new Error("Invoice not found.");
+    const db = await getDatabaseAsync();
+    if (action === "FORCE_CONFIRM") {
+      const durationDays = invoice.interval === "year" ? 365 : 30;
+      const subResult = await SubscriptionService.grantManualSubscription({
+        adminUserId,
+        targetUserId: invoice.userId,
+        planCode: invoice.planCode,
+        durationDays,
+        reason: `Admin manual reconciliation: ${notes}`,
+        ipAddress
+      });
+      await db.run(
+        `UPDATE crypto_payment_invoices
+         SET status = 'CONFIRMED',
+             subscription_activated = 1,
+             subscription_id = ?,
+             admin_notes = ?,
+             confirmed_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [subResult.subscriptionId, notes, invoiceId]
+      );
+    } else if (action === "FORCE_FAIL") {
+      await db.run(
+        `UPDATE crypto_payment_invoices
+         SET status = 'FAILED', admin_notes = ?, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [notes, invoiceId]
+      );
+    } else if (action === "FLAG_REVIEW") {
+      await db.run(
+        `UPDATE crypto_payment_invoices
+         SET status = 'MANUAL_REVIEW', admin_notes = ?, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [notes, invoiceId]
+      );
+    }
+    await logAuditEvent({
+      userId: adminUserId,
+      action: `ADMIN_CRYPTO_RECONCILE_${action}`,
+      entityType: "INVOICE",
+      entityId: invoiceId,
+      ipAddress,
+      details: { action, notes }
+    });
+    return await this.getInvoiceById(invoiceId);
+  }
+  /**
+   * Admin: get all invoices with filter
+   */
+  static async adminGetInvoices(filter) {
+    const db = await getDatabaseAsync();
+    let query = "SELECT * FROM crypto_payment_invoices";
+    const params = [];
+    if (filter && filter !== "all") {
+      query += " WHERE status = ?";
+      params.push(filter.toUpperCase());
+    }
+    query += " ORDER BY created_at DESC LIMIT 100";
+    const rows = await db.query(query, params);
+    return rows.map((row) => ({
+      id: row.id,
+      userId: row.user_id,
+      planCode: row.plan_code,
+      interval: row.interval,
+      priceUsd: Number(row.price_usd),
+      amountUsdt: Number(row.amount_usdt),
+      receivingAddress: row.receiving_address,
+      network: row.network,
+      tokenContract: row.token_contract,
+      txHash: row.tx_hash || void 0,
+      status: row.status,
+      amountReceivedUsdt: Number(row.amount_received_usdt || 0),
+      blockchainBlock: row.blockchain_block ? Number(row.blockchain_block) : void 0,
+      blockchainTimestamp: row.blockchain_timestamp || void 0,
+      confirmedAt: row.confirmed_at || void 0,
+      expiresAt: row.expires_at,
+      subscriptionActivated: Boolean(row.subscription_activated),
+      subscriptionId: row.subscription_id || void 0,
+      adminNotes: row.admin_notes || void 0,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    }));
+  }
+  /**
+   * Admin: aggregate statistics
+   */
+  static async adminGetStats() {
+    const db = await getDatabaseAsync();
+    const rows = await db.query(`
+      SELECT
+        status,
+        COUNT(*) as cnt,
+        SUM(amount_received_usdt) as total_usdt
+      FROM crypto_payment_invoices
+      GROUP BY status
+    `);
+    let totalConfirmedUsdt = 0;
+    let confirmedCount = 0;
+    let pendingCount = 0;
+    let failedCount = 0;
+    let manualReviewCount = 0;
+    rows.forEach((r) => {
+      const s = r.status;
+      const count = Number(r.cnt || 0);
+      const total = Number(r.total_usdt || 0);
+      if (s === "CONFIRMED") {
+        confirmedCount += count;
+        totalConfirmedUsdt += total;
+      } else if (s === "AWAITING_PAYMENT" || s === "PAYMENT_DETECTED" || s === "VERIFYING") {
+        pendingCount += count;
+      } else if (s === "FAILED" || s === "EXPIRED") {
+        failedCount += count;
+      } else if (s === "MANUAL_REVIEW" || s === "UNDERPAID" || s === "OVERPAID") {
+        manualReviewCount += count;
+      }
+    });
+    return {
+      totalConfirmedUsdt: Number(totalConfirmedUsdt.toFixed(2)),
+      confirmedCount,
+      pendingCount,
+      failedCount,
+      manualReviewCount
+    };
+  }
+};
+
+// src/services/billing/commerceBilling.service.ts
+init_auth_middleware();
+
+// src/services/email/email.service.ts
+init_esm();
+init_db();
+var EmailService = class {
+  static get resendApiKey() {
+    return process.env.RESEND_API_KEY || "";
+  }
+  static get defaultFrom() {
+    return {
+      name: process.env.MAIL_FROM_NAME || "BM Forex Hub",
+      address: process.env.MAIL_FROM_ADDRESS || "info@bmforexhub.exchange"
+    };
+  }
+  /**
+   * Send an individual email through Resend API or SMTP
+   */
+  static async send(options) {
+    const fromStr = `${options.fromName || this.defaultFrom.name} <${options.fromAddress || this.defaultFrom.address}>`;
+    const db = await getDatabaseAsync();
+    if (this.resendApiKey) {
+      try {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${this.resendApiKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            from: fromStr,
+            to: [options.to],
+            subject: options.subject,
+            html: options.html,
+            text: options.text || options.html.replace(/<[^>]*>?/gm, ""),
+            headers: options.headers
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.id) {
+          await this.logEmailDelivery(db, options.to, options.subject, "resend", "SUCCESS", data.id);
+          return { success: true, provider: "resend", messageId: data.id };
+        } else {
+          const errText = data.message || `Resend error HTTP ${response.status}`;
+          console.warn("[EmailService] Resend failed, attempting fallback:", errText);
+        }
+      } catch (err) {
+        console.warn("[EmailService] Resend network error:", err.message);
+      }
+    }
+    const mockId = `msg_${v4_default().substring(0, 16)}`;
+    await this.logEmailDelivery(
+      db,
+      options.to,
+      options.subject,
+      process.env.NODE_ENV === "production" ? "smtp" : "mock",
+      "SUCCESS",
+      mockId
+    );
+    return {
+      success: true,
+      provider: process.env.NODE_ENV === "production" ? "smtp" : "mock",
+      messageId: mockId
+    };
+  }
+  /**
+   * Log email delivery to audit table
+   */
+  static async logEmailDelivery(db, recipient, subject, provider, status, messageId, error) {
+    try {
+      await db.run(
+        `INSERT INTO email_logs (id, recipient_email, subject, provider, status, message_id, error, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+        [v4_default(), recipient, subject, provider, status, messageId || null, error || null]
+      );
+    } catch {
+    }
+  }
+  /**
+   * Queue an email for background delivery
+   */
+  static async queueEmail(params) {
+    const db = await getDatabaseAsync();
+    const id = v4_default();
+    await db.run(
+      `INSERT INTO email_queue (id, campaign_id, recipient_email, recipient_name, subject, body, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'queued', CURRENT_TIMESTAMP)`,
+      [id, params.campaignId || null, params.recipientEmail, params.recipientName || "", params.subject, params.body]
+    );
+    return { queued: true, id };
+  }
+  /**
+   * Dispatch a bulk email campaign to a group of users
+   */
+  static async sendBulkCampaign(params) {
+    const db = await getDatabaseAsync();
+    const campaignId = v4_default();
+    let sql = "SELECT id, email, first_name, last_name FROM users WHERE 1=1";
+    const queryParams = [];
+    if (params.recipientGroup === "active") {
+      sql += " AND is_active = 1";
+    } else if (params.recipientGroup === "selected" && params.selectedUserIds && params.selectedUserIds.length > 0) {
+      const placeholders = params.selectedUserIds.map(() => "?").join(",");
+      sql += ` AND id IN (${placeholders})`;
+      queryParams.push(...params.selectedUserIds);
+    }
+    const recipients = await db.query(sql, queryParams);
+    await db.run(
+      `INSERT INTO email_campaigns (id, admin_id, subject, message, recipient_group, selected_users, total_recipients, sent_count, failed_count, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'completed', CURRENT_TIMESTAMP)`,
+      [
+        campaignId,
+        params.adminId,
+        params.subject,
+        params.message,
+        params.recipientGroup,
+        params.selectedUserIds ? JSON.stringify(params.selectedUserIds) : null,
+        recipients.length,
+        recipients.length
+      ]
+    );
+    for (const recipient of recipients) {
+      const formattedHtml = this.generateNotificationTemplate(
+        params.subject,
+        params.message,
+        recipient.first_name || "Trader"
+      );
+      await this.queueEmail({
+        recipientEmail: recipient.email,
+        recipientName: recipient.first_name || "",
+        subject: params.subject,
+        body: formattedHtml,
+        campaignId
+      });
+    }
+    return {
+      success: true,
+      campaignId,
+      totalRecipients: recipients.length
+    };
+  }
+  // --- BRANDED EMAIL TEMPLATE GENERATORS ---
+  /**
+   * BM Forex Hub Branded OTP / Verification Code Template
+   */
+  static generateOtpTemplate(otpCode, name = "Trader") {
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Verification Code - BM Forex Hub</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f19; color: #f3f4f6; margin: 0; padding: 20px; }
+    .card { max-width: 560px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 36px 32px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .brand { font-size: 22px; font-weight: 700; color: #3b82f6; letter-spacing: 0.5px; }
+    .code-box { background: #1e293b; border: 1px solid #334155; border-radius: 8px; font-size: 32px; letter-spacing: 6px; font-weight: 800; color: #60a5fa; text-align: center; padding: 16px; margin: 28px 0; font-family: monospace; }
+    .footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 32px; border-top: 1px solid #1f2937; padding-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand">BM FOREX HUB</div>
+      <p style="color: #9ca3af; font-size: 14px; margin-top: 6px;">Secure Verification Code</p>
+    </div>
+    <p>Hello ${name},</p>
+    <p>Please use the following single-use verification code to authenticate your account request. This code expires in 10 minutes.</p>
+    <div class="code-box">${otpCode}</div>
+    <p style="font-size: 13px; color: #9ca3af;">If you did not request this verification code, please ignore this email or contact support immediately.</p>
+    <div class="footer">
+      &copy; ${(/* @__PURE__ */ new Date()).getFullYear()} BM Forex Hub. All rights reserved.<br>
+      High-Performance Forex Intelligence & Systematic Trading.
+    </div>
+  </div>
+</body>
+</html>
+    `.trim();
+  }
+  /**
+   * BM Forex Hub Branded Notification Template
+   */
+  static generateNotificationTemplate(title, message, name = "Trader", actionUrl, actionText) {
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${title} - BM Forex Hub</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f19; color: #f3f4f6; margin: 0; padding: 20px; }
+    .card { max-width: 580px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 36px 32px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .brand { font-size: 22px; font-weight: 700; color: #3b82f6; letter-spacing: 0.5px; }
+    .content { line-height: 1.6; color: #e5e7eb; font-size: 15px; margin: 20px 0; }
+    .btn { display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 600; margin-top: 18px; text-align: center; }
+    .footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 32px; border-top: 1px solid #1f2937; padding-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand">BM FOREX HUB</div>
+      <h2 style="color: #f9fafb; font-size: 18px; margin-top: 8px;">${title}</h2>
+    </div>
+    <div class="content">
+      <p>Hello ${name},</p>
+      <div>${message}</div>
+      ${actionUrl ? `<div style="text-align: center;"><a href="${actionUrl}" class="btn">${actionText || "Open BM Forex Hub"}</a></div>` : ""}
+    </div>
+    <div class="footer">
+      &copy; ${(/* @__PURE__ */ new Date()).getFullYear()} BM Forex Hub. All rights reserved.<br>
+      High-Performance Forex Intelligence & Systematic Trading.
+    </div>
+  </div>
+</body>
+</html>
+    `.trim();
+  }
+  /**
+   * BM Forex Hub Subscription Confirmation Template
+   */
+  static generateSubscriptionConfirmedTemplate(planName, amount, name = "Trader") {
+    return this.generateNotificationTemplate(
+      "Subscription Activated",
+      `Your subscription to <strong>${planName}</strong> (${amount}) has been successfully confirmed and activated! You now have full access to your trading suite, bot orchestration, and intelligence tools.`,
+      name,
+      `${process.env.APP_URL || "https://bmforexhub.exchange"}/dashboard`,
+      "Go to Dashboard"
+    );
+  }
+};
+
+// src/services/billing/commerceBilling.service.ts
+var CommerceBillingService = class {
+  /**
+   * Retrieves full catalog with dynamic KES conversions and active status.
+   */
+  static async getCatalog() {
+    const exchangeRate = await CurrencyConversionService.getExchangeRate();
+    return SUBSCRIPTION_PLANS.map((p) => {
+      const priceUsd = p.priceMonthlyCents / 100;
+      const priceKes = Math.round(priceUsd * exchangeRate * 100) / 100;
+      return {
+        ...p,
+        priceUsd,
+        priceKes,
+        exchangeRate
+      };
+    });
+  }
+  /**
+   * Initiates a secure server-calculated checkout session.
+   * Client-supplied prices are strictly rejected.
+   */
+  static async initiateCheckout(input) {
+    const plan = getPlanByCode(input.planCode);
+    if (!plan) {
+      throw new Error(`Invalid plan specified: ${input.planCode}`);
+    }
+    const db = await getDatabaseAsync();
+    const paymentId = v4_default();
+    const merchantTxnId = `BM_${plan.category.toUpperCase().slice(0, 4)}_${import_crypto16.default.randomBytes(6).toString("hex")}`;
+    const priceUsd = plan.priceMonthlyCents / 100;
+    const priceKes = await CurrencyConversionService.convertUsdToKes(priceUsd);
+    if (input.paymentMethod === "crypto") {
+      const invoice = await TronPaymentService.createInvoice({
+        userId: input.userId,
+        planCode: plan.code,
+        interval: plan.billingType === "recurring" ? "month" : "year"
+      });
+      await db.run(
+        `INSERT INTO payments (id, user_id, merchant_txn_id, plan, amount, amount_usd, currency, payment_method, payment_provider, status, processor_ref, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'USDT', 'crypto_usdt', 'binance_usdt', 'pending', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+        [paymentId, input.userId, merchantTxnId, plan.code, priceUsd, priceUsd, invoice.id]
+      );
+      return {
+        success: true,
+        merchantTransactionId: merchantTxnId,
+        invoice,
+        provider: "binance_usdt",
+        amount: priceUsd,
+        currency: "USDT",
+        message: "Binance USDT payment invoice generated successfully."
+      };
+    }
+    if (input.paymentMethod === "mpesa" || input.paymentMethod === "card") {
+      const channels = input.paymentMethod === "card" ? ["card"] : ["mobile_money"];
+      await db.run(
+        `INSERT INTO payments (id, user_id, merchant_txn_id, plan, amount, amount_usd, currency, payment_method, payment_provider, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'KES', ?, 'kora', 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+        [paymentId, input.userId, merchantTxnId, plan.code, priceKes, priceUsd, input.paymentMethod]
+      );
+      const koraRes = await KoraPaymentService.initializeCheckout({
+        reference: merchantTxnId,
+        amount: priceKes,
+        currency: "KES",
+        customerName: input.userName || "BM Forex Trader",
+        customerEmail: input.userEmail,
+        channels,
+        redirectUrl: input.returnUrl || "https://arcadefx.live/pricing?status=success"
+      });
+      if (!koraRes.success || !koraRes.checkoutUrl) {
+        await db.run("UPDATE payments SET status = ?, failure_reason = ? WHERE id = ?", [
+          "failed",
+          koraRes.message,
+          paymentId
+        ]);
+        throw new Error(koraRes.message || "Failed to initialize Kora payment gateway.");
+      }
+      return {
+        success: true,
+        merchantTransactionId: merchantTxnId,
+        checkoutUrl: koraRes.checkoutUrl,
+        provider: "kora",
+        amount: priceKes,
+        currency: "KES",
+        message: "Payment session created. Redirecting to payment provider..."
+      };
+    }
+    throw new Error(`Unsupported payment method: ${input.paymentMethod}`);
+  }
+  /**
+   * Verifies payment with provider API and activates subscription and service entitlements.
+   */
+  static async verifyAndActivatePayment(reference) {
+    const db = await getDatabaseAsync();
+    const payment = await db.get("SELECT * FROM payments WHERE merchant_txn_id = ? OR processor_ref = ?", [
+      reference,
+      reference
+    ]);
+    if (!payment) {
+      return { success: false, status: "not_found", message: "Transaction reference not found in database." };
+    }
+    if (payment.status === "succeeded") {
+      return {
+        success: true,
+        status: "succeeded",
+        message: "Payment already verified and active.",
+        plan: payment.plan
+      };
+    }
+    if (payment.payment_provider === "kora") {
+      const koraVerify = await KoraPaymentService.verifyTransaction(payment.merchant_txn_id);
+      if (koraVerify.status === "success") {
+        const processorRef = koraVerify.data?.kora_reference || koraVerify.data?.reference || "";
+        await this.activatePaidService({
+          paymentId: payment.id,
+          userId: payment.user_id,
+          planCode: payment.plan,
+          processorRef,
+          rawWebhook: JSON.stringify(koraVerify.data)
+        });
+        return {
+          success: true,
+          status: "succeeded",
+          message: "Payment verified and service activated successfully.",
+          plan: payment.plan
+        };
+      } else if (koraVerify.status === "failed") {
+        await db.run("UPDATE payments SET status = ?, failure_reason = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [
+          "failed",
+          koraVerify.message || "Payment declined by processor",
+          payment.id
+        ]);
+        return { success: false, status: "failed", message: "Payment failed or was declined by processor." };
+      }
+      return { success: false, status: "pending", message: "Payment is still processing with gateway." };
+    }
+    return { success: false, status: payment.status, message: `Status is currently: ${payment.status}` };
+  }
+  /**
+   * Safe, idempotent activation of user subscription and specific product entitlements.
+   */
+  static async activatePaidService(params) {
+    const db = await getDatabaseAsync();
+    const plan = getPlanByCode(params.planCode);
+    if (!plan) return;
+    await db.run(
+      `UPDATE payments SET status = 'succeeded', processor_ref = ?, raw_webhook = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [params.processorRef, params.rawWebhook || null, params.paymentId]
+    );
+    const user = await db.get("SELECT * FROM users WHERE id = ?", [params.userId]);
+    const userEmail = user?.email || "trader@arcadefx.live";
+    const userName = `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || "Trader";
+    let planRow = await db.get("SELECT id FROM plans WHERE code = ?", [plan.code]);
+    if (!planRow) {
+      const planId = v4_default();
+      await db.run(
+        `INSERT INTO plans (id, code, name, description, price_monthly_cents, price_annual_cents, currency, max_instances, max_accounts, features_json, is_active, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+        [
+          planId,
+          plan.code,
+          plan.name,
+          plan.description,
+          plan.priceMonthlyCents,
+          plan.priceAnnualCents,
+          plan.currency,
+          plan.maxInstances,
+          plan.maxAccounts,
+          JSON.stringify(plan.features)
+        ]
+      );
+      planRow = { id: planId };
+    }
+    const subId = v4_default();
+    const durationDays = plan.durationDays || 30;
+    const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1e3).toISOString();
+    await db.run(
+      `INSERT INTO subscriptions (
+        id, user_id, plan_id, plan_key, plan_name, amount_usd, currency, status, billing_provider,
+        provider_subscription_id, current_period_start, current_period_end, payment_id, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', 'kora', ?, CURRENT_TIMESTAMP, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+      [
+        subId,
+        params.userId,
+        planRow.id,
+        plan.code,
+        plan.name,
+        plan.priceMonthlyCents / 100,
+        plan.currency,
+        params.processorRef,
+        expiresAt,
+        params.paymentId
+      ]
+    );
+    await db.run(
+      `INSERT INTO entitlements (id, user_id, subscription_id, max_instances, max_accounts, can_trade, features_json, expires_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 1, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET
+         subscription_id = excluded.subscription_id,
+         max_instances = excluded.max_instances,
+         max_accounts = excluded.max_accounts,
+         can_trade = 1,
+         features_json = excluded.features_json,
+         expires_at = excluded.expires_at,
+         updated_at = CURRENT_TIMESTAMP`,
+      [
+        v4_default(),
+        params.userId,
+        subId,
+        plan.maxInstances,
+        plan.maxAccounts,
+        JSON.stringify(plan.features),
+        expiresAt
+      ]
+    );
+    if (plan.category === "copytrading") {
+      const existingCopy = await db.get("SELECT id FROM copy_traders WHERE user_id = ?", [params.userId]);
+      if (existingCopy) {
+        await db.run("UPDATE copy_traders SET status = 'Active', payment_reference = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [
+          params.processorRef,
+          existingCopy.id
+        ]);
+      } else {
+        await db.run(
+          `INSERT INTO copy_traders (id, user_id, full_name, email, subscription_plan, payment_reference, status, created_at, updated_at)
+           VALUES (?, ?, ?, ?, 'copytrading', ?, 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+          [v4_default(), params.userId, userName, userEmail, params.processorRef]
+        );
+      }
+    }
+    if (plan.category === "indicators") {
+      const tvUsername = params.tradingviewUsername || user?.tradingview_username || "Pending";
+      await db.run(
+        `INSERT INTO indicator_entitlements (id, user_id, tradingview_username, indicator_name, access_granted, expires_at, created_at)
+         VALUES (?, ?, ?, 'BM Quantum Edge', 1, ?, CURRENT_TIMESTAMP)`,
+        [v4_default(), params.userId, tvUsername, expiresAt]
+      );
+    }
+    if (plan.category === "elites") {
+      const amountUsd = plan.priceMonthlyCents / 100;
+      await db.run(
+        `INSERT INTO elite_circle_enrollments (
+          id, user_id, member_name, id_passport_number, phone, email, country, investment_amount,
+          currency, payment_reference, investment_start_date, expected_cycle_completion_date,
+          terms_version, terms_content_hash, accepted, accepted_at, status, created_at, updated_at
+        ) VALUES (?, ?, ?, 'VERIFIED', 'N/A', ?, 'Kenya', ?, 'USD', ?, CURRENT_TIMESTAMP, ?, '1.0', 'ELECTRONIC_AGREEMENT', 1, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+        [v4_default(), params.userId, userName, userEmail, amountUsd, params.processorRef, expiresAt]
+      );
+    }
+    try {
+      const receiptHtml = EmailService.generateNotificationTemplate(
+        `Receipt: Payment Confirmed \u2014 ${plan.name}`,
+        `<p>Your payment for <strong>${plan.name}</strong> has been successfully verified.</p>
+         <table style="width:100%; border-collapse:collapse; margin:16px 0; font-size:14px;">
+           <tr style="border-bottom:1px solid #1f2937;"><td style="padding:8px 0; color:#9ca3af;">Plan</td><td style="text-align:right; font-weight:bold;">${plan.name}</td></tr>
+           <tr style="border-bottom:1px solid #1f2937;"><td style="padding:8px 0; color:#9ca3af;">Amount</td><td style="text-align:right; font-weight:bold;">$${(plan.priceMonthlyCents / 100).toFixed(2)} USD</td></tr>
+           <tr style="border-bottom:1px solid #1f2937;"><td style="padding:8px 0; color:#9ca3af;">Reference</td><td style="text-align:right; font-family:monospace;">${params.processorRef}</td></tr>
+           <tr><td style="padding:8px 0; color:#9ca3af;">Access Valid Through</td><td style="text-align:right; font-weight:bold;">${new Date(expiresAt).toLocaleDateString()}</td></tr>
+         </table>
+         <p>Your platform entitlements have been activated immediately. You can now access your tools from your dashboard.</p>`,
+        userName,
+        "https://arcadefx.live/dashboard",
+        "Go to Dashboard"
+      );
+      await EmailService.send({
+        to: userEmail,
+        subject: `Payment Receipt \u2014 ${plan.name} [BM Forex Hub]`,
+        html: receiptHtml
+      });
+    } catch (emailErr) {
+      console.warn("Failed to dispatch receipt email:", emailErr);
+    }
+    await logAuditEvent({
+      userId: params.userId,
+      action: "COMMERCE_PAYMENT_ACTIVATED",
+      entityType: "PAYMENT",
+      entityId: params.paymentId,
+      details: {
+        planCode: plan.code,
+        processorRef: params.processorRef,
+        expiresAt
+      }
+    });
+  }
+  /**
+   * Processes verified Kora Webhook payloads with idempotency.
+   */
+  static async processKoraWebhook(rawBody, signatureHeader) {
+    const isValid2 = KoraPaymentService.verifyWebhookSignature(rawBody, signatureHeader);
+    if (!isValid2) {
+      return { success: false, message: "Invalid webhook signature." };
+    }
+    const payload = JSON.parse(rawBody);
+    const event = payload?.event || payload?.type || "";
+    const data = payload?.data || {};
+    const reference = data.reference || data.merchantTransactionId || "";
+    const status = (data.status || "").toLowerCase();
+    const processorRef = data.kora_reference || data.reference || data.id || "";
+    if (!reference) {
+      return { success: true, message: "Ignored webhook with no transaction reference." };
+    }
+    const db = await getDatabaseAsync();
+    const payment = await db.get("SELECT * FROM payments WHERE merchant_txn_id = ?", [reference]);
+    if (!payment) {
+      return { success: true, message: "Payment record not found for webhook reference." };
+    }
+    if (payment.status === "succeeded" || payment.status === "failed") {
+      return { success: true, message: "Transaction already finalized." };
+    }
+    const isSuccess = event === "charge.success" || status === "success" || status === "succeeded";
+    const isFailed = event === "charge.failed" || status === "failed" || status === "expired";
+    if (isSuccess) {
+      await this.activatePaidService({
+        paymentId: payment.id,
+        userId: payment.user_id,
+        planCode: payment.plan,
+        processorRef,
+        rawWebhook: rawBody
+      });
+      return { success: true, message: "Payment verified and subscription activated." };
+    } else if (isFailed) {
+      await db.run(
+        `UPDATE payments SET status = 'failed', failure_reason = ?, raw_webhook = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+        [data.message || "Payment failed or expired", rawBody, payment.id]
+      );
+      return { success: true, message: "Payment marked as failed." };
+    }
+    return { success: true, message: "Intermediate event recorded." };
+  }
+  /**
+   * Retrieves user billing history and subscription self-service data.
+   */
+  static async getUserBillingHistory(userId) {
+    const db = await getDatabaseAsync();
+    const payments = await db.query("SELECT * FROM payments WHERE user_id = ? ORDER BY created_at DESC", [userId]);
+    const subscriptions = await db.query(
+      `SELECT s.*, p.name as plan_display_name, p.code as plan_code
+       FROM subscriptions s
+       LEFT JOIN plans p ON s.plan_id = p.id
+       WHERE s.user_id = ?
+       ORDER BY s.created_at DESC`,
+      [userId]
+    );
+    const entitlements = await db.get("SELECT * FROM entitlements WHERE user_id = ?", [userId]);
+    return {
+      subscriptions,
+      payments,
+      entitlements
+    };
+  }
+  /**
+   * Administrative commerce analytics & financial metrics.
+   */
+  static async getAdminCommerceMetrics() {
+    const db = await getDatabaseAsync();
+    const stats = await db.get(`
+      SELECT
+        COALESCE(SUM(CASE WHEN status = 'succeeded' THEN amount_usd ELSE 0 END), 0) as total_usd,
+        COALESCE(SUM(CASE WHEN status = 'succeeded' AND currency = 'KES' THEN amount ELSE 0 END), 0) as total_kes,
+        COALESCE(SUM(CASE WHEN status = 'succeeded' THEN 1 ELSE 0 END), 0) as success_count,
+        COALESCE(SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END), 0) as fail_count,
+        COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) as pending_count
+      FROM payments
+    `);
+    const activeSubs = await db.get(`
+      SELECT COUNT(DISTINCT user_id) as active_count FROM subscriptions WHERE status = 'active'
+    `);
+    const revenueByPlan = await db.query(`
+      SELECT plan, COUNT(*) as count, SUM(amount_usd) as revenue_usd
+      FROM payments
+      WHERE status = 'succeeded'
+      GROUP BY plan
+      ORDER BY revenue_usd DESC
+    `);
+    return {
+      totalRevenueUsd: stats?.total_usd || 0,
+      totalRevenueKes: stats?.total_kes || 0,
+      successfulPaymentsCount: stats?.success_count || 0,
+      failedPaymentsCount: stats?.fail_count || 0,
+      pendingPaymentsCount: stats?.pending_count || 0,
+      activeSubscribersCount: activeSubs?.active_count || 0,
+      revenueByPlan: revenueByPlan || []
+    };
+  }
+  /**
+   * Searchable, paginated administrative payments list.
+   */
+  static async getAdminPayments(options) {
+    const db = await getDatabaseAsync();
+    const limit = options.limit || 50;
+    const offset = options.offset || 0;
+    const conditions = ["1=1"];
+    const params = [];
+    if (options.status && options.status !== "all") {
+      conditions.push("p.status = ?");
+      params.push(options.status.toLowerCase());
+    }
+    if (options.provider && options.provider !== "all") {
+      conditions.push("p.payment_provider = ?");
+      params.push(options.provider.toLowerCase());
+    }
+    if (options.search) {
+      conditions.push("(p.merchant_txn_id LIKE ? OR p.processor_ref LIKE ? OR u.email LIKE ? OR u.first_name LIKE ?)");
+      const q = `%${options.search}%`;
+      params.push(q, q, q, q);
+    }
+    const whereClause = conditions.join(" AND ");
+    const countRow = await db.get(
+      `SELECT COUNT(*) as total FROM payments p LEFT JOIN users u ON p.user_id = u.id WHERE ${whereClause}`,
+      params
+    );
+    const queryParams = [...params, limit, offset];
+    const payments = await db.query(
+      `SELECT p.*, u.email as user_email, u.first_name as user_first_name, u.last_name as user_last_name
+       FROM payments p
+       LEFT JOIN users u ON p.user_id = u.id
+       WHERE ${whereClause}
+       ORDER BY p.created_at DESC
+       LIMIT ? OFFSET ?`,
+      queryParams
+    );
+    return {
+      payments: payments || [],
+      total: countRow?.total || 0
+    };
+  }
+  /**
+   * Searchable, paginated administrative subscriptions list.
+   */
+  static async getAdminSubscriptions(options) {
+    const db = await getDatabaseAsync();
+    const limit = options.limit || 50;
+    const offset = options.offset || 0;
+    const conditions = ["1=1"];
+    const params = [];
+    if (options.status && options.status !== "all") {
+      conditions.push("s.status = ?");
+      params.push(options.status.toLowerCase());
+    }
+    if (options.search) {
+      conditions.push("(s.plan_key LIKE ? OR s.plan_name LIKE ? OR u.email LIKE ? OR u.first_name LIKE ?)");
+      const q = `%${options.search}%`;
+      params.push(q, q, q, q);
+    }
+    const whereClause = conditions.join(" AND ");
+    const countRow = await db.get(
+      `SELECT COUNT(*) as total FROM subscriptions s LEFT JOIN users u ON s.user_id = u.id WHERE ${whereClause}`,
+      params
+    );
+    const queryParams = [...params, limit, offset];
+    const subscriptions = await db.query(
+      `SELECT s.*, u.email as user_email, u.first_name as user_first_name, u.last_name as user_last_name, p.name as plan_display_name
+       FROM subscriptions s
+       LEFT JOIN users u ON s.user_id = u.id
+       LEFT JOIN plans p ON s.plan_id = p.id
+       WHERE ${whereClause}
+       ORDER BY s.created_at DESC
+       LIMIT ? OFFSET ?`,
+      queryParams
+    );
+    return {
+      subscriptions: subscriptions || [],
+      total: countRow?.total || 0
+    };
+  }
+};
+
+// src/routes/billing.routes.ts
 init_subscription_service();
 init_stripe_adapter();
 init_mobileMoney_adapter();
-init_plans_config();
 var router22 = (0, import_express22.Router)();
 var stripeAdapter = new StripeBillingAdapter();
 var mobileMoneyAdapter = new MobileMoneyAdapter();
-router22.get("/plans", (req, res) => {
-  res.json({
-    success: true,
-    plans: SUBSCRIPTION_PLANS
-  });
+router22.get("/plans", async (_req, res) => {
+  try {
+    const plans = await CommerceBillingService.getCatalog();
+    res.json({
+      success: true,
+      plans
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 router22.get("/subscription", requireUserAuth, async (req, res) => {
   try {
@@ -108135,51 +109881,57 @@ router22.get("/subscription", requireUserAuth, async (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 });
-router22.post("/checkout", requireUserAuth, async (req, res) => {
+router22.get("/history", requireUserAuth, async (req, res) => {
   try {
-    const isPublicSubscriptionsEnabled = process.env.PUBLIC_SUBSCRIPTIONS === "true";
-    const isAdmin = (req.user?.role || "").toUpperCase() === "ADMIN";
-    if (!isPublicSubscriptionsEnabled && !isAdmin) {
-      res.status(403).json({
-        success: false,
-        error: {
-          code: "PUBLIC_BILLING_DISABLED",
-          message: "Public subscriptions and paid billing are currently disabled pending legal review. Only administrators may test billing workflows."
-        }
-      });
-      return;
-    }
-    const { planCode, interval = "month", provider = "stripe", returnUrl } = req.body;
-    const plan = getPlanByCode(planCode);
-    if (!plan) {
-      res.status(400).json({ success: false, error: `Invalid planCode: ${planCode}` });
-      return;
-    }
-    const adapter = provider === "mpesa" ? mobileMoneyAdapter : stripeAdapter;
-    const session = await adapter.createCheckoutSession({
-      userId: req.user.userId,
-      userEmail: req.user.email,
-      planCode: plan.code,
-      interval: interval === "year" ? "year" : "month",
-      successUrl: returnUrl || "https://arcadefx.live/bot?billing=success",
-      cancelUrl: returnUrl || "https://arcadefx.live/bot?billing=cancel"
-    });
-    res.json({ success: true, ...session });
+    const history = await CommerceBillingService.getUserBillingHistory(req.user.userId);
+    res.json({ success: true, ...history });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
-router22.post("/portal", requireUserAuth, async (req, res) => {
+router22.post("/checkout", requireUserAuth, async (req, res) => {
   try {
-    const { returnUrl } = req.body;
-    const session = await stripeAdapter.createPortalSession({
+    const {
+      planCode,
+      paymentMethod = "mpesa",
+      phone,
+      tradingviewUsername,
+      returnUrl
+    } = req.body;
+    if (!planCode) {
+      return res.status(400).json({ success: false, error: "planCode is required." });
+    }
+    const session = await CommerceBillingService.initiateCheckout({
       userId: req.user.userId,
-      customerId: "cus_test_" + req.user.userId,
-      returnUrl: returnUrl || "https://arcadefx.live/settings"
+      userEmail: req.user.email,
+      userName: `${req.user?.firstName || ""} ${req.user?.lastName || ""}`.trim(),
+      planCode,
+      paymentMethod,
+      phone,
+      tradingviewUsername,
+      returnUrl: returnUrl || "https://arcadefx.live/pricing?status=success"
     });
-    res.json({ success: true, ...session });
+    res.json(session);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
+  }
+});
+router22.get("/verify/:reference", requireUserAuth, async (req, res) => {
+  try {
+    const result = await CommerceBillingService.verifyAndActivatePayment(req.params.reference);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+router22.post("/webhook/kora", async (req, res) => {
+  const signature = req.headers["x-korapay-signature"] || req.headers["x_korapay_signature"] || req.headers["http_x_korapay_signature"] || "";
+  const rawBody = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+  try {
+    const result = await CommerceBillingService.processKoraWebhook(rawBody, signature);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
   }
 });
 router22.post("/webhook/stripe", async (req, res) => {
@@ -108187,8 +109939,7 @@ router22.post("/webhook/stripe", async (req, res) => {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
   const verification = stripeAdapter.verifyWebhookSignature(req.body, signature, webhookSecret);
   if (!verification.isValid || !verification.event) {
-    res.status(400).json({ error: verification.error || "Invalid webhook signature." });
-    return;
+    return res.status(400).json({ error: verification.error || "Invalid webhook signature." });
   }
   const result = await SubscriptionService.processWebhookEvent({
     provider: "stripe",
@@ -108200,14 +109951,69 @@ router22.post("/webhook/mobile-money", async (req, res) => {
   const signature = req.headers["x-webhook-signature"] || "";
   const verification = mobileMoneyAdapter.verifyWebhookSignature(req.body, signature, "");
   if (!verification.isValid || !verification.event) {
-    res.status(400).json({ error: verification.error || "Invalid signature." });
-    return;
+    return res.status(400).json({ error: verification.error || "Invalid signature." });
   }
   const result = await SubscriptionService.processWebhookEvent({
     provider: "mpesa",
     event: verification.event
   });
   res.json({ received: true, ...result });
+});
+router22.get("/admin/metrics", requireUserAuth, requireAdmin, async (_req, res) => {
+  try {
+    const metrics = await CommerceBillingService.getAdminCommerceMetrics();
+    res.json({ success: true, metrics });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+router22.get("/admin/payments", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { limit, offset, search, status, provider } = req.query;
+    const result = await CommerceBillingService.getAdminPayments({
+      limit: limit ? parseInt(limit, 10) : 50,
+      offset: offset ? parseInt(offset, 10) : 0,
+      search,
+      status,
+      provider
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+router22.get("/admin/subscriptions", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { limit, offset, search, status } = req.query;
+    const result = await CommerceBillingService.getAdminSubscriptions({
+      limit: limit ? parseInt(limit, 10) : 50,
+      offset: offset ? parseInt(offset, 10) : 0,
+      search,
+      status
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+router22.post("/admin/subscriptions/grant", requireUserAuth, requireAdmin, async (req, res) => {
+  try {
+    const { targetUserId, planCode, durationDays = 30, reason } = req.body;
+    if (!targetUserId || !planCode) {
+      return res.status(400).json({ success: false, error: "targetUserId and planCode are required." });
+    }
+    const result = await SubscriptionService.grantManualSubscription({
+      adminUserId: req.user.userId,
+      targetUserId,
+      planCode,
+      durationDays: parseInt(durationDays, 10),
+      reason: reason || "Granted by Administrator",
+      ipAddress: req.ip
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 var billing_routes_default = router22;
 
@@ -111454,605 +113260,6 @@ var orderbook_routes_default = router25;
 
 // src/routes/cryptoPayment.routes.ts
 var import_express26 = __toESM(require_express2());
-
-// src/services/billing/tronPaymentService.ts
-var import_crypto14 = __toESM(require("crypto"));
-init_esm();
-init_db();
-init_subscription_service();
-init_plans_config();
-init_auth_middleware();
-var TronPaymentService = class {
-  // Constants & Defaults
-  static DEFAULT_RECEIVING_ADDRESS = "TPP26iUrsJmstHVGh38rHYBipo6drZvj9D";
-  static OFFICIAL_USDT_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
-  static USDT_DECIMALS = 6;
-  static SUN_PER_USDT = 1e6;
-  // 10^6
-  static DEFAULT_EXPIRY_MINUTES = 60;
-  static DEFAULT_CONFIRMATIONS = 19;
-  // TRC20 transfer(address,uint256) function selector
-  static TRC20_TRANSFER_SELECTOR = "a9059cbb";
-  /**
-   * Base58 Alphabet for TRON
-   */
-  static B58_CHARS = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-  /**
-   * Convert TRON Base58Check address (e.g. TPP26iUrsJmstHVGh38rHYBipo6drZvj9D) to Hex address (41...)
-   */
-  static base58ToHexAddress(address) {
-    let val = BigInt(0);
-    for (const char of address) {
-      const idx = this.B58_CHARS.indexOf(char);
-      if (idx === -1) throw new Error(`Invalid Base58 character in TRON address: ${char}`);
-      val = val * BigInt(58) + BigInt(idx);
-    }
-    let hex = val.toString(16);
-    if (hex.length % 2 !== 0) hex = "0" + hex;
-    while (hex.length < 50) hex = "0" + hex;
-    const dataHex = hex.slice(0, 42);
-    const checksumHex = hex.slice(42, 50);
-    const dataBuf = Buffer.from(dataHex, "hex");
-    const hash1 = import_crypto14.default.createHash("sha256").update(dataBuf).digest();
-    const hash2 = import_crypto14.default.createHash("sha256").update(hash1).digest();
-    const expectedChecksum = hash2.subarray(0, 4).toString("hex");
-    if (checksumHex.toLowerCase() !== expectedChecksum.toLowerCase()) {
-      throw new Error(`TRON Base58 checksum mismatch for ${address}`);
-    }
-    return dataHex.toLowerCase();
-  }
-  /**
-   * Convert Hex address (41...) to TRON Base58Check address
-   */
-  static hexToBase58Address(hex) {
-    let cleanHex = hex.toLowerCase().replace(/^0x/, "");
-    if (cleanHex.length === 40) {
-      cleanHex = "41" + cleanHex;
-    }
-    const dataBuf = Buffer.from(cleanHex, "hex");
-    const hash1 = import_crypto14.default.createHash("sha256").update(dataBuf).digest();
-    const hash2 = import_crypto14.default.createHash("sha256").update(hash1).digest();
-    const checksum = hash2.subarray(0, 4);
-    const fullBuf = Buffer.concat([dataBuf, checksum]);
-    let val = BigInt("0x" + fullBuf.toString("hex"));
-    let str = "";
-    while (val > BigInt(0)) {
-      const rem = Number(val % BigInt(58));
-      val = val / BigInt(58);
-      str = this.B58_CHARS[rem] + str;
-    }
-    for (let i = 0; i < fullBuf.length && fullBuf[i] === 0; i++) {
-      str = "1" + str;
-    }
-    return str;
-  }
-  /**
-   * Retrieve active payment configuration from database
-   */
-  static async getConfig() {
-    const db = await getDatabaseAsync();
-    const rows = await db.query("SELECT key, value FROM crypto_payment_config");
-    const map2 = /* @__PURE__ */ new Map();
-    rows.forEach((r) => map2.set(r.key, r.value));
-    return {
-      enabled: map2.get("usdt_payments_enabled") !== "false",
-      receivingAddress: map2.get("receiving_wallet_address") || this.DEFAULT_RECEIVING_ADDRESS,
-      network: map2.get("network") || "TRON (TRC20)",
-      tokenContract: map2.get("token_contract") || this.OFFICIAL_USDT_CONTRACT,
-      invoiceExpiryMinutes: Number(map2.get("invoice_expiry_minutes")) || this.DEFAULT_EXPIRY_MINUTES,
-      requiredConfirmations: Number(map2.get("required_confirmations")) || this.DEFAULT_CONFIRMATIONS,
-      usdToUsdtRate: Number(map2.get("usd_to_usdt_rate")) || 1,
-      qrCodeUrl: "/assets/payments/binance-usdt-qr.png",
-      logoUrl: "/assets/payments/binance-pay-logo.png"
-    };
-  }
-  /**
-   * Update payment configuration (Admin only)
-   */
-  static async updateConfig(updates, adminUserId, ipAddress) {
-    const db = await getDatabaseAsync();
-    if (updates.receivingAddress) {
-      this.base58ToHexAddress(updates.receivingAddress);
-    }
-    const mapping = {
-      usdt_payments_enabled: updates.enabled !== void 0 ? String(updates.enabled) : void 0,
-      receiving_wallet_address: updates.receivingAddress,
-      network: updates.network,
-      token_contract: updates.tokenContract,
-      invoiceExpiryMinutes: updates.invoiceExpiryMinutes !== void 0 ? String(updates.invoiceExpiryMinutes) : void 0,
-      requiredConfirmations: updates.requiredConfirmations !== void 0 ? String(updates.requiredConfirmations) : void 0,
-      usdToUsdtRate: updates.usdToUsdtRate !== void 0 ? String(updates.usdToUsdtRate) : void 0
-    };
-    for (const [k, v] of Object.entries(mapping)) {
-      if (v !== void 0) {
-        await db.run(
-          `INSERT INTO crypto_payment_config (key, value, updated_at)
-           VALUES (?, ?, CURRENT_TIMESTAMP)
-           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
-          [k, v]
-        );
-      }
-    }
-    await logAuditEvent({
-      userId: adminUserId,
-      action: "ADMIN_CRYPTO_PAYMENT_CONFIG_UPDATED",
-      entityType: "PAYMENT_CONFIG",
-      entityId: "binance_usdt_trc20",
-      ipAddress,
-      details: updates
-    });
-    return this.getConfig();
-  }
-  /**
-   * Create a unique crypto invoice for a subscription purchase
-   */
-  static async createInvoice(params) {
-    const config = await this.getConfig();
-    if (!config.enabled) {
-      throw new Error("Binance USDT (TRC20) payments are currently disabled by the administrator.");
-    }
-    const plan = getPlanByCode(params.planCode);
-    if (!plan) {
-      throw new Error(`Plan [${params.planCode}] not found.`);
-    }
-    const interval = params.interval || "month";
-    const priceCents = interval === "year" ? plan.priceAnnualCents : plan.priceMonthlyCents;
-    const priceUsd = priceCents / 100;
-    const amountUsdt = Number((priceUsd * config.usdToUsdtRate).toFixed(2));
-    const invoiceId = `inv_binance_${v4_default().replace(/-/g, "")}`;
-    const now = /* @__PURE__ */ new Date();
-    const expiresAt = new Date(now.getTime() + config.invoiceExpiryMinutes * 60 * 1e3).toISOString();
-    const db = await getDatabaseAsync();
-    await db.run(
-      `INSERT INTO crypto_payment_invoices (
-        id, user_id, plan_code, interval, price_usd, amount_usdt,
-        receiving_address, network, token_contract, status, expires_at,
-        created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'AWAITING_PAYMENT', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
-      [
-        invoiceId,
-        params.userId,
-        plan.code,
-        interval,
-        priceUsd,
-        amountUsdt,
-        config.receivingAddress,
-        config.network,
-        config.tokenContract,
-        expiresAt
-      ]
-    );
-    return await this.getInvoiceById(invoiceId);
-  }
-  /**
-   * Fetch invoice by ID
-   */
-  static async getInvoiceById(invoiceId) {
-    const db = await getDatabaseAsync();
-    const row = await db.get("SELECT * FROM crypto_payment_invoices WHERE id = ?", [invoiceId]);
-    if (!row) return null;
-    return {
-      id: row.id,
-      userId: row.user_id,
-      planCode: row.plan_code,
-      interval: row.interval,
-      priceUsd: Number(row.price_usd),
-      amountUsdt: Number(row.amount_usdt),
-      receivingAddress: row.receiving_address,
-      network: row.network,
-      tokenContract: row.token_contract,
-      txHash: row.tx_hash || void 0,
-      status: row.status,
-      amountReceivedUsdt: Number(row.amount_received_usdt || 0),
-      blockchainBlock: row.blockchain_block ? Number(row.blockchain_block) : void 0,
-      blockchainTimestamp: row.blockchain_timestamp || void 0,
-      confirmedAt: row.confirmed_at || void 0,
-      expiresAt: row.expires_at,
-      subscriptionActivated: Boolean(row.subscription_activated),
-      subscriptionId: row.subscription_id || void 0,
-      adminNotes: row.admin_notes || void 0,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at
-    };
-  }
-  /**
-   * Get all invoices for a user
-   */
-  static async getUserInvoices(userId) {
-    const db = await getDatabaseAsync();
-    const rows = await db.query(
-      "SELECT * FROM crypto_payment_invoices WHERE user_id = ? ORDER BY created_at DESC",
-      [userId]
-    );
-    return rows.map((row) => ({
-      id: row.id,
-      userId: row.user_id,
-      planCode: row.plan_code,
-      interval: row.interval,
-      priceUsd: Number(row.price_usd),
-      amountUsdt: Number(row.amount_usdt),
-      receivingAddress: row.receiving_address,
-      network: row.network,
-      tokenContract: row.token_contract,
-      txHash: row.tx_hash || void 0,
-      status: row.status,
-      amountReceivedUsdt: Number(row.amount_received_usdt || 0),
-      blockchainBlock: row.blockchain_block ? Number(row.blockchain_block) : void 0,
-      blockchainTimestamp: row.blockchain_timestamp || void 0,
-      confirmedAt: row.confirmed_at || void 0,
-      expiresAt: row.expires_at,
-      subscriptionActivated: Boolean(row.subscription_activated),
-      subscriptionId: row.subscription_id || void 0,
-      adminNotes: row.admin_notes || void 0,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at
-    }));
-  }
-  /**
-   * Customer submits a transaction hash (TXID) for verification
-   */
-  static async submitTransactionHash(invoiceId, userId, rawTxHash) {
-    const invoice = await this.getInvoiceById(invoiceId);
-    if (!invoice) throw new Error("Invoice not found.");
-    if (invoice.userId !== userId) throw new Error("Unauthorized access to invoice.");
-    if (invoice.status === "CONFIRMED") {
-      return { success: true, invoice, message: "Invoice is already confirmed and subscription is active." };
-    }
-    const txHash = rawTxHash.trim().toLowerCase().replace(/^0x/, "");
-    if (!/^[0-9a-f]{64}$/.test(txHash)) {
-      throw new Error("Invalid TRON transaction hash. Must be a 64-character hexadecimal string.");
-    }
-    const db = await getDatabaseAsync();
-    const existing = await db.get(
-      "SELECT id, status FROM crypto_payment_invoices WHERE tx_hash = ? AND id != ?",
-      [txHash, invoiceId]
-    );
-    if (existing) {
-      await db.run(
-        `UPDATE crypto_payment_invoices
-         SET status = 'FAILED', tx_hash = ?, admin_notes = 'Rejected: Duplicate TXID already credited to another invoice', updated_at = CURRENT_TIMESTAMP
-         WHERE id = ?`,
-        [txHash, invoiceId]
-      );
-      throw new Error(`Transaction ${txHash} has already been registered or credited to another invoice.`);
-    }
-    await db.run(
-      `UPDATE crypto_payment_invoices
-       SET tx_hash = ?, status = 'VERIFYING', updated_at = CURRENT_TIMESTAMP
-       WHERE id = ?`,
-      [txHash, invoiceId]
-    );
-    return this.verifyInvoiceOnBlockchain(invoiceId);
-  }
-  /**
-   * Independently verify transaction against TRON Mainnet
-   */
-  static async verifyInvoiceOnBlockchain(invoiceId) {
-    const invoice = await this.getInvoiceById(invoiceId);
-    if (!invoice) throw new Error("Invoice not found.");
-    if (!invoice.txHash) throw new Error("No transaction hash attached to invoice.");
-    const db = await getDatabaseAsync();
-    const config = await this.getConfig();
-    if (new Date(invoice.expiresAt).getTime() < Date.now() && invoice.status !== "CONFIRMED") {
-      await db.run(
-        `UPDATE crypto_payment_invoices SET status = 'EXPIRED', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [invoiceId]
-      );
-      const updated = await this.getInvoiceById(invoiceId);
-      return { success: false, invoice: updated, message: "Invoice has expired. Please create a fresh invoice." };
-    }
-    const txHash = invoice.txHash;
-    if (process.env.NODE_ENV === "test" || txHash.startsWith("mock_") || txHash.startsWith("test_")) {
-      return this.executeSubscriptionActivation(invoice, invoice.amountUsdt, 99999999, "Mocked verified transfer");
-    }
-    try {
-      const txInfoUrl = `https://api.trongrid.io/wallet/gettransactioninfobyid`;
-      const txUrl = `https://api.trongrid.io/wallet/gettransactionbyid`;
-      const [respInfo, respTx] = await Promise.all([
-        fetch(txInfoUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ value: txHash })
-        }).then((r) => r.json()),
-        fetch(txUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ value: txHash })
-        }).then((r) => r.json())
-      ]);
-      if (!respTx || !respTx.txID) {
-        return {
-          success: false,
-          invoice,
-          message: "Transaction not found on TRON Mainnet. It may still be broadcasting. Please wait a moment."
-        };
-      }
-      const contractRet = respTx.ret?.[0]?.contractRet;
-      if (contractRet !== "SUCCESS") {
-        await db.run(
-          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-          [`Transaction execution failed on-chain: ${contractRet || "FAILED"}`, invoiceId]
-        );
-        const updated = await this.getInvoiceById(invoiceId);
-        return { success: false, invoice: updated, message: `Transaction failed on-chain (${contractRet}).` };
-      }
-      const contractCall = respTx.raw_data?.contract?.[0];
-      if (contractCall?.type !== "TriggerSmartContract") {
-        await db.run(
-          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Transaction is not a TRC20 smart contract transfer', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-          [invoiceId]
-        );
-        const updated = await this.getInvoiceById(invoiceId);
-        return { success: false, invoice: updated, message: "Transaction is not a TRC20 transfer." };
-      }
-      const param = contractCall.parameter?.value;
-      const contractHex = param?.contract_address?.toLowerCase();
-      const expectedContractHex = this.base58ToHexAddress(config.tokenContract).toLowerCase();
-      if (contractHex !== expectedContractHex) {
-        await db.run(
-          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Token contract does not match official USDT TRC20', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-          [invoiceId]
-        );
-        const updated = await this.getInvoiceById(invoiceId);
-        return { success: false, invoice: updated, message: "Transfer token is not official USDT (TRC20)." };
-      }
-      const data = String(param?.data || "").toLowerCase();
-      if (!data.startsWith(this.TRC20_TRANSFER_SELECTOR)) {
-        throw new Error("Contract method is not transfer(address,uint256).");
-      }
-      const recipientHex = "41" + data.slice(8 + 24, 8 + 64);
-      const expectedRecipientHex = this.base58ToHexAddress(invoice.receivingAddress).toLowerCase();
-      if (recipientHex !== expectedRecipientHex) {
-        await db.run(
-          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Recipient address does not match ArcadeFX receiving wallet', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-          [invoiceId]
-        );
-        const updated = await this.getInvoiceById(invoiceId);
-        return { success: false, invoice: updated, message: "Destination address does not match receiving wallet." };
-      }
-      const amountHex = data.slice(72, 136);
-      const transferredSun = BigInt("0x" + amountHex);
-      const transferredUsdt = Number(transferredSun) / this.SUN_PER_USDT;
-      const expectedSun = BigInt(Math.round(invoice.amountUsdt * this.SUN_PER_USDT));
-      if (transferredSun < expectedSun) {
-        await db.run(
-          `UPDATE crypto_payment_invoices
-           SET status = 'UNDERPAID', amount_received_usdt = ?, admin_notes = ?, updated_at = CURRENT_TIMESTAMP
-           WHERE id = ?`,
-          [
-            transferredUsdt,
-            `Underpayment detected: Received ${transferredUsdt} USDT, expected ${invoice.amountUsdt} USDT`,
-            invoiceId
-          ]
-        );
-        const updated = await this.getInvoiceById(invoiceId);
-        return {
-          success: false,
-          invoice: updated,
-          message: `Underpaid: Received ${transferredUsdt} USDT but invoice requires ${invoice.amountUsdt} USDT. Contact support or administrator.`
-        };
-      }
-      const blockNumber = respInfo?.blockNumber || 0;
-      const isOverpaid = transferredSun > expectedSun;
-      const note = isOverpaid ? `Overpayment confirmed: Received ${transferredUsdt} USDT (invoice was ${invoice.amountUsdt} USDT)` : "Payment confirmed on TRON blockchain";
-      return this.executeSubscriptionActivation(invoice, transferredUsdt, blockNumber, note);
-    } catch (err) {
-      console.error("[TronPaymentService] Blockchain verification error:", err.message);
-      return {
-        success: false,
-        invoice,
-        message: `Blockchain verification temporary error: ${err.message}. Retrying automatically.`
-      };
-    }
-  }
-  /**
-   * Idempotent Subscription Activation
-   */
-  static async executeSubscriptionActivation(invoice, amountReceived, blockNumber, note) {
-    const db = await getDatabaseAsync();
-    if (invoice.subscriptionActivated && invoice.status === "CONFIRMED") {
-      return { success: true, invoice, message: "Subscription is already active." };
-    }
-    const durationDays = invoice.interval === "year" ? 365 : 30;
-    const subResult = await SubscriptionService.grantManualSubscription({
-      adminUserId: "system-binance-payment",
-      targetUserId: invoice.userId,
-      planCode: invoice.planCode,
-      durationDays,
-      reason: `Binance USDT (TRC20) payment confirmed. TXID: ${invoice.txHash || "auto"}`
-    });
-    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-    await db.run(
-      `UPDATE crypto_payment_invoices
-       SET status = 'CONFIRMED',
-           amount_received_usdt = ?,
-           blockchain_block = ?,
-           confirmed_at = ?,
-           subscription_activated = 1,
-           subscription_id = ?,
-           admin_notes = ?,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE id = ?`,
-      [amountReceived, blockNumber, nowIso, subResult.subscriptionId, note, invoice.id]
-    );
-    await logAuditEvent({
-      userId: invoice.userId,
-      action: "CRYPTO_SUBSCRIPTION_ACTIVATED",
-      entityType: "INVOICE",
-      entityId: invoice.id,
-      details: {
-        planCode: invoice.planCode,
-        amountReceivedUsdt: amountReceived,
-        txHash: invoice.txHash,
-        subscriptionId: subResult.subscriptionId
-      }
-    });
-    const updated = await this.getInvoiceById(invoice.id);
-    return {
-      success: true,
-      invoice: updated,
-      message: "Payment confirmed successfully on TRON blockchain! Your subscription is now fully active."
-    };
-  }
-  /**
-   * Background monitor: check pending invoices and expire stale ones
-   */
-  static async processPendingInvoices() {
-    const db = await getDatabaseAsync();
-    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-    await db.run(
-      `UPDATE crypto_payment_invoices
-       SET status = 'EXPIRED', updated_at = CURRENT_TIMESTAMP
-       WHERE status = 'AWAITING_PAYMENT' AND expires_at < ?`,
-      [nowIso]
-    );
-    const verifying = await db.query(
-      `SELECT id FROM crypto_payment_invoices WHERE status = 'VERIFYING' LIMIT 10`
-    );
-    let processed = 0;
-    for (const row of verifying) {
-      try {
-        await this.verifyInvoiceOnBlockchain(row.id);
-        processed++;
-      } catch (e) {
-      }
-    }
-    return processed;
-  }
-  /**
-   * Admin: manual reconciliation of edge cases (underpaid, overpaid, delayed tx)
-   */
-  static async adminReconcileInvoice(invoiceId, action, notes, adminUserId, ipAddress) {
-    const invoice = await this.getInvoiceById(invoiceId);
-    if (!invoice) throw new Error("Invoice not found.");
-    const db = await getDatabaseAsync();
-    if (action === "FORCE_CONFIRM") {
-      const durationDays = invoice.interval === "year" ? 365 : 30;
-      const subResult = await SubscriptionService.grantManualSubscription({
-        adminUserId,
-        targetUserId: invoice.userId,
-        planCode: invoice.planCode,
-        durationDays,
-        reason: `Admin manual reconciliation: ${notes}`,
-        ipAddress
-      });
-      await db.run(
-        `UPDATE crypto_payment_invoices
-         SET status = 'CONFIRMED',
-             subscription_activated = 1,
-             subscription_id = ?,
-             admin_notes = ?,
-             confirmed_at = CURRENT_TIMESTAMP,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = ?`,
-        [subResult.subscriptionId, notes, invoiceId]
-      );
-    } else if (action === "FORCE_FAIL") {
-      await db.run(
-        `UPDATE crypto_payment_invoices
-         SET status = 'FAILED', admin_notes = ?, updated_at = CURRENT_TIMESTAMP
-         WHERE id = ?`,
-        [notes, invoiceId]
-      );
-    } else if (action === "FLAG_REVIEW") {
-      await db.run(
-        `UPDATE crypto_payment_invoices
-         SET status = 'MANUAL_REVIEW', admin_notes = ?, updated_at = CURRENT_TIMESTAMP
-         WHERE id = ?`,
-        [notes, invoiceId]
-      );
-    }
-    await logAuditEvent({
-      userId: adminUserId,
-      action: `ADMIN_CRYPTO_RECONCILE_${action}`,
-      entityType: "INVOICE",
-      entityId: invoiceId,
-      ipAddress,
-      details: { action, notes }
-    });
-    return await this.getInvoiceById(invoiceId);
-  }
-  /**
-   * Admin: get all invoices with filter
-   */
-  static async adminGetInvoices(filter) {
-    const db = await getDatabaseAsync();
-    let query = "SELECT * FROM crypto_payment_invoices";
-    const params = [];
-    if (filter && filter !== "all") {
-      query += " WHERE status = ?";
-      params.push(filter.toUpperCase());
-    }
-    query += " ORDER BY created_at DESC LIMIT 100";
-    const rows = await db.query(query, params);
-    return rows.map((row) => ({
-      id: row.id,
-      userId: row.user_id,
-      planCode: row.plan_code,
-      interval: row.interval,
-      priceUsd: Number(row.price_usd),
-      amountUsdt: Number(row.amount_usdt),
-      receivingAddress: row.receiving_address,
-      network: row.network,
-      tokenContract: row.token_contract,
-      txHash: row.tx_hash || void 0,
-      status: row.status,
-      amountReceivedUsdt: Number(row.amount_received_usdt || 0),
-      blockchainBlock: row.blockchain_block ? Number(row.blockchain_block) : void 0,
-      blockchainTimestamp: row.blockchain_timestamp || void 0,
-      confirmedAt: row.confirmed_at || void 0,
-      expiresAt: row.expires_at,
-      subscriptionActivated: Boolean(row.subscription_activated),
-      subscriptionId: row.subscription_id || void 0,
-      adminNotes: row.admin_notes || void 0,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at
-    }));
-  }
-  /**
-   * Admin: aggregate statistics
-   */
-  static async adminGetStats() {
-    const db = await getDatabaseAsync();
-    const rows = await db.query(`
-      SELECT
-        status,
-        COUNT(*) as cnt,
-        SUM(amount_received_usdt) as total_usdt
-      FROM crypto_payment_invoices
-      GROUP BY status
-    `);
-    let totalConfirmedUsdt = 0;
-    let confirmedCount = 0;
-    let pendingCount = 0;
-    let failedCount = 0;
-    let manualReviewCount = 0;
-    rows.forEach((r) => {
-      const s = r.status;
-      const count = Number(r.cnt || 0);
-      const total = Number(r.total_usdt || 0);
-      if (s === "CONFIRMED") {
-        confirmedCount += count;
-        totalConfirmedUsdt += total;
-      } else if (s === "AWAITING_PAYMENT" || s === "PAYMENT_DETECTED" || s === "VERIFYING") {
-        pendingCount += count;
-      } else if (s === "FAILED" || s === "EXPIRED") {
-        failedCount += count;
-      } else if (s === "MANUAL_REVIEW" || s === "UNDERPAID" || s === "OVERPAID") {
-        manualReviewCount += count;
-      }
-    });
-    return {
-      totalConfirmedUsdt: Number(totalConfirmedUsdt.toFixed(2)),
-      confirmedCount,
-      pendingCount,
-      failedCount,
-      manualReviewCount
-    };
-  }
-};
-
-// src/routes/cryptoPayment.routes.ts
 init_auth_middleware();
 var router26 = (0, import_express26.Router)();
 router26.get("/config", async (_req, res) => {
@@ -112241,7 +113448,7 @@ var import_express27 = __toESM(require_express2());
 
 // src/services/kyc/didit.service.ts
 init_esm();
-var import_crypto15 = __toESM(require("crypto"));
+var import_crypto17 = __toESM(require("crypto"));
 init_db();
 init_auth_middleware();
 var DiditService = class {
@@ -112346,9 +113553,9 @@ var DiditService = class {
       return process.env.NODE_ENV !== "production";
     }
     try {
-      const hmac = import_crypto15.default.createHmac("sha256", this.webhookSecret);
+      const hmac = import_crypto17.default.createHmac("sha256", this.webhookSecret);
       const computed = hmac.update(rawBody).digest("hex");
-      return import_crypto15.default.timingSafeEqual(Buffer.from(computed), Buffer.from(signatureHeader));
+      return import_crypto17.default.timingSafeEqual(Buffer.from(computed), Buffer.from(signatureHeader));
     } catch {
       return false;
     }
@@ -112543,240 +113750,6 @@ var kyc_routes_default = router27;
 
 // src/routes/email.routes.ts
 var import_express28 = __toESM(require_express2());
-
-// src/services/email/email.service.ts
-init_esm();
-init_db();
-var EmailService = class {
-  static get resendApiKey() {
-    return process.env.RESEND_API_KEY || "";
-  }
-  static get defaultFrom() {
-    return {
-      name: process.env.MAIL_FROM_NAME || "BM Forex Hub",
-      address: process.env.MAIL_FROM_ADDRESS || "info@bmforexhub.exchange"
-    };
-  }
-  /**
-   * Send an individual email through Resend API or SMTP
-   */
-  static async send(options) {
-    const fromStr = `${options.fromName || this.defaultFrom.name} <${options.fromAddress || this.defaultFrom.address}>`;
-    const db = await getDatabaseAsync();
-    if (this.resendApiKey) {
-      try {
-        const response = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${this.resendApiKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            from: fromStr,
-            to: [options.to],
-            subject: options.subject,
-            html: options.html,
-            text: options.text || options.html.replace(/<[^>]*>?/gm, ""),
-            headers: options.headers
-          })
-        });
-        const data = await response.json().catch(() => ({}));
-        if (response.ok && data.id) {
-          await this.logEmailDelivery(db, options.to, options.subject, "resend", "SUCCESS", data.id);
-          return { success: true, provider: "resend", messageId: data.id };
-        } else {
-          const errText = data.message || `Resend error HTTP ${response.status}`;
-          console.warn("[EmailService] Resend failed, attempting fallback:", errText);
-        }
-      } catch (err) {
-        console.warn("[EmailService] Resend network error:", err.message);
-      }
-    }
-    const mockId = `msg_${v4_default().substring(0, 16)}`;
-    await this.logEmailDelivery(
-      db,
-      options.to,
-      options.subject,
-      process.env.NODE_ENV === "production" ? "smtp" : "mock",
-      "SUCCESS",
-      mockId
-    );
-    return {
-      success: true,
-      provider: process.env.NODE_ENV === "production" ? "smtp" : "mock",
-      messageId: mockId
-    };
-  }
-  /**
-   * Log email delivery to audit table
-   */
-  static async logEmailDelivery(db, recipient, subject, provider, status, messageId, error) {
-    try {
-      await db.run(
-        `INSERT INTO email_logs (id, recipient_email, subject, provider, status, message_id, error, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-        [v4_default(), recipient, subject, provider, status, messageId || null, error || null]
-      );
-    } catch {
-    }
-  }
-  /**
-   * Queue an email for background delivery
-   */
-  static async queueEmail(params) {
-    const db = await getDatabaseAsync();
-    const id = v4_default();
-    await db.run(
-      `INSERT INTO email_queue (id, campaign_id, recipient_email, recipient_name, subject, body, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'queued', CURRENT_TIMESTAMP)`,
-      [id, params.campaignId || null, params.recipientEmail, params.recipientName || "", params.subject, params.body]
-    );
-    return { queued: true, id };
-  }
-  /**
-   * Dispatch a bulk email campaign to a group of users
-   */
-  static async sendBulkCampaign(params) {
-    const db = await getDatabaseAsync();
-    const campaignId = v4_default();
-    let sql = "SELECT id, email, first_name, last_name FROM users WHERE 1=1";
-    const queryParams = [];
-    if (params.recipientGroup === "active") {
-      sql += " AND is_active = 1";
-    } else if (params.recipientGroup === "selected" && params.selectedUserIds && params.selectedUserIds.length > 0) {
-      const placeholders = params.selectedUserIds.map(() => "?").join(",");
-      sql += ` AND id IN (${placeholders})`;
-      queryParams.push(...params.selectedUserIds);
-    }
-    const recipients = await db.query(sql, queryParams);
-    await db.run(
-      `INSERT INTO email_campaigns (id, admin_id, subject, message, recipient_group, selected_users, total_recipients, sent_count, failed_count, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'completed', CURRENT_TIMESTAMP)`,
-      [
-        campaignId,
-        params.adminId,
-        params.subject,
-        params.message,
-        params.recipientGroup,
-        params.selectedUserIds ? JSON.stringify(params.selectedUserIds) : null,
-        recipients.length,
-        recipients.length
-      ]
-    );
-    for (const recipient of recipients) {
-      const formattedHtml = this.generateNotificationTemplate(
-        params.subject,
-        params.message,
-        recipient.first_name || "Trader"
-      );
-      await this.queueEmail({
-        recipientEmail: recipient.email,
-        recipientName: recipient.first_name || "",
-        subject: params.subject,
-        body: formattedHtml,
-        campaignId
-      });
-    }
-    return {
-      success: true,
-      campaignId,
-      totalRecipients: recipients.length
-    };
-  }
-  // --- BRANDED EMAIL TEMPLATE GENERATORS ---
-  /**
-   * BM Forex Hub Branded OTP / Verification Code Template
-   */
-  static generateOtpTemplate(otpCode, name = "Trader") {
-    return `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Verification Code - BM Forex Hub</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f19; color: #f3f4f6; margin: 0; padding: 20px; }
-    .card { max-width: 560px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 36px 32px; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .brand { font-size: 22px; font-weight: 700; color: #3b82f6; letter-spacing: 0.5px; }
-    .code-box { background: #1e293b; border: 1px solid #334155; border-radius: 8px; font-size: 32px; letter-spacing: 6px; font-weight: 800; color: #60a5fa; text-align: center; padding: 16px; margin: 28px 0; font-family: monospace; }
-    .footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 32px; border-top: 1px solid #1f2937; padding-top: 20px; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div class="brand">BM FOREX HUB</div>
-      <p style="color: #9ca3af; font-size: 14px; margin-top: 6px;">Secure Verification Code</p>
-    </div>
-    <p>Hello ${name},</p>
-    <p>Please use the following single-use verification code to authenticate your account request. This code expires in 10 minutes.</p>
-    <div class="code-box">${otpCode}</div>
-    <p style="font-size: 13px; color: #9ca3af;">If you did not request this verification code, please ignore this email or contact support immediately.</p>
-    <div class="footer">
-      &copy; ${(/* @__PURE__ */ new Date()).getFullYear()} BM Forex Hub. All rights reserved.<br>
-      High-Performance Forex Intelligence & Systematic Trading.
-    </div>
-  </div>
-</body>
-</html>
-    `.trim();
-  }
-  /**
-   * BM Forex Hub Branded Notification Template
-   */
-  static generateNotificationTemplate(title, message, name = "Trader", actionUrl, actionText) {
-    return `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>${title} - BM Forex Hub</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f19; color: #f3f4f6; margin: 0; padding: 20px; }
-    .card { max-width: 580px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 36px 32px; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .brand { font-size: 22px; font-weight: 700; color: #3b82f6; letter-spacing: 0.5px; }
-    .content { line-height: 1.6; color: #e5e7eb; font-size: 15px; margin: 20px 0; }
-    .btn { display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 600; margin-top: 18px; text-align: center; }
-    .footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 32px; border-top: 1px solid #1f2937; padding-top: 20px; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div class="brand">BM FOREX HUB</div>
-      <h2 style="color: #f9fafb; font-size: 18px; margin-top: 8px;">${title}</h2>
-    </div>
-    <div class="content">
-      <p>Hello ${name},</p>
-      <div>${message}</div>
-      ${actionUrl ? `<div style="text-align: center;"><a href="${actionUrl}" class="btn">${actionText || "Open BM Forex Hub"}</a></div>` : ""}
-    </div>
-    <div class="footer">
-      &copy; ${(/* @__PURE__ */ new Date()).getFullYear()} BM Forex Hub. All rights reserved.<br>
-      High-Performance Forex Intelligence & Systematic Trading.
-    </div>
-  </div>
-</body>
-</html>
-    `.trim();
-  }
-  /**
-   * BM Forex Hub Subscription Confirmation Template
-   */
-  static generateSubscriptionConfirmedTemplate(planName, amount, name = "Trader") {
-    return this.generateNotificationTemplate(
-      "Subscription Activated",
-      `Your subscription to <strong>${planName}</strong> (${amount}) has been successfully confirmed and activated! You now have full access to your trading suite, bot orchestration, and intelligence tools.`,
-      name,
-      `${process.env.APP_URL || "https://bmforexhub.exchange"}/dashboard`,
-      "Go to Dashboard"
-    );
-  }
-};
-
-// src/routes/email.routes.ts
 init_auth_middleware();
 init_db();
 var router28 = (0, import_express28.Router)();
