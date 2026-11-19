@@ -70,8 +70,8 @@ class MembershipService {
     private $serviceKey;
 
     public function __construct($supabaseUrl = null, $serviceKey = null) {
-        $this->supabaseUrl = $supabaseUrl ?? (defined('SUPABASE_URL') ? SUPABASE_URL : 'https://iwoytmcxmbhmmbrbpzvf.supabase.co');
-        $this->serviceKey = $serviceKey ?? (defined('SUPABASE_SERVICE') ? SUPABASE_SERVICE : (defined('SUPABASE_SERVICE_KEY') ? SUPABASE_SERVICE_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3b3l0bWN4bWJobW1icmJwenZmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4Mzk4MzU2MSwiZXhwIjoyMDk5NTU5NTYxfQ.1ExI-o8zwDkUIH_loQPC_ZJhJaDgrB6gSf1KgAdigCU'));
+        $this->supabaseUrl = $supabaseUrl ?? (defined('SUPABASE_URL') ? SUPABASE_URL : 'https://rmnudqejyrrklltodiaf.supabase.co');
+        $this->serviceKey = $serviceKey ?? (defined('SUPABASE_SERVICE') ? SUPABASE_SERVICE : (defined('SUPABASE_SERVICE_KEY') ? SUPABASE_SERVICE_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8'));
     }
 
     private function request($endpoint, $method = 'GET', $body = null) {

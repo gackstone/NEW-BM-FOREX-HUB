@@ -77,7 +77,7 @@ function resolve_authenticated_user() {
     }
 
     if (!empty($token)) {
-        $supabase_url  = defined('SUPABASE_URL') ? SUPABASE_URL : 'https://iwoytmcxmbhmmbrbpzvf.supabase.co';
+        $supabase_url  = defined('SUPABASE_URL') ? SUPABASE_URL : 'https://rmnudqejyrrklltodiaf.supabase.co';
         $supabase_anon = defined('SUPABASE_ANON') ? SUPABASE_ANON : (defined('SUPABASE_ANON_KEY') ? SUPABASE_ANON_KEY : '');
 
         $ctx = stream_context_create([

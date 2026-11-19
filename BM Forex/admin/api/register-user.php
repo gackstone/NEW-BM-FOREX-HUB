@@ -25,8 +25,12 @@ register_shutdown_function(function() {
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { while (ob_get_level()) ob_end_clean(); http_response_code(204); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { send_json(['error' => 'Method not allowed'], 405); }
 
-define('SUPABASE_URL',     'https://iwoytmcxmbhmmbrbpzvf.supabase.co');
-define('SUPABASE_SERVICE', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3b3l0bWN4bWJobW1icmJwenZmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4Mzk4MzU2MSwiZXhwIjoyMDk5NTU5NTYxfQ.1ExI-o8zwDkUIH_loQPC_ZJhJaDgrB6gSf1KgAdigCU');
+if (!defined('SUPABASE_URL')) {
+    define('SUPABASE_URL', getenv('SUPABASE_URL') ?: 'https://rmnudqejyrrklltodiaf.supabase.co');
+}
+if (!defined('SUPABASE_SERVICE')) {
+    define('SUPABASE_SERVICE', getenv('SUPABASE_SERVICE_ROLE_KEY') ?: getenv('SUPABASE_SERVICE') ?: '');
+}
 
 require_once __DIR__ . '/../../app/Services/OtpService.php';
 

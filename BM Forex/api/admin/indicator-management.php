@@ -78,7 +78,7 @@ if (!empty($_SESSION['admin_id']) && !empty($_SESSION['admin_token'])) {
 
     if (!empty($token)) {
         $anonKey = defined('SUPABASE_ANON') ? SUPABASE_ANON : (defined('SUPABASE_ANON_KEY') ? SUPABASE_ANON_KEY : '');
-        $supaUrl = defined('SUPABASE_URL') ? SUPABASE_URL : 'https://iwoytmcxmbhmmbrbpzvf.supabase.co';
+        $supaUrl = defined('SUPABASE_URL') ? SUPABASE_URL : 'https://rmnudqejyrrklltodiaf.supabase.co';
         $ctx = stream_context_create([
             'http' => [
                 'header'  => "Authorization: Bearer $token\r\napikey: $anonKey",

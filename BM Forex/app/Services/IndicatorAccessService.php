@@ -28,7 +28,7 @@ class IndicatorAccessService
         string $serviceKey   = '',
         string $anonKey      = ''
     ) {
-        $this->supabaseUrl = $supabaseUrl  ?: (defined('SUPABASE_URL')     ? SUPABASE_URL     : 'https://iwoytmcxmbhmmbrbpzvf.supabase.co');
+        $this->supabaseUrl = $supabaseUrl  ?: (defined('SUPABASE_URL')     ? SUPABASE_URL     : 'https://rmnudqejyrrklltodiaf.supabase.co');
         $this->serviceKey  = $serviceKey   ?: (defined('SUPABASE_SERVICE') ? SUPABASE_SERVICE : '');
         $this->anonKey     = $anonKey      ?: (defined('SUPABASE_ANON')    ? SUPABASE_ANON    : '');
     }

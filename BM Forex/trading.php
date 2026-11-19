@@ -532,7 +532,7 @@ require_once __DIR__ . '/engine_config.php';
 </div>
 
 <!-- Scripts -->
-<script src="https://iwoytmcxmbhmmbrbpzvf.supabase.co/auth/v1/pages/provider/helper"></script>
+<script src="https://rmnudqejyrrklltodiaf.supabase.co/auth/v1/pages/provider/helper"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/auth.js?v=<?= filemtime('js/auth.js') ?>"></script>
 <script src="https://s3.tradingview.com/tv.js" defer></script>
@@ -541,7 +541,7 @@ require_once __DIR__ . '/engine_config.php';
 <script>
 /* Sidebar and notifications controller */
 (function() {
-  fetch('https://iwoytmcxmbhmmbrbpzvf.supabase.co/rest/v1/announcements?active=eq.true&order=created_at.desc', {
+  fetch('https://rmnudqejyrrklltodiaf.supabase.co/rest/v1/announcements?active=eq.true&order=created_at.desc', {
     headers: { 'apikey': BMAuth.getClient().supabaseKey }
   })
   .then(r => r.json())

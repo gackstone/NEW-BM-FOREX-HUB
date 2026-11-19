@@ -12,8 +12,8 @@ export interface BuildInfo {
 
 export const BUILD_INFO: BuildInfo = {
   version: "1.0.6",
-  gitCommit: "7d82bc94d2981bce5926283586100ccf8c790262",
-  buildTimestamp: "2026-11-19T12:36:17.883Z",
+  gitCommit: "90a7d7e7f031275ad58adb6c592f498af7481fdb",
+  buildTimestamp: "2026-11-19T13:10:57.928Z",
   environment: process.env.NODE_ENV || 'production',
   sourceOrigin: 'backend/src'
 };
