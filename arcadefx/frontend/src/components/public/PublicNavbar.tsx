@@ -57,6 +57,16 @@ export const PublicNavbar: React.FC = () => {
               Features
             </a>
             <Link
+              to="/pricing"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                location.pathname === '/pricing'
+                  ? 'text-primary font-bold bg-primary/10'
+                  : 'text-content-secondary hover:text-content-primary hover:bg-surface-secondary'
+              }`}
+            >
+              Pricing
+            </Link>
+            <Link
               to="/methodology"
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 location.pathname === '/methodology'
@@ -244,14 +254,14 @@ export const PublicNavbar: React.FC = () => {
                 <span>Features</span>
                 <ChevronRight className="w-4 h-4 text-content-muted" />
               </a>
-              <a
-                href="/#pricing"
+              <Link
+                to="/pricing"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-between py-2.5 px-2 rounded-xl text-xs font-semibold text-content-secondary hover:text-content-primary hover:bg-surface-secondary transition"
               >
                 <span>Pricing Plans</span>
                 <ChevronRight className="w-4 h-4 text-content-muted" />
-              </a>
+              </Link>
               {resourceLinks.map((link) => {
                 const Icon = link.icon;
                 return (

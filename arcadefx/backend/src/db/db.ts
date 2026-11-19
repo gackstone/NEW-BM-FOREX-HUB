@@ -350,7 +350,20 @@ export async function initDatabase(): Promise<IDatabase | null> {
       'CREATE TABLE IF NOT EXISTS featured_videos (id TEXT PRIMARY KEY, title TEXT NOT NULL, video_url TEXT NOT NULL, thumbnail_url TEXT, category TEXT DEFAULT \'General\', status TEXT DEFAULT \'published\', is_featured INTEGER DEFAULT 0, priority INTEGER DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)',
       'CREATE TABLE IF NOT EXISTS promotions (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, banner_url TEXT, button_text TEXT, button_link TEXT, start_date TEXT, end_date TEXT, status TEXT DEFAULT \'active\', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)',
       'CREATE TABLE IF NOT EXISTS market_announcements (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, priority INTEGER DEFAULT 0, status TEXT DEFAULT \'published\', button_text TEXT, button_link TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)',
-      'CREATE TABLE IF NOT EXISTS contact_inquiries (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, subject TEXT, message TEXT NOT NULL, status TEXT DEFAULT \'NEW\', notes TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_at TEXT)'
+      'CREATE TABLE IF NOT EXISTS contact_inquiries (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, subject TEXT, message TEXT NOT NULL, status TEXT DEFAULT \'NEW\', notes TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_at TEXT)',
+      'CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, merchant_txn_id TEXT NOT NULL UNIQUE, plan TEXT NOT NULL, amount REAL NOT NULL, amount_usd REAL, currency TEXT NOT NULL DEFAULT \'USD\', payment_method TEXT NOT NULL, payment_provider TEXT NOT NULL DEFAULT \'kora\', status TEXT NOT NULL DEFAULT \'pending\', processor_ref TEXT, kora_txn_id TEXT, kora_reference TEXT, failure_reason TEXT, raw_webhook TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)',
+      'CREATE INDEX IF NOT EXISTS idx_payments_user_id ON payments(user_id)',
+      'CREATE INDEX IF NOT EXISTS idx_payments_merchant_txn_id ON payments(merchant_txn_id)',
+      'CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status)',
+      'ALTER TABLE subscriptions ADD COLUMN plan_key TEXT',
+      'ALTER TABLE subscriptions ADD COLUMN plan_name TEXT',
+      'ALTER TABLE subscriptions ADD COLUMN amount_usd REAL',
+      'ALTER TABLE subscriptions ADD COLUMN amount_kes REAL',
+      'ALTER TABLE subscriptions ADD COLUMN currency TEXT DEFAULT \'USD\'',
+      'ALTER TABLE subscriptions ADD COLUMN payment_id TEXT',
+      'ALTER TABLE subscriptions ADD COLUMN granted_by TEXT',
+      'ALTER TABLE subscriptions ADD COLUMN notes TEXT',
+      'ALTER TABLE subscriptions ADD COLUMN username TEXT'
     ];
     for (const sql of safeMigrations) {
       try {

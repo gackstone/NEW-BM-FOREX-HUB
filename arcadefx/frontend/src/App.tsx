@@ -30,10 +30,12 @@ const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const PairDevicePage = lazy(() => import('./pages/PairDevicePage').then(m => ({ default: m.PairDevicePage })));
 const ThankYouPage = lazy(() => import('./pages/ThankYouPage').then(m => ({ default: m.ThankYouPage })));
+const PricingPage = lazy(() => import('./pages/PricingPage').then(m => ({ default: m.PricingPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 // Protected Application Pages
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
+const BillingHistoryPage = lazy(() => import('./pages/BillingHistoryPage').then(m => ({ default: m.BillingHistoryPage })));
 const JournalPage = lazy(() => import('./pages/JournalPage').then(m => ({ default: m.JournalPage })));
 const PerformancePage = lazy(() => import('./pages/PerformancePage').then(m => ({ default: m.PerformancePage })));
 const RiskGuardianPage = lazy(() => import('./pages/RiskGuardianPage').then(m => ({ default: m.RiskGuardianPage })));
@@ -124,6 +126,9 @@ export const App: React.FC = () => {
           <Route path="/cookies" element={<CookiePolicyPage />} />
           <Route path="/disclaimer" element={<DisclaimerPage />} />
           <Route path="/faq" element={<FAQPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/subscribe" element={<Navigate to="/pricing" replace />} />
+          <Route path="/subscriptions" element={<Navigate to="/pricing" replace />} />
 
           {/* Protected Dashboard Routes */}
           <Route
@@ -135,6 +140,8 @@ export const App: React.FC = () => {
           >
             {/* Core Product Pillars */}
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/billing" element={<BillingHistoryPage />} />
+            <Route path="/subscription" element={<Navigate to="/billing" replace />} />
             <Route path="/kyc" element={<KYCPage />} />
             <Route path="/journal" element={<JournalPage />} />
             <Route path="/intelligence" element={<IntelligenceRedirect />} />

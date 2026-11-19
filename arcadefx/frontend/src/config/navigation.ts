@@ -13,7 +13,8 @@ import {
   Settings,
   ShieldCheck,
   Zap,
-  Layers
+  Layers,
+  CreditCard
 } from 'lucide-react';
 import { BOT_NAME } from './appConfig';
 
@@ -63,6 +64,7 @@ export const MARKET_INTEL_GROUP: NavGroupConfig = {
 };
 
 export const BOTTOM_NAV_ITEMS: NavItemConfig[] = [
+  { id: 'billing', name: 'Subscriptions & Billing', to: '/billing', icon: CreditCard },
   { id: 'kyc', name: 'Identity (KYC)', to: '/kyc', icon: ShieldCheck },
   { id: 'rewards', name: 'Our Community', to: '/rewards', icon: Trophy },
   { id: 'settings', name: 'Settings', to: '/settings', icon: Settings, badge: '!' },

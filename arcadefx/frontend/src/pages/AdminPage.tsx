@@ -42,10 +42,12 @@ import { AdminContentCmsTab } from '../components/admin/AdminContentCmsTab';
 import { AdminIndicatorsTab } from '../components/admin/AdminIndicatorsTab';
 import { AdminClassesTab } from '../components/admin/AdminClassesTab';
 import { AdminContactsTab } from '../components/admin/AdminContactsTab';
+import { AdminCommerceTab } from '../components/admin/AdminCommerceTab';
 
 export const AdminPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
     | 'overview'
+    | 'commerce'
     | 'users'
     | 'copy-traders'
     | 'elites'
@@ -268,6 +270,7 @@ export const AdminPage: React.FC = () => {
       <div className="flex items-center space-x-2 border-b border-border pb-2 overflow-x-auto scrollbar-none">
         {[
           { id: 'overview', label: 'Fleet Health & Metrics', icon: Activity },
+          { id: 'commerce', label: 'Billing & Commercial Engine', icon: Wallet },
           { id: 'users', label: 'Users & Subscriptions', icon: Users },
           { id: 'copy-traders', label: 'Copy Trading Accounts', icon: Layers },
           { id: 'elites', label: 'Elite Circle Members', icon: Award },
@@ -672,6 +675,9 @@ export const AdminPage: React.FC = () => {
           </form>
         </div>
       )}
+
+      {/* TAB: COMMERCE & BILLING ENGINE */}
+      {activeTab === 'commerce' && <AdminCommerceTab />}
 
       {/* TAB: COPY TRADING */}
       {activeTab === 'copy-traders' && <AdminCopyTradersTab />}
