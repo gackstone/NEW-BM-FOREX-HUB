@@ -11,8 +11,13 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const THEME_STORAGE_KEY = 'arcadefx_theme';
-const LEGACY_STORAGE_KEY = 'alpha_coach_theme';
+const THEME_STORAGE_KEYS = [
+  'bm_theme',
+  'bmTheme',
+  'theme',
+  'arcadefx_theme',
+  'alpha_coach_theme'
+];
 const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 365 days
 
 function getSystemTheme(): Theme {
@@ -25,14 +30,16 @@ function getSystemTheme(): Theme {
 function readSavedThemeMode(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
   try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+    for (const key of THEME_STORAGE_KEYS) {
+      const saved = window.localStorage.getItem(key);
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+    }
   } catch {
     // Fall through to cookie check
   }
   try {
     if (typeof document !== 'undefined' && document.cookie) {
-      const match = document.cookie.match(/(?:^|;\s*)(?:arcadefx_theme|alpha_coach_theme)=(light|dark|system)/);
+      const match = document.cookie.match(/(?:^|;\s*)(?:bm_theme|bmTheme|theme|arcadefx_theme|alpha_coach_theme)=(light|dark|system)/);
       if (match && (match[1] === 'light' || match[1] === 'dark' || match[1] === 'system')) {
         return match[1] as ThemeMode;
       }
@@ -94,18 +101,21 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [mode]);
 
-  // Persist mode to localStorage & cookie across both current and legacy keys
+  // Persist mode to localStorage & cookie across all current and historical keys
   useEffect(() => {
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, mode);
-      window.localStorage.setItem(LEGACY_STORAGE_KEY, mode);
+      window.localStorage.setItem('bm_theme', mode);
+      window.localStorage.setItem('bmTheme', mode);
+      window.localStorage.setItem('theme', mode);
+      window.localStorage.setItem('arcadefx_theme', mode);
+      window.localStorage.setItem('alpha_coach_theme', mode);
     } catch {
       // Ignore storage quota errors
     }
     try {
       const secureFlag = window.location?.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = `${THEME_STORAGE_KEY}=${mode}; Max-Age=${THEME_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secureFlag}`;
-      document.cookie = `${LEGACY_STORAGE_KEY}=${mode}; Max-Age=${THEME_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secureFlag}`;
+      document.cookie = `bm_theme=${mode}; Max-Age=${THEME_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secureFlag}`;
+      document.cookie = `arcadefx_theme=${mode}; Max-Age=${THEME_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secureFlag}`;
     } catch {
       // Ignore cookie errors
     }
@@ -113,10 +123,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setMode = useCallback((nextMode: ThemeMode) => {
     setModeState(nextMode);
+    const active = nextMode === 'system' ? getSystemTheme() : nextMode;
+    setResolvedTheme(active);
+    applyThemeToDocument(active);
   }, []);
 
   const setTheme = useCallback((nextTheme: ThemeMode) => {
     setModeState(nextTheme);
+    const active = nextTheme === 'system' ? getSystemTheme() : nextTheme;
+    setResolvedTheme(active);
+    applyThemeToDocument(active);
   }, []);
 
   // Intuitive binary toggle based on currently visible appearance

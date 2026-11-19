@@ -86,7 +86,17 @@ export default {
         input: 'var(--input)',
         ring: 'var(--ring)',
 
-        // Backwards-compatible aliases for existing Arcade FX components
+        // Centralized Semantic Token Aliases
+        'primary-text': 'var(--primary-text)',
+        'secondary-text': 'var(--secondary-text)',
+        'muted-text': 'var(--muted-text)',
+        'brand-primary': 'var(--brand-primary)',
+        'brand-accent': 'var(--brand-accent)',
+        'input-background': 'var(--input-background)',
+        'button-primary': 'var(--button-primary)',
+        'button-foreground': 'var(--button-foreground)',
+
+        // Backwards-compatible aliases for existing components
         page: 'var(--app-background)',
         canvas: 'var(--app-background)',
         content: {

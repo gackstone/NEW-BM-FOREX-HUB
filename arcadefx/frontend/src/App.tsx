@@ -71,7 +71,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
             <Logo size="lg" />
           </div>
           <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
-          <span>INITIALIZING BM FOREX HUB OS...</span>
+          <span className="text-[#102D2B] dark:text-white font-bold tracking-wider transition-colors">INITIALIZING BM FOREX HUB OS...</span>
         </div>
       </div>
     );

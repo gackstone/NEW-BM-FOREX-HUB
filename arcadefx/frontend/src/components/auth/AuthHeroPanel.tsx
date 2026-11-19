@@ -27,7 +27,7 @@ export const AuthHeroPanel: React.FC<AuthHeroPanelProps> = ({
         <div className="flex justify-center transition-transform duration-300 hover:scale-[1.02]">
           <Logo
             size={110}
-            variant="full"
+            variant="dark"
             className="w-auto h-20 lg:h-24 object-contain drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
             priority={true}
           />

@@ -2262,7 +2262,7 @@ export const SettingsPage: React.FC = () => {
 
               {/* Mock QR visual */}
               <div className="w-36 h-36 mx-auto bg-white p-2 rounded-xl flex items-center justify-center border border-border shadow-xs">
-                <div className="w-full h-full bg-surface-elevated rounded-lg flex flex-col items-center justify-center text-white text-[10px] text-center font-mono p-2">
+                <div className="w-full h-full bg-slate-900 rounded-lg flex flex-col items-center justify-center text-white text-[10px] text-center font-mono p-2">
                   <div className="w-6 h-6 border-2 border-white rounded mb-1" />
                   <span>TOTP AUTH</span>
                 </div>

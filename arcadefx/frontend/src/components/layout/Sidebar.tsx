@@ -508,8 +508,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 />
               </div>
             </div>
-            <span className="sidebar-label font-heading font-extrabold text-[15px] tracking-tight text-content-primary whitespace-nowrap overflow-hidden truncate pl-1">
-              BM Forex Hub
+            <span className="sidebar-label font-heading font-extrabold text-[15px] tracking-tight text-[#102D2B] dark:text-white whitespace-nowrap overflow-hidden truncate pl-1 transition-colors duration-200">
+              BM FOREX <span className="text-[#0057B8] dark:text-[#3284FF] font-black">HUB</span>
             </span>
           </NavLink>
         </div>

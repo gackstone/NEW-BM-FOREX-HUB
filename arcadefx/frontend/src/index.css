@@ -22,6 +22,21 @@
   --color-surface-secondary: #F5F7F7;
   --color-surface-tertiary: #DFE7E5;
 
+  /* Centralized Theme Tokens — Semantic Contract */
+  --background: #F1F5F4;
+  --foreground: #102A2A;
+  --primary-text: #102A2A;
+  --secondary-text: #526579;
+  --muted-text: #6C7E8F;
+  --brand-primary: #102D2B; /* Dark BM Forex brand color in light mode */
+  --brand-accent: #0057B8;  /* Signature BM Forex HUB cobalt blue */
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --border: #DFE7E5;
+  --input-background: #F5F7F7;
+  --button-primary: #0057B8;
+  --button-foreground: #FFFFFF;
+
   --color-primary: #0057B8;
   --color-primary-hover: #004694;
   --color-primary-active: #003875;
@@ -214,6 +229,21 @@
   --color-surface: #101112;
   --color-surface-secondary: #15191C;
   --color-surface-tertiary: #1D2327;
+
+  /* Centralized Theme Tokens — Semantic Contract */
+  --background: #080A0B;
+  --foreground: #F5F7FA;
+  --primary-text: #F5F7FA;
+  --secondary-text: #A6B2BD;
+  --muted-text: #768491;
+  --brand-primary: #FFFFFF; /* Crisp white BM Forex brand color in dark mode */
+  --brand-accent: #3284FF;  /* Signature BM Forex HUB vibrant electric blue */
+  --surface: #101112;
+  --surface-elevated: #15191C;
+  --border: #202629;
+  --input-background: #15191C;
+  --button-primary: #3284FF;
+  --button-foreground: #FFFFFF;
 
   --color-primary: #3284FF;
   --color-primary-hover: #4F96FF;
@@ -796,5 +826,33 @@
   .sidebar-desktop-docked .sidebar-label,
   .sidebar-desktop-docked .sidebar-badge {
     transition: none !important;
+  }
+}
+
+/* ========================================================================= */
+/* GLOBAL THEME TRANSITIONS (200ms smooth transition, zero layout shift)     */
+/* ========================================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  body {
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  header,
+  nav,
+  aside,
+  main,
+  footer,
+  .card,
+  .framer-card,
+  .yardly-glass,
+  [class*="bg-surface"],
+  [class*="bg-background"],
+  [class*="bg-card"],
+  [class*="text-content-"],
+  [class*="text-brand-"],
+  [class*="border-border"],
+  [class*="border-border-"] {
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, fill 200ms ease, stroke 200ms ease;
   }
 }

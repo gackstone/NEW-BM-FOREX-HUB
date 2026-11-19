@@ -1,4 +1,5 @@
 import React from 'react';
+import { BrandWordmark } from './BrandWordmark';
 
 export interface LogoProps {
   className?: string;
@@ -13,26 +14,26 @@ export interface LogoProps {
 const SIZE_PRESETS = {
   sm: {
     height: 32,
-    width: 47,
-    fullWidth: 135,
+    width: 32,
+    gap: 'gap-2',
     style: 'h-8 w-auto'
   },
   md: {
     height: 44,
-    width: 64,
-    fullWidth: 180,
+    width: 44,
+    gap: 'gap-2.5',
     style: 'h-11 w-auto'
   },
   lg: {
     height: 60,
-    width: 88,
-    fullWidth: 245,
+    width: 60,
+    gap: 'gap-3',
     style: 'h-15 w-auto'
   },
   xl: {
     height: 84,
-    width: 122,
-    fullWidth: 345,
+    width: 84,
+    gap: 'gap-4',
     style: 'h-21 w-auto'
   }
 };
@@ -49,9 +50,10 @@ export const Logo: React.FC<LogoProps> = ({
   const isNumeric = typeof size === 'number';
   const preset = !isNumeric ? SIZE_PRESETS[size] : null;
 
-  const height = isNumeric ? size : preset?.height ?? 40;
+  const height = isNumeric ? size : preset?.height ?? 44;
   const isMarkOnly = variant === 'mark' || variant === 'badge' || (!showWordmark && variant === 'auto');
 
+  // 1. Mark Only Variant (Strictly the Original Circular BM Forexhub Logo)
   if (isMarkOnly) {
     return (
       <div
@@ -73,10 +75,13 @@ export const Logo: React.FC<LogoProps> = ({
     );
   }
 
-  // Full brand logo (BM Forex Circle Mark + Professional Typography)
+  // 2. Full Brand Logo (Preserved Circle Mark + Centralized Theme-Adaptive Wordmark)
+  const gapClass = isNumeric ? (height >= 80 ? 'gap-4' : height >= 50 ? 'gap-3' : 'gap-2.5') : preset?.gap || 'gap-2.5';
+  const wordmarkVariant = variant === 'dark' ? 'dark' : variant === 'light' ? 'light' : 'auto';
+
   return (
     <div
-      className={`inline-flex items-center gap-2.5 select-none shrink-0 ${className}`}
+      className={`inline-flex items-center ${gapClass} select-none shrink-0 ${className}`}
       role="img"
       aria-label={alt}
     >
@@ -87,19 +92,18 @@ export const Logo: React.FC<LogoProps> = ({
         height={height}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        className="rounded-full object-contain shrink-0 shadow-sm"
+        className="rounded-full object-contain shrink-0 shadow-sm transition-transform duration-200"
         style={{ height: `${height}px`, width: `${height}px` }}
       />
-      <div className="flex flex-col leading-none">
-        <span className="font-bold tracking-tight text-white font-sans text-base">
-          BM FOREX <span className="text-blue-500 font-extrabold">HUB</span>
-        </span>
-        <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium mt-0.5">
-          Trading OS
-        </span>
-      </div>
+      <BrandWordmark
+        size={size}
+        variant={wordmarkVariant}
+        showSubtitle={true}
+        subtitle="Trading OS"
+      />
     </div>
   );
 };
 
+export { BrandWordmark };
 export default Logo;

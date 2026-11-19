@@ -4,9 +4,13 @@
     <script>
       (function() {
         try {
-          var t = localStorage.getItem('arcadefx_theme') || localStorage.getItem('alpha_coach_theme');
+          var t = localStorage.getItem('bm_theme') ||
+                  localStorage.getItem('bmTheme') ||
+                  localStorage.getItem('theme') ||
+                  localStorage.getItem('arcadefx_theme') ||
+                  localStorage.getItem('alpha_coach_theme');
           if (!t && document.cookie) {
-            var m = document.cookie.match(/(?:^|;\s*)(?:arcadefx_theme|alpha_coach_theme)=(light|dark|system)/);
+            var m = document.cookie.match(/(?:^|;\s*)(?:bm_theme|bmTheme|theme|arcadefx_theme|alpha_coach_theme)=(light|dark|system)/);
             if (m) t = m[1];
           }
           if (t === 'system' || (!t && window.matchMedia)) {

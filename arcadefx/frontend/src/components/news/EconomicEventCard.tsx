@@ -43,7 +43,7 @@ export const EconomicEventCard: React.FC<{ event: CalendarEventItem }> = ({ even
   const impactStyles = {
     HIGH: 'bg-rose-500 text-white',
     MEDIUM: 'bg-amber-500 text-white',
-    LOW: 'bg-yellow-400 text-white',
+    LOW: 'bg-yellow-400 text-slate-900 font-bold',
   }[event.impact];
 
   const actualColor =
