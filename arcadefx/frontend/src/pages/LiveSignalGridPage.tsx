@@ -93,6 +93,14 @@ export interface SignalItem {
     categoryName: string;
   };
   currentPrice: number;
+  bid?: number;
+  ask?: number;
+  spread?: number;
+  spreadPoints?: number;
+  sourceProvider?: string;
+  feedType?: 'mt5_broker' | 'reference';
+  quoteStatus?: 'FRESH' | 'STALE' | 'CACHED';
+  quoteTimestamp?: string;
   setup: SignalSetup | null;
   structure: {
     trend: 'bullish' | 'bearish' | 'neutral';
@@ -653,13 +661,58 @@ export const LiveSignalGridPage: React.FC = () => {
                 </div>
 
                 {/* Levels & Price Section */}
-                <div className="p-3.5 rounded-xl bg-surface-secondary border border-border/70 space-y-2">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-content-muted">Current Live Price</span>
-                    <span className="font-mono font-bold text-content-primary">
-                      {sig.currentPrice.toFixed(sig.pair.decimals)}
-                    </span>
+                <div className="p-3.5 rounded-xl bg-surface-secondary border border-border/70 space-y-2.5">
+                  <div className="flex justify-between items-start">
+                    <div className="space-y-0.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-content-muted block">
+                        Live Market Quote
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xl font-black text-content-primary tracking-tight">
+                          ${sig.currentPrice.toLocaleString(undefined, { minimumFractionDigits: sig.pair.decimals, maximumFractionDigits: sig.pair.decimals })}
+                        </span>
+                        {/* Feed Status Pill */}
+                        <span
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase ${
+                            sig.quoteStatus === 'STALE'
+                              ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                              : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                          }`}
+                          title={sig.quoteStatus === 'STALE' ? 'Quote delayed/stale (>30s)' : 'Real-time live feed'}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${sig.quoteStatus === 'STALE' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}`} />
+                          {sig.quoteStatus || 'FRESH'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Source Provider Badge */}
+                    <div className="text-right">
+                      <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-surface border border-border text-content-muted block font-semibold">
+                        {sig.feedType === 'mt5_broker' ? 'MT5 BROKER' : (sig.sourceProvider || 'TRADINGVIEW REF')}
+                      </span>
+                      {sig.quoteTimestamp && (
+                        <span className="text-[9px] font-mono text-content-muted block mt-0.5">
+                          {formatTimezoneDate(sig.quoteTimestamp)}
+                        </span>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Bid / Ask & Spread Telemetry */}
+                  {(sig.bid || sig.ask) && (
+                    <div className="flex items-center justify-between text-[10px] font-mono px-2.5 py-1 rounded-lg bg-surface/80 border border-border/60 text-content-secondary">
+                      <div className="flex items-center gap-3">
+                        <span>Bid: <strong className="text-content-primary">{sig.bid ? sig.bid.toFixed(sig.pair.decimals) : '—'}</strong></span>
+                        <span>Ask: <strong className="text-content-primary">{sig.ask ? sig.ask.toFixed(sig.pair.decimals) : '—'}</strong></span>
+                      </div>
+                      {sig.spread !== undefined && (
+                        <span className="text-content-muted font-semibold">
+                          Spread: <strong className="text-brand-400">{sig.spread.toFixed(sig.pair.decimals)}</strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   {sig.paused ? (
                     <div className="py-2 text-center text-[11px] text-amber-400/90 font-medium">
@@ -667,7 +720,7 @@ export const LiveSignalGridPage: React.FC = () => {
                       <span className="text-[10px] text-content-muted">Resumes Sunday 22:00 UTC</span>
                     </div>
                   ) : hasSetup && sig.setup ? (
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-mono pt-1 border-t border-border/50">
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-mono pt-1.5 border-t border-border/50">
                       <div>
                         <span className="text-content-muted block text-[10px]">Entry Price</span>
                         <span className="font-semibold text-content-primary">
@@ -792,6 +845,57 @@ export const LiveSignalGridPage: React.FC = () => {
                     {selectedSignal.setup?.confidence ?? 88}%
                   </span>
                 </div>
+              </div>
+
+              {/* Market Data Telemetry & Live Quote Integrity Card */}
+              <div className="p-4 rounded-xl bg-surface-secondary border border-border/80 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-content-primary flex items-center gap-1.5">
+                    <Activity className="w-4 h-4 text-brand-400" />
+                    <span>Market Data Feed & Quote Integrity</span>
+                  </h4>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
+                      selectedSignal.quoteStatus === 'STALE'
+                        ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                        : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                    }`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${selectedSignal.quoteStatus === 'STALE' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}`} />
+                    {selectedSignal.quoteStatus || 'FRESH'} FEED
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono pt-1">
+                  <div className="p-2 rounded bg-surface border border-border">
+                    <span className="text-[10px] text-content-muted uppercase block">Quote Provider</span>
+                    <span className="font-bold text-content-primary truncate block" title={selectedSignal.sourceProvider}>
+                      {selectedSignal.sourceProvider || 'TradingView Ref'}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded bg-surface border border-border">
+                    <span className="text-[10px] text-content-muted uppercase block">Feed Classification</span>
+                    <span className="font-bold text-brand-400">
+                      {selectedSignal.feedType === 'mt5_broker' ? 'MT5 Executable' : 'TradingView Ref'}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded bg-surface border border-border">
+                    <span className="text-[10px] text-content-muted uppercase block">Bid / Ask</span>
+                    <span className="font-bold text-content-primary">
+                      {selectedSignal.bid ? selectedSignal.bid.toFixed(selectedSignal.pair.decimals) : '—'} / {selectedSignal.ask ? selectedSignal.ask.toFixed(selectedSignal.pair.decimals) : '—'}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded bg-surface border border-border">
+                    <span className="text-[10px] text-content-muted uppercase block">Live Spread</span>
+                    <span className="font-bold text-emerald-400">
+                      {selectedSignal.spread !== undefined ? `${selectedSignal.spread.toFixed(selectedSignal.pair.decimals)} pts` : '—'}
+                    </span>
+                  </div>
+                </div>
+                {selectedSignal.quoteTimestamp && (
+                  <p className="text-[10px] font-mono text-content-muted pt-0.5">
+                    Feed Sync Timestamp: {formatTimezoneDate(selectedSignal.quoteTimestamp)} ({selectedTimezone.code})
+                  </p>
+                )}
               </div>
 
               {/* Break-Even & Trailing Telemetry Box */}
