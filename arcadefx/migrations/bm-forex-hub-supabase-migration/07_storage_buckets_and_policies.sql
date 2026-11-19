@@ -87,8 +87,9 @@ ON CONFLICT (id) DO UPDATE SET
 -- 2. Storage RLS Policies (storage.objects)
 -- =============================================================================
 
--- Enable RLS on storage.objects if not already enabled
-ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+-- NOTE: In Supabase, storage.objects has RLS enabled by default under the
+-- supabase_storage_admin role. We do NOT run ALTER TABLE storage.objects
+-- ENABLE ROW LEVEL SECURITY, which would fail with permission error 42501.
 
 -- 2.1 Avatars Policies
 DROP POLICY IF EXISTS "Public can view avatars" ON storage.objects;

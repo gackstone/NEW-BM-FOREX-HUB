@@ -22,6 +22,7 @@ ALTER TABLE public.crypto_network_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.live_classes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.indicator_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.indicator_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.indicator_entitlements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.indicator_access_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.indicator_admin_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.elite_circle_enrollments ENABLE ROW LEVEL SECURITY;
@@ -166,7 +167,7 @@ CREATE POLICY "Service role full access on crypto_network_config"
 DROP POLICY IF EXISTS "Public can view published live classes" ON public.live_classes;
 CREATE POLICY "Public can view published live classes"
     ON public.live_classes FOR SELECT
-    USING (visibility = 'published');
+    USING (COALESCE(visibility, 'published') = 'published' OR is_live = TRUE);
 
 DROP POLICY IF EXISTS "Service role full access on live_classes" ON public.live_classes;
 CREATE POLICY "Service role full access on live_classes"
@@ -188,6 +189,19 @@ CREATE POLICY "Users can view own indicator subscriptions"
     ON public.indicator_subscriptions FOR SELECT
     TO authenticated
     USING (auth.uid()::text = user_id OR auth.jwt()->>'email' = user_email);
+
+DROP POLICY IF EXISTS "Users can view own indicator entitlements" ON public.indicator_entitlements;
+CREATE POLICY "Users can view own indicator entitlements"
+    ON public.indicator_entitlements FOR SELECT
+    TO authenticated
+    USING (auth.uid()::text = user_id);
+
+DROP POLICY IF EXISTS "Service role full access on indicator_entitlements" ON public.indicator_entitlements;
+CREATE POLICY "Service role full access on indicator_entitlements"
+    ON public.indicator_entitlements FOR ALL
+    TO service_role
+    USING (true)
+    WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Service role full access on indicator_subscriptions" ON public.indicator_subscriptions;
 CREATE POLICY "Service role full access on indicator_subscriptions"

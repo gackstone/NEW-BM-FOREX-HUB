@@ -39,6 +39,7 @@ ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS country_code TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS phone TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS phone_number TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS tradingview_username TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'user';
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'active';
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS trial_started_at TIMESTAMPTZ DEFAULT NOW();
@@ -239,6 +240,74 @@ CREATE TABLE IF NOT EXISTS public.live_classes (
     updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 
+-- Ensure all live_classes columns exist if table was pre-existing from ArcadeFX
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS instructor TEXT DEFAULT 'BM Forex Hub Master Instructor';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS instructor_name TEXT DEFAULT 'BM Forex Hub Team';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS instructor_photo TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS class_date DATE;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS class_time TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS meeting_platform TEXT DEFAULT 'Google Meet';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS meeting_link TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS meeting_id TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS meeting_password TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS start_datetime TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS end_datetime TIMESTAMPTZ;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS timezone TEXT DEFAULT 'Africa/Nairobi (EAT)';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS duration_minutes INTEGER DEFAULT 60;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS class_banner TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS class_notes_pdf TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS recording_link TEXT;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS max_attendees INTEGER DEFAULT 500;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS visibility TEXT DEFAULT 'published';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS live_status TEXT DEFAULT 'scheduled';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS meeting_status TEXT DEFAULT 'waiting';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS class_status TEXT DEFAULT 'active';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS is_live BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS meeting_ready BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS created_by TEXT DEFAULT 'Admin';
+ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+
+-- Reconcile and backfill live_classes columns for pre-existing rows
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns 
+        WHERE table_schema = 'public' AND table_name = 'live_classes' AND column_name = 'start_datetime'
+    ) THEN
+        UPDATE public.live_classes
+        SET start_datetime = COALESCE(
+            start_datetime,
+            CASE 
+                WHEN class_date IS NOT NULL AND class_time IS NOT NULL AND class_time ~ '^[0-9]{1,2}:[0-9]{2}' 
+                THEN (class_date || ' ' || class_time)::timestamptz
+                WHEN class_date IS NOT NULL 
+                THEN class_date::timestamptz
+                ELSE created_at
+            END,
+            NOW()
+        )
+        WHERE start_datetime IS NULL;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns 
+        WHERE table_schema = 'public' AND table_name = 'live_classes' AND column_name = 'visibility'
+    ) THEN
+        UPDATE public.live_classes
+        SET visibility = COALESCE(visibility, 'published')
+        WHERE visibility IS NULL;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns 
+        WHERE table_schema = 'public' AND table_name = 'live_classes' AND column_name = 'instructor_name'
+    ) THEN
+        UPDATE public.live_classes
+        SET instructor_name = COALESCE(instructor_name, instructor, 'BM Forex Hub Team')
+        WHERE instructor_name IS NULL;
+    END IF;
+END $$;
+
 -- =============================================================================
 -- SECTION 5: TRADINGVIEW PINE SCRIPT & QUANTUM EDGE INDICATORS
 -- =============================================================================
@@ -313,6 +382,23 @@ CREATE TABLE IF NOT EXISTS public.indicator_admin_log (
     details TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- 5.5 Indicator Entitlements (TradingView Access Synchronization)
+CREATE TABLE IF NOT EXISTS public.indicator_entitlements (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    user_id TEXT NOT NULL,
+    tradingview_username TEXT,
+    indicator_name TEXT NOT NULL,
+    access_granted INTEGER NOT NULL DEFAULT 1,
+    granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE public.indicator_entitlements ADD COLUMN IF NOT EXISTS tradingview_username TEXT;
+ALTER TABLE public.indicator_entitlements ADD COLUMN IF NOT EXISTS indicator_name TEXT;
+ALTER TABLE public.indicator_entitlements ADD COLUMN IF NOT EXISTS access_granted INTEGER DEFAULT 1;
+ALTER TABLE public.indicator_entitlements ADD COLUMN IF NOT EXISTS granted_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE public.indicator_entitlements ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
 
 -- =============================================================================
 -- SECTION 6: BM ELITES PRIVATE INVESTMENT CIRCLE

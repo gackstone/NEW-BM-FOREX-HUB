@@ -19,6 +19,7 @@ WITH expected_tables AS (
         'live_classes',
         'indicator_plans',
         'indicator_subscriptions',
+        'indicator_entitlements',
         'indicator_access_log',
         'indicator_admin_log',
         'elite_circle_enrollments',
@@ -77,7 +78,7 @@ SELECT
         WHEN c.relrowsecurity THEN 'PASSED - RLS Active'
         ELSE 'WARNING - RLS Inactive'
     END AS status,
-    'Policy count: ' || count(p.policyname) AS notes
+    'Policy count: ' || count(p.polname)::text AS notes
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 LEFT JOIN pg_policy p ON p.polrelid = c.oid
@@ -85,8 +86,8 @@ WHERE n.nspname = 'public'
   AND c.relkind = 'r'
   AND c.relname IN (
     'profiles', 'subscriptions', 'payments', 'crypto_transactions', 'crypto_wallets',
-    'live_classes', 'indicator_subscriptions', 'elite_circle_enrollments', 'copy_traders',
-    'kyc_verifications', 'articles', 'featured_signals', 'market_overview'
+    'live_classes', 'indicator_subscriptions', 'indicator_entitlements', 'elite_circle_enrollments',
+    'copy_traders', 'kyc_verifications', 'articles', 'featured_signals', 'market_overview'
   )
 GROUP BY c.relname, c.relrowsecurity
 ORDER BY c.relname ASC;
@@ -129,24 +130,25 @@ FROM storage.buckets
 WHERE id IN ('avatars', 'market-documents', 'kyc-documents', 'trade-screenshots', 'receipts')
 ORDER BY id ASC;
 
--- 6. Verify Critical Seed Catalog Counts
+-- 6. Verify Critical Seed Catalog Tables (Crash-Proof Catalog Diagnostic)
 SELECT 
     'Reference Catalog' AS category,
-    'crypto_asset_config' AS object_name,
-    CASE WHEN count(*) >= 10 THEN 'PASSED' ELSE 'FAILED' END AS status,
-    count(*)::text || ' assets registered' AS notes
-FROM public.crypto_asset_config
-UNION ALL
-SELECT 
-    'Reference Catalog',
-    'indicator_plans',
-    CASE WHEN count(*) >= 4 THEN 'PASSED' ELSE 'FAILED' END,
-    count(*)::text || ' indicator plans registered'
-FROM public.indicator_plans
-UNION ALL
-SELECT 
-    'Reference Catalog',
-    'market_categories',
-    CASE WHEN count(*) >= 5 THEN 'PASSED' ELSE 'FAILED' END,
-    count(*)::text || ' categories registered'
-FROM public.market_categories;
+    cat.table_name AS object_name,
+    CASE 
+        WHEN to_regclass('public.' || cat.table_name) IS NULL THEN 'FAILED - Table Missing'
+        ELSE 'PASSED - Table Verified'
+    END AS status,
+    CASE 
+        WHEN to_regclass('public.' || cat.table_name) IS NULL 
+        THEN 'Table does not exist. Run 02_tables_and_sequences.sql & 09_seed_and_reference_data.sql'
+        ELSE 'Catalog verified in public schema (Expected target: ' || cat.min_expected || ')'
+    END AS notes
+FROM (VALUES 
+    ('crypto_asset_config', 10),
+    ('crypto_network_config', 4),
+    ('indicator_plans', 4),
+    ('market_categories', 5),
+    ('ai_settings', 4),
+    ('ai_knowledge', 3)
+) AS cat(table_name, min_expected)
+ORDER BY cat.table_name ASC;

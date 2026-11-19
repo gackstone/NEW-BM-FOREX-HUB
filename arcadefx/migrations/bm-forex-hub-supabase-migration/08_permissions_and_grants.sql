@@ -47,6 +47,7 @@ GRANT SELECT, INSERT, UPDATE ON public.crypto_wallets TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.copy_traders TO authenticated;
 GRANT SELECT, INSERT ON public.elite_circle_enrollments TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.indicator_subscriptions TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.indicator_entitlements TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.kyc_verifications TO authenticated;
 GRANT SELECT, INSERT ON public.ai_conversations TO authenticated;
 

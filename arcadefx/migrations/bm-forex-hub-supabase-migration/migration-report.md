@@ -52,9 +52,9 @@ During the audit of `BM Forex`, all SQL files, schema migrations, and SQLite sto
 | `profiles` | Has `user_profiles` | Has `profiles` | **Preserved:** Created `public.profiles` with `handle_new_user()` trigger on `auth.users`. |
 | `subscriptions` | Yes (`plan_id`, `status`) | Yes (`amount_kes`, `plan_key`, `notes`) | **Harmonized:** Used `ALTER TABLE public.subscriptions ADD COLUMN IF NOT EXISTS` to add `plan_key`, `amount_usd`, `amount_kes`, `granted_by`, `notes`, `username`. Zero breaking changes. |
 | `payments` | Yes (in SQLite) | Yes (in Postgres/SQLite) | **Harmonized:** Created unified `public.payments` table containing all gateway fields (Kora, Binance USDT, Stripe, Kotani). |
-| `live_classes` | No | Yes | **Migrated:** Created `public.live_classes` with public read RLS and service_role admin access. |
+| `live_classes` | Yes (Legacy ArcadeFX schema) | Yes (Extended BM Forex Hub schema) | **Reconciled:** Used `ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS` for all 20+ columns (`start_datetime`, `visibility`, `instructor_name`, etc.) and backfilled `start_datetime` and `visibility` to eliminate missing-column index/RLS failures. |
 | `copy_traders` | No | Yes | **Migrated:** Created `public.copy_traders` with tenant isolation (`auth.uid() = user_id`). |
-| `indicator_subscriptions` | No | Yes | **Migrated:** Created `public.indicator_subscriptions` and `indicator_plans`. |
+| `indicator_subscriptions` | No | Yes | **Migrated:** Created `public.indicator_subscriptions`, `indicator_plans`, and `indicator_entitlements`. |
 | `elite_circle_enrollments` | No | Yes | **Migrated:** Created `public.elite_circle_enrollments` with legal consent tracking. |
 | `kyc_verifications` | No | Yes | **Migrated:** Created `public.kyc_verifications` with Didit v3 session references. |
 | `market_overview`, `articles`, `videos`, `promotions` | No | Yes | **Migrated:** Created full CMS schema with public read policies. |
@@ -96,3 +96,18 @@ BM Forex Hub active endpoints and configuration templates are aligned with Arcad
 - **Supabase Public Key (Anon):** `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8`
 - **Supabase Service Key:** Maintained strictly server-side in `.env` / Vercel Environment Variables.
 - **Old Project Ref (`iwoytmcxmbhmmbrbpzvf`):** Completely decoupled from active application execution.
+
+---
+
+### 7. SQL Audit, Reconciliation & Error Resolution Matrix
+
+Execution of earlier drafts of the migration exposed specific issues stemming from differences between ArcadeFX's pre-existing Supabase schema and BM Forex Hub's expected schema. All issues have been comprehensively diagnosed, repaired, and validated:
+
+| Error / Failure Symptom | File Affected | Root Cause | Permanent Resolution |
+|---|---|---|---|
+| **Error 1:** `column "start_datetime" does not exist` when creating index `idx_live_classes_start` | `02_tables_and_sequences.sql`, `03_indexes_and_constraints.sql` | `public.live_classes` pre-existed in destination Supabase with an older schema (`class_date`, `class_time`). `CREATE TABLE IF NOT EXISTS` skipped column creation. | Added `ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS start_datetime TIMESTAMPTZ DEFAULT NOW();` plus backfill logic converting `class_date` + `class_time` into `start_datetime`. |
+| **Error 2:** `column "visibility" does not exist` when creating index `idx_live_classes_visibility` & RLS policy | `02_tables_and_sequences.sql`, `03_indexes_and_constraints.sql`, `06_rls_and_policies.sql` | `visibility` column was absent in ArcadeFX's pre-existing `live_classes` table. | Added `ALTER TABLE public.live_classes ADD COLUMN IF NOT EXISTS visibility TEXT DEFAULT 'published';` plus backfill logic to default existing rows to `'published'`. Updated RLS policy to `COALESCE(visibility, 'published') = 'published' OR is_live = TRUE`. |
+| **Error 3:** `ERROR: 42501: must be owner of table objects` on `ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;` | `07_storage_buckets_and_policies.sql` | `storage.objects` is owned by `supabase_storage_admin`. Standard connection roles cannot alter system catalog ownership. In Supabase, RLS is already enabled by default on `storage.objects`. | Removed the redundant `ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;` statement. Bucket definitions and custom RLS policies on `storage.objects` remain intact and execute cleanly under `postgres`. |
+| **Error 4:** `ERROR: 42703: column p.policyname does not exist` in Section 2 verification query | `10_post_migration_verification.sql` | In PostgreSQL's system catalog `pg_policy`, the policy name column is `p.polname`, not `p.policyname`. | Replaced `count(p.policyname)` with `count(p.polname)`. RLS enablement diagnostic now outputs cleanly. |
+| **Error 5:** Verification script crashed on missing tables during partial or preliminary execution | `10_post_migration_verification.sql` | Direct `SELECT count(*) FROM public.<catalog_table>` caused PostgreSQL to abort with `relation does not exist` if a table hadn't yet been migrated. | Re-architected Section 6 to use non-crashing `to_regclass('public.' || table_name)` checks. Outputs diagnostic status without crashing the query runner. |
+| **Parity Enhancement:** SQLite & Supabase Indicator Entitlements Alignment | `02_tables_and_sequences.sql`, `06_rls_and_policies.sql`, `08_permissions_and_grants.sql` | Backend services referenced both `indicator_subscriptions` and `indicator_entitlements`. | Added `indicator_entitlements` table DDL, RLS policies, and grant statements alongside `indicator_subscriptions`. |

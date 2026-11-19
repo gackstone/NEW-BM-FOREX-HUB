@@ -13,6 +13,7 @@ CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
 CREATE INDEX IF NOT EXISTS idx_profiles_username ON public.profiles(username);
 CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
 CREATE INDEX IF NOT EXISTS idx_profiles_status ON public.profiles(status);
+CREATE INDEX IF NOT EXISTS idx_profiles_tv_user ON public.profiles(tradingview_username);
 
 -- =============================================================================
 -- 2. Subscriptions & Payments Indexes
@@ -60,6 +61,8 @@ CREATE INDEX IF NOT EXISTS idx_indicator_subs_user_email ON public.indicator_sub
 CREATE INDEX IF NOT EXISTS idx_indicator_subs_plan_key ON public.indicator_subscriptions(plan_key);
 CREATE INDEX IF NOT EXISTS idx_indicator_subs_tv_user ON public.indicator_subscriptions(tradingview_username);
 CREATE INDEX IF NOT EXISTS idx_indicator_subs_status ON public.indicator_subscriptions(status);
+CREATE INDEX IF NOT EXISTS idx_indicator_entitlements_user ON public.indicator_entitlements(user_id);
+CREATE INDEX IF NOT EXISTS idx_indicator_entitlements_tv ON public.indicator_entitlements(tradingview_username);
 
 -- =============================================================================
 -- 6. BM Elites Private Capital Enrollments Indexes
