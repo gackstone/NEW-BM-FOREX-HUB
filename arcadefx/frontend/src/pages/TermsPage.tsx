@@ -4,13 +4,13 @@ import { MetaHead } from '../components/common/MetaHead';
 import { PublicNavbar } from '../components/public/PublicNavbar';
 import { PublicFooter } from '../components/public/PublicFooter';
 import { Breadcrumbs } from '../components/public/Breadcrumbs';
-import { FileText, ShieldAlert, AlertTriangle, ShieldCheck, Scale, Cpu, Lock } from 'lucide-react';
+import { FileText, ShieldAlert, ShieldCheck, Scale, Cpu, Lock } from 'lucide-react';
 
 export const TermsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-canvas text-content-primary flex flex-col antialiased ambient-glow-bg">
       <MetaHead
-        title="Terms of Service & Conditions [DRAFT FOR LEGAL REVIEW] | BM Forex Hub"
+        title="Terms of Service & Subscriber Agreement | BM Forex Hub"
         description="Terms of service, software license, local MT5 Bot management boundaries, user responsibilities, and legal disclaimers for BM Forex Hub."
         canonicalPath="/terms"
       />
@@ -18,19 +18,6 @@ export const TermsPage: React.FC = () => {
 
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 w-full space-y-8">
         <Breadcrumbs items={[{ name: 'Legal', path: '/terms' }, { name: 'Terms of Service', path: '/terms' }]} />
-
-        {/* Legal Review Draft Watermark Banner */}
-        <div className="p-5 rounded-2xl bg-amber-500/15 border-2 border-amber-500/40 text-amber-600 dark:text-amber-400 flex items-start gap-3.5 text-xs leading-relaxed shadow-sm">
-          <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-1">
-            <span className="font-black uppercase tracking-wider block text-sm">
-              DRAFT FOR LEGAL COUNSEL REVIEW — NOT FINALIZED
-            </span>
-            <p>
-              This document represents an operational compliance and engineering specification draft. It is currently undergoing legal review. Commercial transactions and public consumer subscriptions remain disabled under feature flags until licensed regulatory approval and counsel sign-off are completed.
-            </p>
-          </div>
-        </div>
 
         {/* Header */}
         <div className="space-y-3">
@@ -40,10 +27,10 @@ export const TermsPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-content-primary tracking-tight">
-                Terms of Service & Subscriber Agreement
+                Terms of Service &amp; Subscriber Agreement
               </h1>
               <p className="text-xs text-content-muted">
-                Version 2026.1-draft • Effective Date: Pending Legal Sign-Off
+                Version 2026.1 • Effective Date: January 1, 2026
               </p>
             </div>
           </div>

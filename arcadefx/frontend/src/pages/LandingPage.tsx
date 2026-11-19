@@ -1,12 +1,15 @@
 import { BOT_NAME, BOT_ASSISTANT_NAME } from '../config/appConfig';
 import { FEATURE_FLAGS } from '../config/featureFlags';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MetaHead } from '../components/common/MetaHead';
 import { PublicNavbar } from '../components/public/PublicNavbar';
 import { PublicFooter } from '../components/public/PublicFooter';
 import { useAuth } from '../context/AuthContext';
 import { FAQ_ITEMS, getFAQSchema } from '../data/faqData';
+import { ALL_PLANS } from '../config/plansConfig';
+import { api } from '../services/api';
+import { UnifiedCheckoutModal } from '../components/payments/UnifiedCheckoutModal';
 import {
   ArrowRight,
   LineChart,
@@ -29,7 +32,9 @@ import {
   ShieldCheck,
   Zap,
   AlertTriangle,
-  Info
+  Info,
+  Video,
+  Award
 } from 'lucide-react';
 import { Logo } from '../components/common/Logo';
 import { BinanceUsdtCheckoutModal } from '../components/payments/BinanceUsdtCheckoutModal';
@@ -50,6 +55,62 @@ const SOFTWARE_APPLICATION_SCHEMA = {
   softwareVersion: '1.0.6'
 };
 
+const getPlanFeatures = (plan: any): string[] => {
+  if (plan.category === 'bot') {
+    return [
+      `Automated MT5 execution (${plan.maxAccounts || 1} active account${(plan.maxAccounts || 1) > 1 ? 's' : ''})`,
+      'Real-time Risk Guardian & drawdown stops',
+      'Sub-millisecond deal lifecycle reconstruction',
+      'Supports M-Pesa, Card & Binance USDT'
+    ];
+  }
+  if (plan.category === 'copytrading') {
+    return [
+      '100% automated trade synchronization',
+      'SMC strategy executed by BM Forex senior team',
+      'Zero VPS setup required on your side',
+      'Real-time execution & telemetry notifications'
+    ];
+  }
+  if (plan.category === 'signals') {
+    return [
+      'Live institutional Smart Money Concept (SMC) signals',
+      'Exact entry, stop-loss, and multi-tier TP targets',
+      'Macroeconomic calendar context & high-impact alerts',
+      'VIP Telegram signal channel membership'
+    ];
+  }
+  if (plan.category === 'indicators') {
+    return [
+      'BM Quantum Edge TradingView Pine Script suite',
+      'Automated institutional supply/demand zones',
+      'Real-time market structure shift & liquidity sweeps',
+      'Full TradingView indicator entitlement sync'
+    ];
+  }
+  if (plan.category === 'classes') {
+    return [
+      'Beginner to advanced SMC & orderflow masterclass',
+      'Live mentorship trading webinars & case studies',
+      'Exclusive student trading community & direct access',
+      'Permanent recording archives & course materials'
+    ];
+  }
+  if (plan.category === 'elites') {
+    return [
+      'Managed institutional capital allocation tier',
+      'Algorithmic risk hedging & professional oversight',
+      'Full cryptographically signed audit logs',
+      'Dedicated 24/7 senior account management'
+    ];
+  }
+  return [
+    'Instant service entitlement & account sync',
+    'Supports M-Pesa, Card & Binance USDT',
+    'Direct technical onboarding support'
+  ];
+};
+
 export const LandingPage: React.FC = () => {
   const { user } = useAuth();
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
@@ -57,7 +118,34 @@ export const LandingPage: React.FC = () => {
   const [selectedPlan, setSelectedPlan] = useState<{ code: string; name: string; price: number }>({
     code: 'pro',
     name: 'Pro Trader',
-    price: 29
+    price: 99
+  });
+
+  // Centralized Products & Commercial Catalog State
+  const [plans, setPlans] = useState<any[]>(ALL_PLANS);
+  const [currencyMode, setCurrencyMode] = useState<'USD' | 'KES'>('USD');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [selectedPlanForCheckout, setSelectedPlanForCheckout] = useState<any | null>(null);
+
+  useEffect(() => {
+    const loadPlans = async () => {
+      try {
+        const res = await (api as any).request('/billing/plans');
+        if (res?.plans && Array.isArray(res.plans) && res.plans.length > 0) {
+          setPlans(res.plans);
+        }
+      } catch (err) {
+        // Fallback to ALL_PLANS
+      }
+    };
+    loadPlans();
+  }, []);
+
+  const filteredPlans = plans.filter(p => {
+    if (activeCategory === 'all') {
+      return ['starter', 'pro', 'copytrading', 'grid_monthly', 'indicator_quantum_edge', 'classes_online'].includes(p.code);
+    }
+    return p.category === activeCategory;
   });
 
   const coreFeatures = [
@@ -311,150 +399,193 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ========================================================================= */}
-        {/* 3. TRANSPARENT TRADING PLATFORM PRICING                                   */}
+        {/* 3. OFFICIAL COMMERCIAL CATALOG & PRICING SHOWCASE                        */}
         {/* ========================================================================= */}
         <section id="pricing" className="py-16 md:py-24 bg-surface-secondary/40 border-y border-border scroll-mt-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            {/* Header & Currency Switcher */}
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
                 <CreditCard className="w-3.5 h-3.5" />
-                <span>Transparent Trading Platform Pricing</span>
+                <span>Official Commercial Catalog · BM Forex Hub</span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-content-primary tracking-tight">
-                Simple Pricing That Scales With Your Trading
+                Institutional Execution, Signals &amp; Mentorship
               </h2>
-              <p className="text-sm sm:text-base text-content-secondary">
-                Align platform costs directly with your active MetaTrader 5 accounts and journaling operations.
+              <p className="text-sm sm:text-base text-content-secondary leading-relaxed">
+                Transparent pricing for quantitative bot licenses, automated SMC copy trading, Pine Script suites, and direct mentorship.
               </p>
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-              {/* 1. Free Starter */}
-              <div className="w-full p-6 sm:p-8 rounded-2xl bg-surface border border-border hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-8">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-sm">
-                      <Zap className="w-5 h-5" />
-                    </div>
-                    <span className="text-xs font-bold text-content-muted uppercase tracking-wider">Demo &amp; Practice</span>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-extrabold text-content-primary tracking-tight">Free Starter</h3>
-                    <p className="text-xs sm:text-sm text-content-secondary leading-relaxed mt-1 min-h-[40px]">
-                      For discretionary and demo traders exploring automated MT5 performance analytics.
-                    </p>
-                  </div>
-                  <div className="pt-2 border-t border-border">
-                    <div className="text-4xl sm:text-5xl font-extrabold text-content-primary tracking-tight font-mono">$0</div>
-                    <div className="text-xs font-bold text-content-muted mt-1.5">free forever · 1 active MT5 terminal</div>
-                  </div>
-                  <ul className="space-y-2.5 pt-2 text-xs text-content-secondary font-semibold">
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>1 Local MT5 Terminal Bridge</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Automated Trade Journaling</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Core PnL &amp; Win Rate Metrics</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Zero-Password Local Security</span></li>
-                  </ul>
-                </div>
-                <Link
-                  to="/register"
-                  className="w-full py-3.5 px-5 rounded-xl bg-surface border border-border hover:border-primary/50 hover:bg-surface-secondary hover:-translate-y-0.5 active:scale-[0.98] text-content-primary text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2"
-                >
-                  <span>Start free trial</span>
-                  <ArrowRight className="w-4 h-4 text-primary" />
-                </Link>
-              </div>
-
-              {/* 2. Pro Trader (Featured Plan) */}
-              <div className="w-full p-6 sm:p-8 rounded-2xl bg-surface border-2 border-primary shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-8 relative">
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-primary text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
-                    Most Popular
-                  </span>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm">
-                      <TrendingUp className="w-5 h-5" />
-                    </div>
-                    <span className="text-xs font-bold text-primary uppercase tracking-wider">Live &amp; Prop Firm</span>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-extrabold text-content-primary tracking-tight">Pro Trader</h3>
-                    <p className="text-xs sm:text-sm text-content-secondary leading-relaxed mt-1 min-h-[40px]">
-                      For active live and funded traders requiring multi-account sync and risk guardrails.
-                    </p>
-                  </div>
-                  <div className="pt-2 border-t border-border">
-                    <div className="text-4xl sm:text-5xl font-extrabold text-content-primary tracking-tight font-mono">$29</div>
-                    <div className="text-xs font-bold text-content-muted mt-1.5">per month · billed monthly</div>
-                  </div>
-                  <ul className="space-y-2.5 pt-2 text-xs text-content-secondary font-semibold">
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span className="text-content-primary font-bold">Unlimited MT5 Accounts &amp; Terminals</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Real-Time Risk Guardian Alerts</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Bot Assistant Execution Breakdown</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Market Intelligence Structure Detection</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Full Historical Export (CSV/JSON)</span></li>
-                  </ul>
-                </div>
-                <div className="space-y-2">
-                  <Link
-                    to="/register"
-                    className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-hover hover:-translate-y-0.5 active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition-all duration-200 shadow-xs flex items-center justify-center gap-2"
-                  >
-                    <span>Start Pro trial</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-
+              {/* Currency Toggle */}
+              <div className="pt-2 flex items-center justify-center gap-3">
+                <span className="text-xs font-bold text-content-muted uppercase tracking-wider">Currency:</span>
+                <div className="inline-flex rounded-xl bg-surface border border-border p-1 shadow-2xs">
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedPlan({ code: 'pro', name: 'Pro Trader', price: 29 });
-                      setShowCryptoModal(true);
-                    }}
-                    className="w-full py-2.5 px-3 rounded-xl bg-surface-secondary border border-border hover:border-[#F3BA2F] hover:bg-surface-hover text-content-primary text-xs font-bold transition-all flex items-center justify-center gap-2"
+                    onClick={() => setCurrencyMode('USD')}
+                    className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                      currencyMode === 'USD'
+                        ? 'bg-primary text-white shadow-xs'
+                        : 'text-content-secondary hover:text-content-primary'
+                    }`}
                   >
-                    <div className="h-4 w-auto flex items-center bg-[#F3BA2F] px-1 rounded-sm">
-                      <img src="/assets/payments/binance-pay-logo.png" alt="Binance Pay" className="h-3 w-auto object-contain" />
-                    </div>
-                    <span>Pay with Binance – USDT (TRC20)</span>
+                    USD ($)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrencyMode('KES')}
+                    className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                      currencyMode === 'KES'
+                        ? 'bg-primary text-white shadow-xs'
+                        : 'text-content-secondary hover:text-content-primary'
+                    }`}
+                  >
+                    KES (Shillings)
                   </button>
                 </div>
               </div>
+            </div>
 
-              {/* 3. Institutional / Enterprise */}
-              <div className="w-full p-6 sm:p-8 rounded-2xl bg-surface border border-border hover:border-primary/40 hover:-translate-y-1 hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-8">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-surface border border-border text-primary flex items-center justify-center font-bold text-sm">
-                      <Shield className="w-5 h-5" />
-                    </div>
-                    <span className="text-xs font-bold text-content-muted uppercase tracking-wider">Trading Desks</span>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-extrabold text-content-primary tracking-tight">Institutional</h3>
-                    <p className="text-xs sm:text-sm text-content-secondary leading-relaxed mt-1 min-h-[40px]">
-                      For prop desk managers, multi-trader teams, and institutional fleet deployments.
-                    </p>
-                  </div>
-                  <div className="pt-2 border-t border-border">
-                    <div className="text-4xl sm:text-5xl font-extrabold text-content-primary tracking-tight font-mono">Custom</div>
-                    <div className="text-xs font-bold text-content-muted mt-1.5">volume deployment · SLA included</div>
-                  </div>
-                  <ul className="space-y-2.5 pt-2 text-xs text-content-secondary font-semibold">
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Dedicated Cloud Bridge Relays</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Multi-Trader Permission Controls</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Webhook &amp; REST API Direct Feed</span></li>
-                    <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-profit shrink-0" /><span>Dedicated 24/7 Priority Support</span></li>
-                  </ul>
-                </div>
-                <Link
-                  to="/register"
-                  className="w-full py-3.5 px-5 rounded-xl bg-surface border border-border hover:border-primary/50 hover:bg-surface-secondary hover:-translate-y-0.5 active:scale-[0.98] text-content-primary text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2"
+            {/* Category Filter Tabs */}
+            <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto scrollbar-none pb-2 pt-1">
+              {[
+                { id: 'all', label: 'All Products' },
+                { id: 'bot', label: 'Bot Licenses', icon: Zap },
+                { id: 'copytrading', label: 'Copy Trading', icon: Layers },
+                { id: 'signals', label: 'Trading Signals', icon: TrendingUp },
+                { id: 'indicators', label: 'TradingView Indicators', icon: LineChart },
+                { id: 'classes', label: 'Mentorship Classes', icon: Video },
+                { id: 'elites', label: 'BM Elites Capital', icon: Award }
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveCategory(tab.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+                    activeCategory === tab.id
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'bg-surface border border-border text-content-secondary hover:text-content-primary hover:bg-surface-secondary'
+                  }`}
                 >
-                  <span>Contact Enterprise</span>
-                  <ArrowRight className="w-4 h-4 text-primary" />
-                </Link>
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Product Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+              {filteredPlans.map(plan => {
+                const isPopular = ['copytrading', 'pro', 'indicator_quantum_edge', 'starter'].includes(plan.code);
+                const formattedPrice =
+                  currencyMode === 'USD'
+                    ? `$${plan.priceUsd?.toLocaleString() || (plan.priceMonthlyCents ? (plan.priceMonthlyCents / 100).toLocaleString() : '0')}`
+                    : `${(plan.priceKes || Math.round((plan.priceUsd || (plan.priceMonthlyCents / 100)) * 129)).toLocaleString()} KES`;
+
+                const features = getPlanFeatures(plan);
+
+                return (
+                  <div
+                    key={plan.code}
+                    className={`rounded-2xl bg-surface border transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between relative hover:-translate-y-1 ${
+                      isPopular
+                        ? 'border-primary shadow-sm hover:shadow-md'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    {isPopular && (
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <span className="px-3 py-0.5 rounded-full bg-primary text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                          Popular Choice
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary">
+                          {plan.category.toUpperCase()}
+                        </span>
+                        <span className="text-[10px] font-bold text-content-muted uppercase">
+                          {plan.billingType === 'one_time' ? 'Lifetime Access' : 'Monthly Recurring'}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-xl font-extrabold text-content-primary tracking-tight">
+                          {plan.name}
+                        </h3>
+                        <p className="text-xs text-content-secondary mt-1.5 leading-relaxed min-h-[36px]">
+                          {plan.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-border">
+                        <div className="text-3xl sm:text-4xl font-extrabold text-content-primary font-mono tracking-tight">
+                          {formattedPrice}
+                        </div>
+                        <div className="text-[11px] font-bold text-content-muted mt-1">
+                          {plan.billingType === 'one_time'
+                            ? 'one-time payment · no hidden renewals'
+                            : 'billed monthly · cancel anytime'}
+                        </div>
+                      </div>
+
+                      {/* Feature Bullet Points */}
+                      <ul className="space-y-2 pt-2 text-xs text-content-secondary">
+                        {features.map((feat, idx) => (
+                          <li key={idx} className="flex items-center gap-2">
+                            <Check className="w-3.5 h-3.5 text-profit shrink-0" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="pt-6 space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPlanForCheckout(plan)}
+                        className={`w-full py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          isPopular
+                            ? 'bg-primary hover:bg-primary-hover text-white shadow-xs'
+                            : 'bg-surface-secondary hover:bg-surface border border-border text-content-primary'
+                        }`}
+                      >
+                        <span>Select {plan.name}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+
+                      <div className="text-center pt-1">
+                        <Link
+                          to="/pricing"
+                          className="text-[11px] font-semibold text-content-muted hover:text-primary transition"
+                        >
+                          View plan entitlements &amp; terms →
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Bottom Navigation CTA Banner */}
+            <div className="p-6 rounded-2xl bg-surface border border-border flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
+              <div className="text-center sm:text-left space-y-1">
+                <h4 className="text-sm font-bold text-content-primary">
+                  Looking for Physical Immersion Classes, Multi-VPS Fleets, or Managed Capital?
+                </h4>
+                <p className="text-xs text-content-secondary">
+                  Browse our complete institutional product suite, payment rails (M-Pesa, Card, Binance USDT), and legal entitlements.
+                </p>
               </div>
+              <Link
+                to="/pricing"
+                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition shadow-xs flex items-center gap-2 shrink-0 cursor-pointer"
+              >
+                <span>Explore Full Pricing Catalog</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
         </section>
@@ -550,6 +681,16 @@ export const LandingPage: React.FC = () => {
         planName={selectedPlan.name}
         priceUsd={selectedPlan.price}
         interval="month"
+      />
+
+      {/* Unified Checkout Modal (M-Pesa, Card & Binance USDT) */}
+      <UnifiedCheckoutModal
+        isOpen={Boolean(selectedPlanForCheckout)}
+        onClose={() => setSelectedPlanForCheckout(null)}
+        plan={selectedPlanForCheckout}
+        onSuccess={() => {
+          setSelectedPlanForCheckout(null);
+        }}
       />
 
       <PublicFooter />
