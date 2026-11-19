@@ -51,6 +51,7 @@ const OrderBookPage = lazy(() => import('./pages/OrderBookPage').then(m => ({ de
 const MacroCalendarPage = lazy(() => import('./pages/MacroCalendarPage').then(m => ({ default: m.MacroCalendarPage })));
 const CurrencyStrengthPage = lazy(() => import('./pages/CurrencyStrengthPage').then(m => ({ default: m.CurrencyStrengthPage })));
 const SecTrackerPage = lazy(() => import('./pages/SecTrackerPage').then(m => ({ default: m.SecTrackerPage })));
+const ContactCommunityPage = lazy(() => import('./pages/ContactCommunityPage').then(m => ({ default: m.ContactCommunityPage })));
 
 const RouteLoadingFallback: React.FC = () => (
   <div className="min-h-[60vh] flex items-center justify-center text-content-muted text-xs font-mono">
@@ -127,6 +128,7 @@ export const App: React.FC = () => {
           <Route path="/disclaimer" element={<DisclaimerPage />} />
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/contact" element={<ContactCommunityPage isPublic />} />
           <Route path="/subscribe" element={<Navigate to="/pricing" replace />} />
           <Route path="/subscriptions" element={<Navigate to="/pricing" replace />} />
 
@@ -156,7 +158,10 @@ export const App: React.FC = () => {
             <Route path="/bot" element={<MT5BotPage />} />
             <Route path="/ai-coach" element={<AICoachPage />} />
             <Route path="/rewards" element={<GamificationPage />} />
+            <Route path="/discipline" element={<GamificationPage />} />
             <Route path="/gamification" element={<Navigate to="/rewards" replace />} />
+            <Route path="/community" element={<ContactCommunityPage />} />
+            <Route path="/contact" element={<ContactCommunityPage />} />
             <Route path="/bridge" element={<BridgeAccountsPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/settings" element={<SettingsPage />} />

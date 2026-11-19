@@ -35,6 +35,7 @@ export const PublicNavbar: React.FC = () => {
     { name: 'Methodology', href: '/methodology', icon: Layers },
     { name: 'Security & Privacy', href: '/security', icon: Shield },
     { name: 'FAQ', href: '/faq', icon: BookOpen },
+    { name: 'Contact Us', href: '/contact', icon: Globe },
     { name: 'Terms of Service', href: '/terms', icon: BookOpen }
   ];
 
@@ -105,6 +106,16 @@ export const PublicNavbar: React.FC = () => {
               }`}
             >
               Legal
+            </Link>
+            <Link
+              to="/contact"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                location.pathname === '/contact'
+                  ? 'text-primary font-bold bg-primary/10'
+                  : 'text-content-secondary hover:text-content-primary hover:bg-surface-secondary'
+              }`}
+            >
+              Contact
             </Link>
           </nav>
 

@@ -95,6 +95,7 @@ export const PublicFooter: React.FC = () => {
           <div className="space-y-3">
             <h5 className="text-xs font-bold text-content-primary uppercase tracking-wider">Legal & Compliance</h5>
             <ul className="space-y-1.5 text-xs text-content-muted">
+              <li><Link to="/contact" className="hover:text-content-primary transition">Contact Us</Link></li>
               <li><Link to="/terms" className="hover:text-content-primary transition">Terms of Service</Link></li>
               <li><Link to="/aml-kyc" className="hover:text-content-primary transition">AML & KYC Policy</Link></li>
               <li><Link to="/terms-elite" className="hover:text-content-primary transition">BM Elites Terms</Link></li>
