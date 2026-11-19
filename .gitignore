@@ -1,0 +1,151 @@
+# =============================================================================
+# NEW BM FOREX HUB - Root Git Ignore Configuration
+# =============================================================================
+
+# --- Nested Git Metadata Backups ---
+.git_nested_backup/
+*/.git_nested_backup/
+*.git_nested_backup
+*.git_backup
+.git_backups/
+
+# --- Dependencies ---
+node_modules/
+*/node_modules/
+*/*/node_modules/
+*/*/*/node_modules/
+vendor/
+*/vendor/
+*/*/vendor/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+
+# --- Build & Bundle Outputs ---
+dist/
+*/dist/
+*/*/dist/
+build/
+*/build/
+*/*/build/
+out/
+*/out/
+downloads/
+*/downloads/
+.next/
+*.tsbuildinfo
+.vite/
+public/build/
+public/hot/
+public_html/storage/
+public_html/hot/
+
+# --- Python & Virtual Environments ---
+__pycache__/
+*/__pycache__/
+*/*/__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+*/.venv/
+venv/
+*/venv/
+env/
+*/env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+.phpunit.result.cache
+
+# --- Secrets, Credentials & Environment Configurations ---
+.env
+.env.*
+.env*.local
+.env*.backup
+.env*.production
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+secrets/
+auth.json
+Homestead.yaml
+Homestead.json
+/.vagrant
+
+# --- Local Databases, State & Dynamic Storage ---
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+*/data/
+storage/logs/
+storage/framework/
+storage/pail/
+cache/
+*/cache/
+
+# --- Local MT5 Bridge Runtime Configuration & Sessions ---
+bridge/bridge_config.json
+bridge_config.json
+*.session
+
+# --- Logs & Debug Outputs ---
+logs/
+*/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Coverage & Testing Artifacts ---
+coverage/
+*/coverage/
+.nyc_output/
+
+# --- Operating System Files ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# --- IDE & Editor Configuration ---
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.phpactor.json
+
+# --- Temporary Files & Deploy Caches ---
+*.tmp
+*.temp
+tmp/
+temp/
+.vercel/
+*/.vercel/
+.vercel-arcadefx-backup/
+reference-day-trader-skill/
+Alpha-Coach/
+Alpha-Coach-unzip/
