@@ -18,36 +18,100 @@ export default defineConfig({
         'pwa-192x192.png',
         'pwa-512x512.png',
         'pwa-maskable-512x512.png',
+        'icons/favicon-16x16.png',
+        'icons/favicon-32x32.png',
+        'icons/icon-72x72.png',
+        'icons/icon-96x96.png',
+        'icons/icon-128x128.png',
+        'icons/icon-144x144.png',
+        'icons/icon-152x152.png',
+        'icons/icon-180x180.png',
+        'icons/icon-192x192.png',
+        'icons/icon-384x384.png',
+        'icons/icon-512x512.png',
+        'icons/maskable-icon-192x192.png',
+        'icons/maskable-icon-512x512.png',
         'offline.html'
       ],
       manifest: {
-        id: '/',
-        name: "BM Forex Hub — MT5 Bot Management & Performance OS",
-        short_name: "BM Forex",
-        description: 'BM Forex Hub MetaTrader 5 bot management, automated trading journal, and quantitative performance operating system.',
-        theme_color: '#060709',
-        background_color: '#060709',
+        id: 'bmforexhub-pwa-v2',
+        name: 'BM Forex Hub',
+        short_name: 'BM Forex Hub',
+        description: 'BM Forex Hub - Forex Trading, Market Analysis and Economic Calendar',
+        theme_color: '#101722',
+        background_color: '#0B0F14',
         display: 'standalone',
         display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
-        orientation: 'portrait',
+        orientation: 'any',
         scope: '/',
         start_url: '/',
-        categories: ['finance', 'productivity', 'utilities'],
+        categories: ['finance', 'business', 'utilities'],
         icons: [
           {
-            src: '/pwa-192x192.png',
+            src: '/icons/favicon-16x16.png',
+            sizes: '16x16',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/favicon-32x32.png',
+            sizes: '32x32',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-72x72.png',
+            sizes: '72x72',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-96x96.png',
+            sizes: '96x96',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-128x128.png',
+            sizes: '128x128',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-144x144.png',
+            sizes: '144x144',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-152x152.png',
+            sizes: '152x152',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-180x180.png',
+            sizes: '180x180',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-192x192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: '/pwa-512x512.png',
+            src: '/icons/maskable-icon-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable'
+          },
+          {
+            src: '/icons/icon-384x384.png',
+            sizes: '384x384',
+            type: 'image/png'
+          },
+          {
+            src: '/icons/icon-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: '/pwa-maskable-512x512.png',
+            src: '/icons/maskable-icon-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable'
@@ -59,7 +123,7 @@ export default defineConfig({
         importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/sw\.js$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/rest\/v1\//, /^\/auth\//, /^\/health/, /^\/sw\.js$/],
         runtimeCaching: [
           // 1. Static Assets -> Cache-First
           {
@@ -70,7 +134,7 @@ export default defineConfig({
               request.destination === 'font',
             handler: 'CacheFirst',
             options: {
-              cacheName: 'meta-coach-static-cache',
+              cacheName: 'bm-forexhub-static-cache-v2',
               expiration: {
                 maxEntries: 120,
                 maxAgeSeconds: 30 * 24 * 60 * 60 // 30 days
@@ -80,12 +144,16 @@ export default defineConfig({
               }
             }
           },
-          // 2. API Routes -> Network-First (short timeout, NEVER stale auth)
+          // 2. Public API Routes -> Network-First (short timeout, NEVER sensitive auth or rest)
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
+            urlPattern: ({ url }) =>
+              url.pathname.startsWith('/api/') &&
+              !url.pathname.includes('/auth') &&
+              !url.pathname.includes('/admin') &&
+              !url.pathname.includes('/user'),
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'meta-coach-api-cache',
+              cacheName: 'bm-forexhub-api-cache-v2',
               networkTimeoutSeconds: 5,
               expiration: {
                 maxEntries: 30,

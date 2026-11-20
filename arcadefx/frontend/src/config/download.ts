@@ -75,7 +75,7 @@ export const BRIDGE_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
   backendDownloadUrl: '/api/v1/bridge/download',
   // Repository releases page
   releasesPageUrl: 'https://github.com/gackstonew-lgtm/Alpha-Coach/releases',
-  iconPath: '/brand/arcade-fx-mark-64.png',
+  iconPath: '/BM-ForexHub-Logo-Circle.png',
   badgeText: 'Background Telemetry Daemon',
   prerequisites: [
     'Windows 10 or Windows 11 (64-bit)',

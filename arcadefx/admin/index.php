@@ -37,6 +37,12 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | BM Forex Hub</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101722">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BM Admin">
+<link rel="apple-touch-icon" href="icons/icon-180x180.png">
 <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1930,6 +1936,7 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <script src="js/admin-contacts.js?v=<?= filemtime('js/admin-contacts.js') ?>"></script>
 <script src="js/admin-ai.js?v=<?= filemtime('js/admin-ai.js') ?>"></script>
 <script src="js/admin-kyc.js?v=<?= filemtime('js/admin-kyc.js') ?>"></script>
+<script src="js/pwa-install.js" defer></script>
 <script src="js/motion.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline — BM Forex Hub Admin</title>
+  <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
+  <style>
+    :root {
+      --bg: #0B0F14;
+      --card-bg: #101722;
+      --border: #1E2D42;
+      --text: #FFFFFF;
+      --text-muted: #8FA3B8;
+      --accent: #F0B429;
+      --primary: #1677FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .offline-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 32px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .logo-img {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(240, 180, 41, 0.2);
+    }
+    .title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(240, 180, 41, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(240, 180, 41, 0.3);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .security-notice {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.78rem;
+      color: #718096;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .retry-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .retry-btn:hover {
+      background: #0057B8;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-card">
+    <img src="BM-ForexHub-Logo-Circle.png" alt="BM Forex Hub" class="logo-img">
+    <div class="badge">Network Offline</div>
+    <h1 class="title">Connection Unavailable</h1>
+    <p class="desc">
+      You are currently offline. The BM Forex Hub Admin dashboard requires an active internet connection to communicate securely with the production database.
+    </p>
+    <div class="security-notice">
+      <strong>Security Policy Notice:</strong> For regulatory compliance and data protection, administrator records, trader PII, and financial transactions are never cached in offline browser storage.
+    </div>
+    <button class="retry-btn" onclick="window.location.reload()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+      Retry Connection
+    </button>
+  </div>
+</body>
+</html>

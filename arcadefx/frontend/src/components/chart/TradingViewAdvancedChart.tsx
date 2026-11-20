@@ -194,7 +194,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
         ...buildWidgetConfig(),
         width: '100%',
         height: '100%',
-        utm_source: typeof window !== 'undefined' ? window.location.hostname : 'arcadefx.live',
+        utm_source: typeof window !== 'undefined' ? window.location.hostname : 'bmforexhub.exchange',
         utm_medium: 'widget_new',
         utm_campaign: 'advanced-chart'
       };

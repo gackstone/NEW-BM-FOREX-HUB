@@ -279,23 +279,37 @@ export class EconomicCalendarService {
     const start = Date.now();
 
     try {
-      // 1. Primary: Evaluate Trading Economics API (official calendar provider)
+      // 1. Primary: Evaluate Forex Factory Fair Economy CDN (Official BM Forex Hub calendar provider)
       let rawEvents: any[] = [];
-      let activeSource = TradingEconomicsProvider.PROVIDER_NAME;
+      let activeSource = ForexFactoryProvider.PROVIDER_NAME;
       let isTradingEconomics = false;
 
       try {
-        const teResult = await TradingEconomicsProvider.fetchEvents(forceRefresh);
-        if (teResult.success && teResult.events.length > 0) {
-          rawEvents = teResult.events;
-          activeSource = teResult.source;
-          isTradingEconomics = true;
+        const ffResult = await ForexFactoryProvider.fetchEvents(forceRefresh);
+        if (ffResult.success && ffResult.events.length > 0) {
+          rawEvents = ffResult.events;
+          activeSource = ffResult.source;
+          isTradingEconomics = false;
         }
       } catch (err: any) {
-        console.warn(`[EconomicCalendarService] Trading Economics check:`, err.message);
+        console.warn(`[EconomicCalendarService] Forex Factory check:`, err.message);
       }
 
-      // 2. Secondary: If Trading Economics unavailable, use Authorized fallback (Finnhub & Institutional verified schedule)
+      // 2. Secondary: If Forex Factory unavailable, evaluate Trading Economics
+      if (rawEvents.length === 0) {
+        try {
+          const teResult = await TradingEconomicsProvider.fetchEvents(forceRefresh);
+          if (teResult.success && teResult.events.length > 0) {
+            rawEvents = teResult.events;
+            activeSource = teResult.source;
+            isTradingEconomics = true;
+          }
+        } catch (err: any) {
+          console.warn(`[EconomicCalendarService] Trading Economics check:`, err.message);
+        }
+      }
+
+      // 3. Fallback: If both unavailable, use authorized fallback (Finnhub & Institutional verified schedule)
       if (rawEvents.length === 0) {
         const fallbackResult = await AuthorizedProviderFallback.fetchEvents();
         rawEvents = fallbackResult.events;
