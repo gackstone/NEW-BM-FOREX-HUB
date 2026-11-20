@@ -134,18 +134,49 @@ body::-webkit-scrollbar,
   display: none !important;
 }
 
-/* Clean Fintech Card Containers */
+/* Clean Fintech Card Containers — Zero ambient drift or float */
 .glass-card,
 .stat-card,
 .section,
 .panel-glass,
 .users-panel,
-.chart-panel {
+.chart-panel,
+.card,
+.dash-card,
+.table-card,
+.hero-card,
+.sp-card,
+.sp-card--elites,
+.upgrade-cta,
+.trial-banner,
+.icon,
+.stat-icon,
+.sp-card__icon,
+.loc-icon,
+.upgrade-cta__icon,
+.bm-float-sm,
+.bm-float-md,
+.bm-float-lg,
+.bm-hero-floating {
   background: var(--bg-card);
   border: 1px solid var(--hairline);
   box-shadow: var(--card-shadow);
   border-radius: var(--radius);
   transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  animation: none !important;
+  will-change: auto !important;
+}
+
+/* Headings, metrics and text are firmly stationary with no drifting */
+h1, h2, h3, h4, h5, h6,
+p, span, label,
+.stat-value,
+.stat-label,
+.welcome-card,
+.dash-hero,
+.dash-hero-title,
+.dash-hero-sub {
+  animation: none !important;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -529,6 +560,18 @@ a:hover { text-decoration: none; }
     transition: opacity 160ms ease 60ms;
     pointer-events: auto;
   }
+
+  /* Desktop mode (>=1024px): Strictly eliminate mobile clock, date and mobile drawer controls */
+  .drawer-header-mobile,
+  .sidebar-logout-btn {
+    display: none !important;
+  }
+}
+
+/* Base styles: Mobile drawer elements strictly hidden by default */
+.drawer-header-mobile,
+.sidebar-logout-btn {
+  display: none !important;
 }
 
 /* Mobile & Tablet Drawer (<1024px, Exact Replica of Image 2) */
@@ -608,7 +651,7 @@ a:hover { text-decoration: none; }
     min-height: 61px;
     padding: 0 16px;
     border-bottom: 1px solid var(--hairline);
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
@@ -810,7 +853,7 @@ a:hover { text-decoration: none; }
 
   .sidebar-logout-btn {
     width: 100%;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
     gap: 8px;

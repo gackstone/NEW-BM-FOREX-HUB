@@ -230,73 +230,58 @@ html {
   100% { background-position: 0% 50%; }
 }
 
-/* ---------- Subtle Professional Floating Keyframes (3px–10px range) ---------- */
+/* ---------- Subtle Floating Keyframes Completely Disabled for Solid Fintech UI ---------- */
 @keyframes bmSubtleFloatSmall {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -4px, 0);
-  }
+  0%, 100% { transform: none; }
+  50% { transform: none; }
 }
 
 @keyframes bmSubtleFloatMedium {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -7px, 0);
-  }
+  0%, 100% { transform: none; }
+  50% { transform: none; }
 }
 
 @keyframes bmSubtleFloatLarge {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -10px, 0);
-  }
+  0%, 100% { transform: none; }
+  50% { transform: none; }
 }
 
-/* Floating Utility Classes */
-.bm-float-sm {
-  animation: bmSubtleFloatSmall 4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
+/* Floating Utility Classes — Permanently Disabled */
+.bm-float-sm,
+.bm-float-md,
+.bm-float-lg,
+.bm-hero-floating {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
 }
 
-.bm-float-md {
-  animation: bmSubtleFloatMedium 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
+/* Asynchronous Floating Stagger Delays — Disabled */
+.bm-float-delay-1,
+.bm-float-delay-2,
+.bm-float-delay-3,
+.bm-float-delay-4,
+.bm-float-delay-5 {
+  animation-delay: 0s !important;
 }
 
-.bm-float-lg {
-  animation: bmSubtleFloatLarge 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
-}
-
-/* Asynchronous Floating Stagger Delays */
-.bm-float-delay-1 { animation-delay: 0s; }
-.bm-float-delay-2 { animation-delay: 1.1s; }
-.bm-float-delay-3 { animation-delay: 2.2s; }
-.bm-float-delay-4 { animation-delay: 3.3s; }
-.bm-float-delay-5 { animation-delay: 4.4s; }
-
-/* Global Auto-Applied Subtle Floating Effects */
+/* Global Auto-Applied Subtle Floating Effects — Permanently Disabled */
 .icon,
 .stat-icon,
 .sp-card__icon,
 .loc-icon,
-.upgrade-cta__icon {
-  animation: bmSubtleFloatSmall 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
-}
-
+.upgrade-cta__icon,
 .hero-card,
 .sp-card--elites,
 .upgrade-cta,
-.trial-banner {
-  animation: bmSubtleFloatMedium 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
+.trial-banner,
+.stat-card,
+.glass-card,
+.panel-glass,
+.card,
+.dash-card {
+  animation: none !important;
+  will-change: auto !important;
 }
 
 /* ---------- Page Entrance Transition ---------- */

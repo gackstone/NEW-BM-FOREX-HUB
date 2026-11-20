@@ -106,36 +106,12 @@
     });
   }
 
-  // Auto Tag Grid & Card Elements for Smooth Entrance Reveal & Subtle Floating
+  // Subtle Floating & Drifting removed per brand alignment & clean fintech UI
   function autoTagRevealsAndFloats() {
-    const cardSelectors = [
-      '.sp-card', '.stat-card', '.offer', '.price-card', 
-      '.hero-card', '.statement', '.value', '.crypto-card',
-      '.mo-card', '.class-card', '.pos-card', '.inventory-card'
-    ];
-
-    cardSelectors.forEach(sel => {
-      document.querySelectorAll(sel).forEach((el, index) => {
-        // Tag Entrance Reveals
-        if (!el.classList.contains('bm-reveal') && !el.classList.contains('bm-reveal-scale') && !el.classList.contains('bm-reveal-left') && !el.classList.contains('bm-reveal-right')) {
-          if (index % 4 === 0) {
-            el.classList.add('bm-reveal-left');
-          } else if (index % 4 === 2) {
-            el.classList.add('bm-reveal-right');
-          } else {
-            el.classList.add('bm-reveal');
-          }
-          const delayClass = `bm-delay-${(index % 5) + 1}`;
-          el.classList.add(delayClass);
-        }
-
-        // Tag Subtle Floating Effects (3px–10px range)
-        if (!prefersReducedMotion && !el.classList.contains('bm-float-sm') && !el.classList.contains('bm-float-md') && !el.classList.contains('bm-float-lg')) {
-          const floatType = index % 3 === 0 ? 'bm-float-sm' : (index % 3 === 1 ? 'bm-float-md' : 'bm-float-lg');
-          const floatDelay = `bm-float-delay-${(index % 5) + 1}`;
-          el.classList.add(floatType, floatDelay);
-        }
-      });
+    // Drifting and floating animations disabled across all cards and text
+    const floatingEls = document.querySelectorAll('.bm-float-sm, .bm-float-md, .bm-float-lg, .bm-hero-floating');
+    floatingEls.forEach(el => {
+      el.classList.remove('bm-float-sm', 'bm-float-md', 'bm-float-lg', 'bm-hero-floating');
     });
   }
 

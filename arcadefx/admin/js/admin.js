@@ -397,6 +397,7 @@
     }
     document.body.classList.add('sidebar-open');
     document.body.classList.add('drawer-open');
+    updateDrawerClock();
   }
 
   function closeMobileSidebar() {
@@ -450,8 +451,9 @@
     });
   }
 
-  /* ── Drawer Real-Time Digital Clock (Image 2) ── */
+  /* ── Drawer Real-Time Digital Clock (Mobile/Tablet Drawer Only) ── */
   function updateDrawerClock() {
+    if (window.innerWidth >= 1024) return;
     var timeEl = document.getElementById('drawerClockTime');
     var dateEl = document.getElementById('drawerClockDate');
     if (!timeEl && !dateEl) return;
