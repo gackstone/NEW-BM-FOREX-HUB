@@ -6,7 +6,31 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{var t=localStorage.getItem('bmTheme')||localStorage.getItem('bm_theme')||localStorage.getItem('theme');if(t==='light'||(!t&&document.cookie.indexOf('bm_theme=light')!==-1)){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
+<script>
+(function(){
+  try {
+    var m = localStorage.getItem('bm_theme') || localStorage.getItem('bmTheme') || localStorage.getItem('theme');
+    if (!m && document.cookie) {
+      var match = document.cookie.match(/(?:^|;\s*)(?:bm_theme|bmTheme|theme)=(light|dark|system)/);
+      if (match) m = match[1];
+    }
+    if (!m) m = 'dark';
+    var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var res = (m === 'system') ? sys : m;
+    var root = document.documentElement;
+    if (res === 'light') {
+      root.setAttribute('data-theme', 'light');
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+    } else {
+      root.setAttribute('data-theme', 'dark');
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    }
+    root.setAttribute('data-theme-mode', m);
+  } catch(e){}
+})();
+</script>
 <link rel="stylesheet" href="css/theme-light.css?v=1">
 <script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
@@ -32,14 +56,29 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 
 <!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
-  <div class="sidebar-brand">
+  <!-- Desktop Sidebar Brand Header (min-width: 1024px) -->
+  <div class="sidebar-brand sidebar-brand-desktop">
     <div class="sidebar-logo-container">
       <img src="BM-ForexHub-Logo-Circle.png" alt="Logo" class="sidebar-logo">
     </div>
     <div class="sidebar-brand-info">
       <span class="sidebar-title">BM FOREX <span class="brand-hub-accent">HUB</span></span>
     </div>
-    <button type="button" class="sidebar-close-mobile" id="sidebarMobileClose" aria-label="Close sidebar">
+  </div>
+
+  <!-- Mobile/Tablet Drawer Header (max-width: 1023px, Image 2 reference) -->
+  <div class="drawer-header-mobile">
+    <div class="drawer-clock-wrap">
+      <svg class="drawer-clock-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <div class="drawer-clock-text">
+        <div class="drawer-clock-time" id="drawerClockTime">--:--:--</div>
+        <div class="drawer-clock-date" id="drawerClockDate">----, --- --</div>
+      </div>
+    </div>
+    <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close menu" title="Close">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
@@ -164,17 +203,28 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
     </a>
   </nav>
   <div class="sidebar-footer">
-    <div class="sidebar-admin">
+    <!-- Desktop Admin Chip & Logout (min-width: 1024px) -->
+    <div class="sidebar-admin desktop-only">
       <div class="sidebar-admin-icon">
         <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>
       <span class="sidebar-admin-name"><?php echo htmlspecialchars($adminUser); ?></span>
     </div>
-    <a href="logout.php" class="sidebar-logout" data-tooltip="Sign Out">
+    <a href="logout.php" class="sidebar-logout desktop-only" data-tooltip="Sign Out">
       <div class="sidebar-logout-icon">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       </div>
       <span class="sidebar-logout-text">Sign Out</span>
+    </a>
+
+    <!-- Mobile/Tablet Fixed Bottom Sign Out Button (max-width: 1023px, Image 2 reference) -->
+    <a href="logout.php" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+      <svg class="logout-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      <span>Sign Out</span>
     </a>
   </div>
 </aside>
@@ -182,26 +232,115 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 
 <!-- Main content -->
 <main class="main">
+  <!-- Admin Header (Exact Replica of Image 1) -->
   <header class="topbar-admin">
-    <button class="hamburger" id="sidebarToggle" aria-label="Toggle sidebar">
-      <span></span><span></span><span></span>
-    </button>
-    <div class="topbar-title" id="pageTitle">Dashboard</div>
-    <div class="topbar-search-wrap">
+    <div class="topbar-left">
+      <!-- 1. Hamburger menu button -->
+      <button class="topbar-icon-btn hamburger-btn" id="sidebarToggle" aria-label="Toggle navigation drawer" title="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- 2. Search button -->
+      <button class="topbar-icon-btn" id="topbarSearchBtn" aria-label="Search" title="Search (Ctrl+K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Desktop Global Search Bar (hidden on mobile/tablet, visible on desktop >= 1024px) -->
+    <div class="topbar-search-wrap desktop-only">
       <input type="text" class="topbar-search-input" id="adminSearchInput" placeholder="Search users, transactions, logs... (Ctrl+K)" aria-label="Search admin portal">
       <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </div>
-    <div class="topbar-actions">
-      <button class="theme-toggle top-theme-toggle" id="themeToggleBtn" aria-label="Toggle theme">
-        <svg class="theme-icon-sun theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        <svg class="theme-icon-moon theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+
+    <div class="topbar-right">
+      <!-- 1. Bot / AI Assistant button -->
+      <button class="topbar-icon-btn" id="topbarBotBtn" aria-label="AI Assistant" title="AI Assistant">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+          <circle cx="12" cy="5" r="2"></circle>
+          <path d="M12 7v4"></path>
+          <line x1="8" y1="16" x2="8" y2="16"></line>
+          <line x1="16" y1="16" x2="16" y2="16"></line>
+        </svg>
       </button>
-      <div class="topbar-admin-chip">
+
+      <!-- 2. Notification Bell button -->
+      <button class="topbar-icon-btn" id="topbarNotificationsBtn" aria-label="Notifications" title="Notifications">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </button>
+
+      <!-- 3. Appearance / Theme Toggle Dropdown Trigger (Image 1) -->
+      <div class="topbar-appearance-wrap" id="appearanceDropdownWrap">
+        <button class="topbar-icon-btn theme-toggle" id="themeToggleBtn" aria-label="Appearance options" title="Appearance" aria-haspopup="true" aria-expanded="false">
+          <svg class="theme-icon-sun theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="theme-icon-moon theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="theme-icon-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="display:none;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </button>
+
+        <!-- Floating Appearance Dropdown Menu matching Image 1 -->
+        <div class="appearance-menu" id="appearanceDropdownMenu" role="menu" aria-label="Appearance selection">
+          <div class="appearance-menu-header">APPEARANCE</div>
+          <button type="button" class="appearance-menu-item" data-theme-mode="light" role="menuitem">
+            <span class="appearance-menu-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </span>
+            <span class="appearance-menu-label">Light</span>
+            <span class="appearance-menu-check">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </button>
+          <button type="button" class="appearance-menu-item" data-theme-mode="dark" role="menuitem">
+            <span class="appearance-menu-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            </span>
+            <span class="appearance-menu-label">Dark</span>
+            <span class="appearance-menu-check">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </button>
+          <button type="button" class="appearance-menu-item" data-theme-mode="system" role="menuitem">
+            <span class="appearance-menu-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            <span class="appearance-menu-label">System Default</span>
+            <span class="appearance-menu-check">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Admin Avatar Chip (min-width: 1024px) -->
+      <div class="topbar-admin-chip desktop-only">
         <span class="topbar-admin-avatar">A</span>
         <span class="topbar-admin-name"><?php echo htmlspecialchars($adminUser); ?></span>
       </div>
     </div>
   </header>
+
+  <!-- Global Admin Search Modal (Quick Resource Search for Mobile & Desktop) -->
+  <div class="modal-overlay" id="globalSearchModal" role="dialog" aria-modal="true" aria-label="Global search">
+    <div class="modal modal-search" style="max-width:540px;padding:0;overflow:hidden;border-radius:14px;">
+      <div class="modal-search-bar" style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--hairline);gap:12px;background:var(--panel-raised);">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="modalGlobalSearchInput" placeholder="Search users, payments, sections, articles... (Esc to close)" style="flex:1;background:none;border:none;outline:none;font-size:0.95rem;color:var(--ink);padding:0;" autocomplete="off">
+        <button type="button" class="modal-close" style="position:static;width:28px;height:28px;line-height:1;margin:0;font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center;" aria-label="Close search">&times;</button>
+      </div>
+      <div id="modalSearchResults" style="max-height:360px;overflow-y:auto;padding:10px 14px;font-size:0.85rem;">
+        <div style="padding:16px 0;text-align:center;color:var(--ink-dim);font-size:0.8rem;">Type a keyword to quickly navigate or search across the platform.</div>
+      </div>
+    </div>
+  </div>
 
   <!-- Dashboard Section -->
   <section class="section dash-workspace-shell" id="sectionDashboard">

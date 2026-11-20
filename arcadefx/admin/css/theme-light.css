@@ -5,35 +5,7 @@
    the light theme; it never changes the dark look.
    ========================================================================== */
 
-/* ---------- Theme toggle button (works in both themes) ---------- */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: transparent;
-  border: 1px solid var(--hairline, var(--line, #283548));
-  color: var(--ink-muted, var(--muted, #B8C3D1));
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color .15s ease, color .15s ease, background .15s ease;
-}
-.theme-toggle:hover {
-  border-color: var(--gold, #1677FF);
-  color: var(--gold, #1677FF);
-}
-.theme-toggle svg { display: block; }
-.theme-toggle__moon { display: none; }
-:root[data-theme="light"] .theme-toggle__sun { display: none; }
-:root[data-theme="light"] .theme-toggle__moon { display: block; }
-.theme-toggle--corner {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 9000;
-}
+/* ---------- Theme toggle button styling handled in admin.css ---------- */
 .auth-card__tools {
   display: flex;
   justify-content: flex-end;

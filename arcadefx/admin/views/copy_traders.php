@@ -130,26 +130,26 @@
               </div>
             </div>
 
-            <div style="border-top:1px solid #283548;margin:16px 0;padding-top:14px;">
-              <h4 style="font-size:0.82rem;font-weight:600;color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+            <div style="border-top:1px solid var(--hairline);margin:16px 0;padding-top:14px;">
+              <h4 style="font-size:0.82rem;font-weight:600;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                 Optional: Pre-configure MT5 Broker Credentials
               </h4>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                 <div class="form-group" style="margin-bottom:8px;">
-                  <label style="font-size:0.75rem;color:#7F8B99;">Broker Name</label>
+                  <label style="font-size:0.75rem;color:var(--ink-dim);">Broker Name</label>
                   <input type="text" id="grantCtBroker" placeholder="e.g. Exness, IC Markets">
                 </div>
                 <div class="form-group" style="margin-bottom:8px;">
-                  <label style="font-size:0.75rem;color:#7F8B99;">MT5 Server</label>
+                  <label style="font-size:0.75rem;color:var(--ink-dim);">MT5 Server</label>
                   <input type="text" id="grantCtServer" placeholder="e.g. Exness-MT5Real7">
                 </div>
                 <div class="form-group" style="margin-bottom:8px;">
-                  <label style="font-size:0.75rem;color:#7F8B99;">MT5 Login Account</label>
+                  <label style="font-size:0.75rem;color:var(--ink-dim);">MT5 Login Account</label>
                   <input type="text" id="grantCtLogin" placeholder="e.g. 10293847">
                 </div>
                 <div class="form-group" style="margin-bottom:8px;">
-                  <label style="font-size:0.75rem;color:#7F8B99;">MT5 Master Password</label>
+                  <label style="font-size:0.75rem;color:var(--ink-dim);">MT5 Master Password</label>
                   <input type="password" id="grantCtPassword" placeholder="Enter password">
                 </div>
               </div>
@@ -183,7 +183,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
           Manage Copy Trader Account
         </h3>
-        <p style="font-size:0.78rem;color:#7F8B99;margin:-6px 0 16px;">View broker connection details, manage credentials, and update MT5 synchronization status.</p>
+        <p style="font-size:0.78rem;color:var(--ink-muted);margin:-6px 0 16px;">View broker connection details, manage credentials, and update MT5 synchronization status.</p>
 
         <form id="manageCopyTraderForm">
           <input type="hidden" id="manageCtId">
@@ -191,7 +191,7 @@
 
           <div class="form-group">
             <label>Trader Name &amp; Email</label>
-            <input type="text" id="manageCtTraderInfo" readonly style="background:#151D29;color:#fff;border-color:#283548;cursor:default;">
+            <input type="text" id="manageCtTraderInfo" readonly style="background:var(--panel-raised);color:var(--ink);border-color:var(--hairline);cursor:default;">
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -224,7 +224,7 @@
 
           <div class="form-group">
             <label>MT5 Account Status</label>
-            <select id="manageCtStatus" required style="background:#202B3A;border:1px solid #283548;color:#fff;padding:8px 12px;border-radius:6px;width:100%;">
+            <select id="manageCtStatus" required style="background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink);padding:8px 12px;border-radius:6px;width:100%;">
               <option value="Active">Active (Connected &amp; Trading)</option>
               <option value="Pending">Pending (Awaiting Verification/Connection)</option>
               <option value="Disconnected">Disconnected (Invalid Credentials / Server Error)</option>
@@ -234,7 +234,7 @@
 
           <div class="form-group">
             <label>Internal Notes &amp; Logs</label>
-            <textarea id="manageCtNotes" rows="3" placeholder="Notes on account connection, risk settings, lot sizing..." style="background:#202B3A;border:1px solid #283548;color:#fff;padding:8px 12px;border-radius:6px;width:100%;font-size:0.85rem;"></textarea>
+            <textarea id="manageCtNotes" rows="3" placeholder="Notes on account connection, risk settings, lot sizing..." style="background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink);padding:8px 12px;border-radius:6px;width:100%;font-size:0.85rem;"></textarea>
           </div>
 
           <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">

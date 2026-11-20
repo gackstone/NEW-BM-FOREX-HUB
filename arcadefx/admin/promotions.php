@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{var t=localStorage.getItem('bmTheme')||localStorage.getItem('bm_theme')||localStorage.getItem('theme');if(t==='light'||(!t&&document.cookie.indexOf('bm_theme=light')!==-1)){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
+<script>(function(){try{var m=localStorage.getItem('bm_theme')||localStorage.getItem('bmTheme')||localStorage.getItem('theme')||(document.cookie.match(/(?:^|;\s*)bm_theme=([^;]+)/)||[])[1]||'system';var r=m==='system'||!m?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.setAttribute('data-theme',r);document.documentElement.setAttribute('data-theme-mode',m);document.documentElement.classList.toggle('dark',r==='dark');document.documentElement.style.colorScheme=r;}catch(e){}})();</script>
 <link rel="stylesheet" href="css/theme-light.css?v=1">
 <script src="js/theme.js" defer></script>
 <meta charset="UTF-8">

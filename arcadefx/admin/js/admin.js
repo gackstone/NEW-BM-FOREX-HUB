@@ -386,7 +386,7 @@
     });
   });
 
-  /* ── Mobile Sidebar Drawer Controls ── */
+  /* ── Mobile Sidebar Drawer Controls (Image 2) ── */
   function openMobileSidebar() {
     var sb = document.getElementById('sidebar');
     var ov = document.getElementById('sidebarOverlay');
@@ -396,6 +396,7 @@
       ov.classList.add('show');
     }
     document.body.classList.add('sidebar-open');
+    document.body.classList.add('drawer-open');
   }
 
   function closeMobileSidebar() {
@@ -407,11 +408,13 @@
       ov.classList.remove('show');
     }
     document.body.classList.remove('sidebar-open');
+    document.body.classList.remove('drawer-open');
   }
 
   var toggle = document.getElementById('sidebarToggle');
   if (toggle) {
     toggle.addEventListener('click', function(e){
+      e.preventDefault();
       e.stopPropagation();
       var sb = document.getElementById('sidebar');
       if (sb && sb.classList.contains('open')) {
@@ -422,9 +425,19 @@
     });
   }
 
+  var drawerCloseBtn = document.getElementById('drawerCloseBtn');
+  if (drawerCloseBtn) {
+    drawerCloseBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeMobileSidebar();
+    });
+  }
+
   var mobileCloseBtn = document.getElementById('sidebarMobileClose');
   if (mobileCloseBtn) {
     mobileCloseBtn.addEventListener('click', function(e) {
+      e.preventDefault();
       e.stopPropagation();
       closeMobileSidebar();
     });
@@ -434,6 +447,139 @@
   if (overlay) {
     overlay.addEventListener('click', function(){
       closeMobileSidebar();
+    });
+  }
+
+  /* ── Drawer Real-Time Digital Clock (Image 2) ── */
+  function updateDrawerClock() {
+    var timeEl = document.getElementById('drawerClockTime');
+    var dateEl = document.getElementById('drawerClockDate');
+    if (!timeEl && !dateEl) return;
+    var now = new Date();
+    if (timeEl) {
+      timeEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+  }
+  updateDrawerClock();
+  setInterval(updateDrawerClock, 1000);
+
+  /* ── Header Icon Controls (Image 1) ── */
+  // 1. Search button
+  var topbarSearchBtn = document.getElementById('topbarSearchBtn');
+  if (topbarSearchBtn) {
+    topbarSearchBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var modal = document.getElementById('globalSearchModal');
+      if (modal) {
+        modal.classList.add('show');
+        var inp = document.getElementById('modalGlobalSearchInput');
+        if (inp) { inp.focus(); inp.select(); }
+      } else {
+        var s = document.getElementById('adminSearchInput');
+        if (s) { s.focus(); s.select(); }
+      }
+    });
+  }
+
+  // 2. Bot / AI Assistant button
+  var topbarBotBtn = document.getElementById('topbarBotBtn');
+  if (topbarBotBtn) {
+    topbarBotBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      showSection('ai-knowledge');
+      window.location.hash = '#ai-knowledge';
+      if (window.innerWidth < 1024) closeMobileSidebar();
+    });
+  }
+
+  // 3. Notifications button
+  var topbarNotificationsBtn = document.getElementById('topbarNotificationsBtn');
+  if (topbarNotificationsBtn) {
+    topbarNotificationsBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      showSection('bulk-notifications');
+      window.location.hash = '#bulk-notifications';
+      if (window.innerWidth < 1024) closeMobileSidebar();
+    });
+  }
+
+  // 4. Modal Global Search Execution
+  var modalSearchInput = document.getElementById('modalGlobalSearchInput');
+  var modalSearchResults = document.getElementById('modalSearchResults');
+  if (modalSearchInput && modalSearchResults) {
+    modalSearchInput.addEventListener('input', function() {
+      var q = this.value.trim().toLowerCase();
+      if (!q) {
+        modalSearchResults.innerHTML = '<div style="padding:16px 0;text-align:center;color:var(--ink-dim);font-size:0.8rem;">Type a keyword to quickly navigate or search across the platform.</div>';
+        return;
+      }
+      var matches = [];
+      // Search in admin sections
+      var sections = [
+        { id: 'dashboard', name: 'Dashboard Overview', cat: 'Navigation' },
+        { id: 'users', name: 'Users Management', cat: 'Management' },
+        { id: 'payments', name: 'Payments & Transactions', cat: 'Management' },
+        { id: 'elite-subscriptions', name: 'Elite Subscriptions', cat: 'Management' },
+        { id: 'copy-traders', name: 'Copy Traders & MT5', cat: 'Management' },
+        { id: 'kyc-verifications', name: 'KYC Verifications', cat: 'Management' },
+        { id: 'market-overview', name: 'Market Overview', cat: 'Content' },
+        { id: 'articles', name: 'Educational Articles', cat: 'Content' },
+        { id: 'videos', name: 'Featured Videos', cat: 'Content' },
+        { id: 'promotions', name: 'Promotions', cat: 'Content' },
+        { id: 'featured-signals', name: 'Featured Signals', cat: 'Content' },
+        { id: 'announcements', name: 'Announcements', cat: 'Communications' },
+        { id: 'live-classes', name: 'Live Classes', cat: 'Communications' },
+        { id: 'bulk-notifications', name: 'Bulk Notifications', cat: 'Communications' },
+        { id: 'registered-contacts', name: 'Registered Contacts', cat: 'Communications' },
+        { id: 'ai-knowledge', name: 'AI Knowledge Base', cat: 'AI' },
+        { id: 'ai-settings', name: 'AI Settings', cat: 'AI' },
+        { id: 'ai-conversations', name: 'AI Conversations', cat: 'AI' },
+        { id: 'content', name: 'Site Content CMS', cat: 'Content' }
+      ];
+      sections.forEach(function(s) {
+        if (s.name.toLowerCase().indexOf(q) !== -1 || s.id.indexOf(q) !== -1) {
+          matches.push({ type: 'Section: ' + s.cat, title: s.name, target: s.id });
+        }
+      });
+      // Search in users if available
+      if (Array.isArray(allUsers)) {
+        allUsers.slice(0, 50).forEach(function(u) {
+          var name = u.full_name || u.username || '';
+          var email = u.email || '';
+          if (name.toLowerCase().indexOf(q) !== -1 || email.toLowerCase().indexOf(q) !== -1) {
+            matches.push({ type: 'User', title: name + ' (' + email + ')', target: 'users' });
+          }
+        });
+      }
+
+      if (!matches.length) {
+        modalSearchResults.innerHTML = '<div style="padding:16px 0;text-align:center;color:var(--ink-dim);font-size:0.8rem;">No matching sections or records found.</div>';
+        return;
+      }
+      var html = '<div style="display:flex;flex-direction:column;gap:4px;">';
+      matches.slice(0, 10).forEach(function(m) {
+        html += '<button type="button" class="search-result-row" data-target="' + m.target + '" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border-radius:8px;background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink);text-align:left;cursor:pointer;font-size:0.85rem;">' +
+                '<span><strong>' + m.title + '</strong></span>' +
+                '<span style="font-size:0.7rem;color:var(--blue);font-family:var(--font-mono);">' + m.type + ' &rarr;</span>' +
+                '</button>';
+      });
+      html += '</div>';
+      modalSearchResults.innerHTML = html;
+      modalSearchResults.querySelectorAll('.search-result-row').forEach(function(row) {
+        row.addEventListener('click', function() {
+          var target = this.getAttribute('data-target');
+          if (target) {
+            showSection(target);
+            window.location.hash = '#' + target;
+            var m = document.getElementById('globalSearchModal');
+            if (m) m.classList.remove('show');
+            if (window.innerWidth < 1024) closeMobileSidebar();
+          }
+        });
+      });
     });
   }
 
@@ -511,23 +657,12 @@
     }
   });
 
-  /* ── Theme Toggle (handled by js/theme.js, synchronized fallback) ── */
-  if (!window._bmThemeInitialized) {
-    window._bmThemeInitialized = true;
-    document.querySelectorAll('.theme-toggle').forEach(function(btn){
-      btn.addEventListener('click', function(e){
-        // Only run fallback if theme.js didn't handle it
-        if (e.defaultPrevented) return;
-        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        var next = isLight ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next === 'light' ? 'light' : '');
-        try {
-          ['bmTheme', 'bm_theme', 'theme', 'arcadefx_theme'].forEach(function(k){ localStorage.setItem(k, next); });
-          document.cookie = 'bm_theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
-        } catch(e){}
-      });
-    });
-  }
+  /* ── Reactive Chart & Theme Synchronization ── */
+  window.addEventListener('bmThemeChange', function() {
+    if (typeof renderTrendGraph === 'function') {
+      renderTrendGraph();
+    }
+  });
 
   /* ── Modal Helpers ── */
   window.openModal = function(id){ var m = document.getElementById(id); if(m) m.classList.add('show'); };
@@ -669,6 +804,7 @@
     ctx.clearRect(0, 0, cssW, cssH);
 
     // Subtle horizontal gridlines and Y-axis labels
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
     var gridSteps = 4;
     var yMax = Math.ceil(maxVal * 1.2) || 1;
     ctx.lineWidth = 1;
@@ -677,13 +813,13 @@
 
     for (var g = 0; g <= gridSteps; g++) {
       var gy = pad.top + chartH - (chartH * (g / gridSteps));
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.strokeStyle = isLight ? 'rgba(16, 42, 42, 0.08)' : 'rgba(255, 255, 255, 0.05)';
       ctx.beginPath();
       ctx.moveTo(pad.left, gy);
       ctx.lineTo(cssW - pad.right, gy);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.fillStyle = isLight ? '#526579' : 'rgba(255, 255, 255, 0.4)';
       var valLabel = Math.round((yMax * g) / gridSteps);
       ctx.fillText(valLabel, pad.left - 8, gy + 3.5);
     }
@@ -701,9 +837,23 @@
     // Draw Smooth Spline Gradient Area Fill
     if (points.length > 1) {
       var grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
-      grad.addColorStop(0, 'rgba(22, 119, 255, 0.35)');
-      grad.addColorStop(0.5, 'rgba(22, 119, 255, 0.10)');
-      grad.addColorStop(1, 'rgba(22, 119, 255, 0.00)');
+      if (isLight) {
+        grad.addColorStop(0, 'rgba(0, 87, 184, 0.22)');
+        grad.addColorStop(0.5, 'rgba(0, 87, 184, 0.06)');
+        grad.addColorStop(1, 'rgba(0, 87, 184, 0.00)');
+        ctx.shadowColor = 'rgba(0, 87, 184, 0.3)';
+        ctx.strokeStyle = '#0057B8';
+      } else {
+        grad.addColorStop(0, 'rgba(50, 132, 255, 0.35)');
+        grad.addColorStop(0.5, 'rgba(50, 132, 255, 0.10)');
+        grad.addColorStop(1, 'rgba(50, 132, 255, 0.00)');
+        ctx.shadowColor = 'rgba(50, 132, 255, 0.55)';
+        ctx.strokeStyle = '#3284FF';
+      }
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
 
       ctx.beginPath();
       ctx.moveTo(points[0].x, pad.top + chartH);
@@ -729,13 +879,6 @@
       ctx.fill();
 
       // Draw Smooth Glowing Stroke Line
-      ctx.shadowColor = 'rgba(22, 119, 255, 0.55)';
-      ctx.shadowBlur = 10;
-      ctx.strokeStyle = '#1677FF';
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
       for (var p = 0; p < points.length - 1; p++) {
@@ -756,7 +899,7 @@
     }
 
     // X-Axis Date Labels (distributed evenly)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.fillStyle = isLight ? '#526579' : 'rgba(255, 255, 255, 0.45)';
     ctx.font = '10px Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
     var labelInterval = days <= 7 ? 1 : (days <= 14 ? 2 : 5);
