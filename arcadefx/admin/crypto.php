@@ -15,21 +15,24 @@ sb_admin_required();
 <link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 <style>
-  body{background:var(--bg);color:var(--ink);font-family:var(--font-main,'Inter',sans-serif);margin:0;padding:24px}
-  h1{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:20px;margin-bottom:4px;color:var(--ink)}
-  p.sub{color:var(--ink-muted);font-size:13px;margin-top:0}
-  .card{background:var(--panel);border:1px solid var(--hairline);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hairline)}
-  th{color:var(--ink-dim);font-weight:600;text-transform:uppercase;font-size:11px}
+  body{background:var(--void);color:var(--ink);font-family:var(--font-main,'Inter',sans-serif);margin:0;padding:28px 32px;min-height:100vh}
+  h1{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.45rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:6px;color:var(--ink)}
+  p.sub{color:var(--ink-muted);font-size:0.85rem;margin-top:0;margin-bottom:24px}
+  .card{background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius,20px);padding:26px;margin-bottom:24px;box-shadow:var(--card-shadow)}
+  h3{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.15rem;font-weight:700;color:var(--ink);margin:0 0 8px 0}
+  table{width:100%;border-collapse:collapse;font-size:0.85rem;margin-top:14px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:middle}
+  th{color:var(--ink-dim);font-weight:600;text-transform:uppercase;font-size:0.7rem;font-family:var(--font-mono);letter-spacing:0.08em;background:var(--panel-raised)}
   td{color:var(--ink)}
-  .badge{padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600}
-  .b-completed{background:var(--teal-dim);color:var(--teal)}
-  .b-pending{background:var(--blue-dim);color:var(--blue)}
-  .b-failed{background:var(--coral-dim);color:var(--coral)}
-  .b-other{background:var(--panel-raised);color:var(--ink-muted)}
-  label{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;color:var(--ink)}
-  a.back{color:var(--blue);text-decoration:none;font-size:13px;font-weight:600}
+  tr:hover td{background:rgba(255,255,255,0.02)}
+  .badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;font-size:0.7rem;font-family:var(--font-mono);font-weight:600;text-transform:uppercase;letter-spacing:0.05em}
+  .b-completed{background:var(--success-soft);border:1px solid rgba(16,185,129,0.25);color:var(--success)}
+  .b-pending{background:var(--blue-soft);border:1px solid rgba(37,99,235,0.25);color:var(--blue)}
+  .b-failed{background:var(--danger-soft);border:1px solid rgba(239,68,68,0.25);color:var(--danger)}
+  .b-other{background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink-dim)}
+  label{display:flex;align-items:center;gap:8px;font-size:0.85rem;padding:6px 0;color:var(--ink);cursor:pointer}
+  a.back{color:var(--blue);text-decoration:none;font-family:var(--font-mono);font-size:0.8rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:20px;transition:color .15s ease}
+  a.back:hover{color:var(--blue-hover);text-decoration:underline}
 </style>
 </head>
 <body>

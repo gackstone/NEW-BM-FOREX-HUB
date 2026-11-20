@@ -24,9 +24,10 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var toggles = document.querySelectorAll('.theme-toggle');
+    var toggles = document.querySelectorAll('.theme-toggle, .top-theme-toggle, #themeToggleBtn');
     Array.prototype.forEach.call(toggles, function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
         applyTheme(currentTheme() === 'light' ? 'dark' : 'light');
       });
     });

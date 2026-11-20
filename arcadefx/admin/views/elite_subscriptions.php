@@ -1,8 +1,8 @@
   <!-- Elite Subscriptions Section -->
   <section class="section" id="sectionEliteSubscriptions" style="display:none">
-    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px">
       <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(240,180,41,0.15);color:#F0B429">
+        <div class="stat-icon stat-icon--gold">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </div>
         <div class="stat-info">
@@ -20,7 +20,7 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(22,119,255,0.15);color:#1677FF">
+        <div class="stat-icon">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
         <div class="stat-info">
@@ -34,7 +34,7 @@
       <div class="panel-header">
         <div>
           <h3 class="panel-title">BM Elites Trading Circle Subscriptions</h3>
-          <p style="font-size:0.78rem; color:#7f8b99; margin:4px 0 0;">Manage active and historical investor memberships, capital allocation, and grant access.</p>
+          <p style="font-size:0.78rem; color:var(--ink-muted); margin:4px 0 0;">Manage active and historical investor memberships, capital allocation, and grant access.</p>
         </div>
         <div class="panel-tools">
           <div class="search-box">
@@ -47,11 +47,11 @@
             <option value="expired">Expired</option>
             <option value="cancelled">Cancelled</option>
           </select>
-          <button class="btn-primary-admin" id="grantEliteModalBtn" style="display:inline-flex;align-items:center;gap:6px;">
+          <button class="btn-primary-admin" id="grantEliteModalBtn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Grant Elite Plan
           </button>
-          <button class="btn-secondary-admin" id="eliteRefreshBtn" style="padding:6px 12px;font-size:0.78rem;" title="Refresh list">
+          <button class="btn-secondary-admin" id="eliteRefreshBtn" title="Refresh list">
             &#x21bb; Refresh
           </button>
         </div>
@@ -86,14 +86,14 @@
       <div class="panel-header">
         <div>
           <h3 class="panel-title">BM Elites — Electronic Enrollment &amp; Terms Acceptance Audit Trail</h3>
-          <p style="font-size:0.78rem; color:#7f8b99; margin:4px 0 0;">Mandatory legal records, ID verification, authoritative server timestamps, and 4-month cycle records.</p>
+          <p style="font-size:0.78rem; color:var(--ink-muted); margin:4px 0 0;">Mandatory legal records, ID verification, authoritative server timestamps, and 4-month cycle records.</p>
         </div>
         <div class="panel-tools">
           <div class="search-box">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="eliteEnrollSearchInput" placeholder="Search name, ID, email, country..." autocomplete="off">
           </div>
-          <button class="btn-secondary-admin" id="eliteEnrollRefreshBtn" style="padding:6px 12px;font-size:0.78rem;" title="Refresh list">
+          <button class="btn-secondary-admin" id="eliteEnrollRefreshBtn" title="Refresh list">
             &#x21bb; Refresh
           </button>
         </div>

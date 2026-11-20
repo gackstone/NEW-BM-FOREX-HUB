@@ -1,8 +1,8 @@
   <!-- Copy Traders Section -->
   <section class="section" id="sectionCopyTraders" style="display:none">
-    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px">
       <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(22,199,132,0.15);color:#16C784">
+        <div class="stat-icon stat-icon--teal">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
         </div>
         <div class="stat-info">
@@ -11,7 +11,7 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(240,180,41,0.15);color:#F0B429">
+        <div class="stat-icon stat-icon--gold">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
         <div class="stat-info">
@@ -20,7 +20,7 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(22,119,255,0.15);color:#1677FF">
+        <div class="stat-icon">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
         </div>
         <div class="stat-info">
@@ -34,7 +34,7 @@
       <div class="panel-header">
         <div>
           <h3 class="panel-title">Copy Trading Investor Accounts &amp; MT5 Management</h3>
-          <p style="font-size:0.78rem; color:#7f8b99; margin:4px 0 0;">Manage automated copy trading subscriptions, MT5 broker connectivity, and secure account credentials.</p>
+          <p style="font-size:0.78rem; color:var(--ink-muted); margin:4px 0 0;">Manage automated copy trading subscriptions, MT5 broker connectivity, and secure account credentials.</p>
         </div>
         <div class="panel-tools">
           <div class="search-box">
@@ -48,11 +48,11 @@
             <option value="awaiting">Awaiting MT5 Submission</option>
             <option value="cancelled">Cancelled / Inactive</option>
           </select>
-          <button class="btn-primary-admin" id="grantCopyTraderModalBtn" style="display:inline-flex;align-items:center;gap:6px;">
+          <button class="btn-primary-admin" id="grantCopyTraderModalBtn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Grant Copy Trading
           </button>
-          <button class="btn-secondary-admin" id="copyTraderRefreshBtn" style="padding:6px 12px;font-size:0.78rem;" title="Refresh list">
+          <button class="btn-secondary-admin" id="copyTraderRefreshBtn" title="Refresh list">
             &#x21bb; Refresh
           </button>
         </div>
@@ -88,7 +88,7 @@
         <div class="modal-grant-header">
           <button class="modal-close" id="grantCopyTraderModalClose" aria-label="Close modal">&times;</button>
           <div class="modal-grant-title-wrap">
-            <div class="modal-grant-icon" style="background:rgba(22,199,132,0.15);color:#16C784;">
+            <div class="modal-grant-icon stat-icon--teal">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
             </div>
             <div>

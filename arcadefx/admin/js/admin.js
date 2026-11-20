@@ -305,6 +305,7 @@
     'payments':           'sectionPayments',
     'elite-subscriptions':'sectionEliteSubscriptions',
     'copy-traders':       'sectionCopyTraders',
+    'kyc-verifications':  'sectionKycVerifications',
     'market-overview':    'sectionMarketOverview',
     'articles':           'sectionArticles',
     'videos':             'sectionVideos',
@@ -323,6 +324,7 @@
   var titleMap = {
     'dashboard':'Dashboard','users':'Users','payments':'Payments',
     'elite-subscriptions':'Elite Subscriptions','copy-traders':'Copy Traders',
+    'kyc-verifications':'KYC Verifications',
     'market-overview':'Market Overview','articles':'Educational Articles',
     'videos':'Featured Videos','promotions':'Promotions','featured-signals':'Featured Signals',
     'announcements':'Announcements','live-classes':'Live Classes',
@@ -354,6 +356,7 @@
         else if (name === 'payments') loadPayments();
         else if (name === 'elite-subscriptions') { loadEliteSubscriptions(); loadEliteEnrollments(); }
         else if (name === 'copy-traders') loadCopyTraders();
+        else if (name === 'kyc-verifications') { if (window.loadKycVerifications) window.loadKycVerifications(); }
         else if (name === 'dashboard') loadDashboard();
         else if (name === 'articles') loadArticles();
         else if (name === 'videos') loadVideos();
