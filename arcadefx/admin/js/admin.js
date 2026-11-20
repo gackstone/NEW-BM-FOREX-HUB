@@ -470,6 +470,18 @@
     });
   }
 
+  // Escape key handler for drawer and modals
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || e.keyCode === 27) {
+      closeMobileSidebar();
+      document.querySelectorAll('.modal-overlay.show').forEach(function(m){
+        m.classList.remove('show');
+      });
+      var appMenu = document.getElementById('appearanceDropdownMenu');
+      if (appMenu) appMenu.classList.remove('open');
+    }
+  });
+
   /* ── Drawer Real-Time Digital Clock (Mobile/Tablet Drawer Only) ── */
   function updateDrawerClock() {
     if (window.innerWidth >= 1024) return;
@@ -698,10 +710,63 @@
     m.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('show'); });
   });
 
+  /* ── Live Platform KPI Loader (Subscriptions, Payments, KYC) ── */
+  function loadPlatformKpis() {
+    var pSubs = sbGet('subscriptions', 'select=status,amount_usd,plan_name').catch(function(){ return []; });
+    var pPays = sbGet('payments', 'select=status,amount_usd,amount_kes,currency').catch(function(){ return []; });
+    var pKyc  = sbGet('kyc_verifications', 'select=status').catch(function(){ return []; });
+
+    Promise.all([pSubs, pPays, pKyc]).then(function(res){
+      var subs = Array.isArray(res[0]) ? res[0] : [];
+      var pays = Array.isArray(res[1]) ? res[1] : [];
+      var kyc  = Array.isArray(res[2]) ? res[2] : [];
+
+      // 1. Subscriptions Analytics
+      var activeSubs = subs.filter(function(s){ return (s.status||'').toLowerCase() === 'active'; }).length;
+      var elActiveSubs = document.getElementById('statActiveSubs');
+      if (elActiveSubs) elActiveSubs.textContent = activeSubs.toLocaleString();
+      var elActiveSubsSub = document.getElementById('statActiveSubsSub');
+      if (elActiveSubsSub) elActiveSubsSub.textContent = activeSubs + ' active / ' + subs.length + ' total subs';
+
+      // 2. Payments & Confirmed Revenue Analytics
+      var succeededPays = pays.filter(function(p){
+        var st = (p.status||'').toLowerCase();
+        return st === 'succeeded' || st === 'completed';
+      });
+      var pendingPays = pays.filter(function(p){
+        var st = (p.status||'').toLowerCase();
+        return st === 'pending';
+      });
+
+      var sumRevUsd = 0;
+      succeededPays.forEach(function(p){
+        sumRevUsd += parseFloat(p.amount_usd || 0);
+      });
+
+      var elRev = document.getElementById('statConfirmedRevenue');
+      if (elRev) elRev.textContent = '$' + sumRevUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      var elPendPay = document.getElementById('statPendingPayments');
+      if (elPendPay) elPendPay.textContent = pendingPays.length.toLocaleString();
+
+      // 3. KYC Analytics
+      var pendingKyc = kyc.filter(function(k){
+        var st = (k.status||'').toLowerCase();
+        return st === 'pending' || st === 'in review' || st === 'in progress' || st === 'resubmitted';
+      }).length;
+      var elPendKyc = document.getElementById('statPendingKyc');
+      if (elPendKyc) elPendKyc.textContent = pendingKyc.toLocaleString();
+    }).catch(function(e){
+      console.warn('Live KPI load note:', e);
+    });
+  }
+
   /* ── Dashboard Stats ── */
   function loadDashboard() {
     var syncEl = document.getElementById('chartSyncText');
     if (syncEl) syncEl.textContent = 'Synchronizing with database...';
+
+    loadPlatformKpis();
 
     var days = trendChartState.days || 30;
 
@@ -1260,14 +1325,58 @@
     return Promise.resolve([]);
   }
   function renderUsers() {
-    var search = (document.getElementById('userSearch').value||'').toLowerCase();
+    var search = (document.getElementById('userSearch') ? document.getElementById('userSearch').value : '').toLowerCase().trim();
+    var filterStatus = document.getElementById('userFilterStatus') ? document.getElementById('userFilterStatus').value : 'all';
+    var sortBy = document.getElementById('userSortBy') ? document.getElementById('userSortBy').value : 'joined_desc';
+
     var filtered = allUsers.filter(function(u){
-      return !search || (u.username||'').toLowerCase().includes(search) || (u.email||'').toLowerCase().includes(search);
+      var matchesSearch = !search ||
+        (u.username||'').toLowerCase().includes(search) ||
+        (u.email||'').toLowerCase().includes(search) ||
+        (u.first_name||'').toLowerCase().includes(search) ||
+        (u.last_name||'').toLowerCase().includes(search) ||
+        (u.phone||'').includes(search);
+      if (!matchesSearch) return false;
+
+      var st = (u.status || 'active').toLowerCase();
+      var role = (u.role || 'user').toLowerCase();
+
+      if (filterStatus === 'active') return st === 'active';
+      if (filterStatus === 'suspended') return st === 'suspended';
+      if (filterStatus === 'admin') return role === 'admin' || role === 'super_admin';
+      if (filterStatus === 'user') return role !== 'admin' && role !== 'super_admin';
+      return true;
     });
+
+    // Sorting logic
+    filtered.sort(function(a, b) {
+      if (sortBy === 'joined_asc') {
+        return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+      } else if (sortBy === 'name_asc') {
+        var nameA = (a.username || a.first_name || a.email || '').toLowerCase();
+        var nameB = (b.username || b.first_name || b.email || '').toLowerCase();
+        return nameA.localeCompare(nameB);
+      } else { // joined_desc
+        return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+      }
+    });
+
+    var totalPages = Math.ceil(filtered.length / usersPerPage) || 1;
+    if (usersPage >= totalPages) usersPage = totalPages - 1;
+    if (usersPage < 0) usersPage = 0;
+
     var tbody = document.getElementById('userTableBody');
     var start = usersPage * usersPerPage;
     var page = filtered.slice(start, start + usersPerPage);
-    if (!page.length) { tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No users found.</td></tr>'; return; }
+
+    if (!page.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No users found matching criteria.</td></tr>';
+      document.getElementById('tableCount').textContent = '0 users';
+      var pagEl = document.getElementById('pagination');
+      if (pagEl) pagEl.innerHTML = '';
+      return;
+    }
+
     tbody.innerHTML = page.map(function(u){
       var lastLogin = u.last_login ? fmtDate(u.last_login) : '--';
       var country = countryName(u.country_code);
@@ -1288,21 +1397,52 @@
       }
 
       return '<tr>'
-        + '<td><strong>'+esc(u.username||u.first_name||'--')+'</strong></td>'
-        + '<td>'+esc(u.email||'--')+'</td>'
-        + '<td>'+esc(u.phone||'--')+'</td>'
-        + '<td>'+country+'</td>'
-        + '<td>'+esc(u.role||'user')+'</td>'
-        + '<td>'+fmtDate(u.created_at)+'</td>'
-        + '<td>'+lastLogin+'</td>'
-        + '<td><span class="account-status account-status--'+statusVal+'">'+esc(statusVal)+'</span></td>'
-        + '<td style="white-space:nowrap;">'+actionsHtml+'</td>'
+        + '<td data-label="Name"><strong>'+esc(u.username||u.first_name||'--')+'</strong></td>'
+        + '<td data-label="Email">'+esc(u.email||'--')+'</td>'
+        + '<td data-label="Phone">'+esc(u.phone||'--')+'</td>'
+        + '<td data-label="Country">'+country+'</td>'
+        + '<td data-label="Role">'+esc(u.role||'user')+'</td>'
+        + '<td data-label="Joined">'+fmtDate(u.created_at)+'</td>'
+        + '<td data-label="Last Login">'+lastLogin+'</td>'
+        + '<td data-label="Status"><span class="account-status account-status--'+statusVal+'">'+esc(statusVal)+'</span></td>'
+        + '<td data-label="Actions" style="white-space:nowrap;">'+actionsHtml+'</td>'
         + '</tr>';
     }).join('');
-    document.getElementById('tableCount').textContent = filtered.length + ' users';
+
+    var startItem = filtered.length > 0 ? (start + 1) : 0;
+    var endItem = Math.min(start + usersPerPage, filtered.length);
+    document.getElementById('tableCount').textContent = 'Showing ' + startItem + ' - ' + endItem + ' of ' + filtered.length + ' users';
+
+    // Render pagination buttons
+    var pagEl = document.getElementById('pagination');
+    if (pagEl) {
+      var pagHtml = '';
+      pagHtml += '<button type="button" class="btn-page" ' + (usersPage === 0 ? 'disabled' : '') + ' onclick="window.setUsersPage(' + (usersPage - 1) + ')">&larr; Prev</button>';
+
+      var pStart = Math.max(0, usersPage - 2);
+      var pEnd = Math.min(totalPages, pStart + 5);
+      if (pEnd - pStart < 5) pStart = Math.max(0, pEnd - 5);
+
+      for (var pIdx = pStart; pIdx < pEnd; pIdx++) {
+        pagHtml += '<button type="button" class="btn-page ' + (pIdx === usersPage ? 'active' : '') + '" onclick="window.setUsersPage(' + pIdx + ')">' + (pIdx + 1) + '</button>';
+      }
+
+      pagHtml += '<button type="button" class="btn-page" ' + (usersPage >= totalPages - 1 ? 'disabled' : '') + ' onclick="window.setUsersPage(' + (usersPage + 1) + ')">Next &rarr;</button>';
+      pagEl.innerHTML = pagHtml;
+    }
   }
+
+  window.setUsersPage = function(page) {
+    usersPage = page;
+    renderUsers();
+  };
+
   var userSearch = document.getElementById('userSearch');
   if (userSearch) userSearch.addEventListener('input', function(){ usersPage=0; renderUsers(); });
+  var userFilterStatus = document.getElementById('userFilterStatus');
+  if (userFilterStatus) userFilterStatus.addEventListener('change', function(){ usersPage=0; renderUsers(); });
+  var userSortBy = document.getElementById('userSortBy');
+  if (userSortBy) userSortBy.addEventListener('change', function(){ usersPage=0; renderUsers(); });
   var refreshBtn = document.getElementById('refreshBtn');
   if (refreshBtn) refreshBtn.addEventListener('click', function(){ loaded.users=false; loadUsers(); });
 
@@ -1455,43 +1595,121 @@
 
   /* ── Payments ── */
   var allPayments = [];
+  var payPage = 0;
+  var payPerPage = 20;
+
   function loadPayments() {
     sbGet('payments', 'select=*&order=created_at.desc&limit=500').then(function(data){
       allPayments = Array.isArray(data) ? data : [];
       renderPayments();
     });
   }
+
   function renderPayments() {
-    var search = (document.getElementById('paySearch').value||'').toLowerCase();
+    var search = (document.getElementById('paySearch') ? document.getElementById('paySearch').value : '').toLowerCase().trim();
+    var filterStatus = document.getElementById('payFilterStatus') ? document.getElementById('payFilterStatus').value : 'all';
+
     var filtered = allPayments.filter(function(p){
-      return !search || (p.plan||'').toLowerCase().includes(search) || (p.merchant_txn_id||'').toLowerCase().includes(search) || (p.phone||'').includes(search);
+      var matchesSearch = !search ||
+        (p.plan||'').toLowerCase().includes(search) ||
+        (p.merchant_txn_id||'').toLowerCase().includes(search) ||
+        (p.user_id||'').toLowerCase().includes(search) ||
+        (p.phone||'').includes(search);
+      if (!matchesSearch) return false;
+
+      var st = (p.status || '').toLowerCase();
+      if (filterStatus === 'succeeded') return st === 'succeeded' || st === 'completed';
+      if (filterStatus === 'pending') return st === 'pending';
+      if (filterStatus === 'failed') return st === 'failed';
+      return true;
     });
+
+    var revenueUsd = 0;
+    var completed = 0;
+    var pending = 0;
+
+    allPayments.forEach(function(p){
+      var st = (p.status || '').toLowerCase();
+      if (st === 'succeeded' || st === 'completed') {
+        revenueUsd += parseFloat(p.amount_usd || 0);
+        completed++;
+      } else if (st === 'pending') {
+        pending++;
+      }
+    });
+
+    if (document.getElementById('payRevenue')) {
+      document.getElementById('payRevenue').textContent = '$' + revenueUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    if (document.getElementById('payCompleted')) document.getElementById('payCompleted').textContent = completed;
+    if (document.getElementById('payPending')) document.getElementById('payPending').textContent = pending;
+
+    var totalPages = Math.ceil(filtered.length / payPerPage) || 1;
+    if (payPage >= totalPages) payPage = totalPages - 1;
+    if (payPage < 0) payPage = 0;
+
+    var start = payPage * payPerPage;
+    var page = filtered.slice(start, start + payPerPage);
     var tbody = document.getElementById('payTableBody');
-    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No payments found.</td></tr>'; return; }
-    var revenue = 0, completed = 0, pending = 0;
-    filtered.forEach(function(p){
-      if (p.status === 'succeeded') { revenue += parseFloat(p.amount_kes||0); completed++; }
-      else if (p.status === 'pending') pending++;
-    });
-    document.getElementById('payRevenue').textContent = 'KES ' + revenue.toLocaleString();
-    document.getElementById('payCompleted').textContent = completed;
-    document.getElementById('payPending').textContent = pending;
-    tbody.innerHTML = filtered.slice(0,100).map(function(p){
-      var statusCls = p.status === 'succeeded' ? 'active' : p.status === 'pending' ? 'pending' : 'inactive';
+
+    if (!page.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No payments found matching criteria.</td></tr>';
+      if (document.getElementById('payTableCount')) document.getElementById('payTableCount').textContent = '0 transactions';
+      var pagEl = document.getElementById('payPagination');
+      if (pagEl) pagEl.innerHTML = '';
+      return;
+    }
+
+    tbody.innerHTML = page.map(function(p){
+      var st = (p.status || 'pending').toLowerCase();
+      var statusCls = (st === 'succeeded' || st === 'completed') ? 'active' : st === 'pending' ? 'pending' : 'inactive';
+      var formattedAmt = p.amount_usd ? ('$' + Number(p.amount_usd).toFixed(2)) : ((p.currency || 'KES') + ' ' + Number(p.amount || 0).toLocaleString());
+
       return '<tr>'
-        + '<td>'+esc(p.user_id||'--')+'</td>'
-        + '<td>'+esc(p.plan||'--')+'</td>'
-        + '<td>KES '+esc(String(p.amount_kes||0))+'</td>'
-        + '<td><span class="account-status account-status--'+statusCls+'">'+esc(p.status||'--')+'</span></td>'
-        + '<td>'+fmtDate(p.created_at)+'</td>'
-        + '<td>'+esc(p.phone||'--')+'</td>'
-        + '<td style="font-family:var(--font-mono);font-size:.72rem">'+esc(p.merchant_txn_id||'--')+'</td>'
-        + '<td><button class="btn-primary-sm" onclick="viewUser(\''+p.user_id+'\')">User</button></td>'
+        + '<td data-label="User">' + esc(p.user_id ? (p.user_id.substring(0, 16) + '...') : '--') + '</td>'
+        + '<td data-label="Plan">' + esc(p.plan || '--') + '</td>'
+        + '<td data-label="Amount" style="font-weight:600;color:var(--ink);">' + esc(formattedAmt) + '</td>'
+        + '<td data-label="Status"><span class="account-status account-status--' + statusCls + '">' + esc(p.status || '--') + '</span></td>'
+        + '<td data-label="Date">' + fmtDate(p.created_at) + '</td>'
+        + '<td data-label="Phone">' + esc(p.phone || '--') + '</td>'
+        + '<td data-label="Reference" style="font-family:var(--font-mono);font-size:.72rem">' + esc(p.merchant_txn_id || '--') + '</td>'
+        + '<td data-label="Actions"><button class="btn-primary-sm" onclick="viewUser(\'' + p.user_id + '\')">User</button></td>'
         + '</tr>';
     }).join('');
+
+    var startItem = filtered.length > 0 ? (start + 1) : 0;
+    var endItem = Math.min(start + payPerPage, filtered.length);
+    if (document.getElementById('payTableCount')) {
+      document.getElementById('payTableCount').textContent = 'Showing ' + startItem + ' - ' + endItem + ' of ' + filtered.length + ' transactions';
+    }
+
+    var pagEl = document.getElementById('payPagination');
+    if (pagEl) {
+      var pagHtml = '';
+      pagHtml += '<button type="button" class="btn-page" ' + (payPage === 0 ? 'disabled' : '') + ' onclick="window.setPayPage(' + (payPage - 1) + ')">&larr; Prev</button>';
+
+      var pStart = Math.max(0, payPage - 2);
+      var pEnd = Math.min(totalPages, pStart + 5);
+      if (pEnd - pStart < 5) pStart = Math.max(0, pEnd - 5);
+
+      for (var i = pStart; i < pEnd; i++) {
+        pagHtml += '<button type="button" class="btn-page ' + (i === payPage ? 'active' : '') + '" onclick="window.setPayPage(' + i + ')">' + (i + 1) + '</button>';
+      }
+
+      pagHtml += '<button type="button" class="btn-page " ' + (payPage >= totalPages - 1 ? 'disabled' : '') + ' onclick="window.setPayPage(' + (payPage + 1) + ')">Next &rarr;</button>';
+      pagEl.innerHTML = pagHtml;
+    }
   }
+
+  window.setPayPage = function(page) {
+    payPage = page;
+    renderPayments();
+  };
+
   var paySearch = document.getElementById('paySearch');
-  if (paySearch) paySearch.addEventListener('input', renderPayments);
+  if (paySearch) paySearch.addEventListener('input', function(){ payPage=0; renderPayments(); });
+  var payFilterStatus = document.getElementById('payFilterStatus');
+  if (payFilterStatus) payFilterStatus.addEventListener('change', function(){ payPage=0; renderPayments(); });
 
   function populateUserDatalists() {
     var dl = document.getElementById('grantUserList');
@@ -1531,12 +1749,16 @@
             return {
               id: r.id,
               user_id: r.user_id,
-              username: r.username || r.user_email || 'Trader',
-              email: r.user_email || r.email || '',
-              plan: r.plan_name || r.plan_key || 'BM Elites',
-              plan_name: r.plan_name || r.plan_key || 'BM Elites',
+              username: r.username || 'Trader',
+              email: r.customer_email || r.user_email || r.email || '',
+              plan: r.plan_name || r.plan_id || r.plan_key || 'BM Elites',
+              plan_name: r.plan_name || r.plan_id || r.plan_key || 'BM Elites',
               status: r.status || (r.is_active ? 'active' : 'expired'),
-              expires_at: r.expires_at || r.end_date,
+              starts_at: r.current_period_start || r.created_at,
+              expires_at: r.current_period_end || r.expires_at || r.end_date,
+              amount_usd: r.amount_usd || 0,
+              amount_kes: r.amount_kes || 0,
+              granted_by: r.granted_by || 'Admin',
               created_at: r.created_at,
               notes: r.notes || ''
             };
@@ -1697,15 +1919,15 @@
       }
 
       return '<tr>'
-        + '<td><strong>@'+esc(m.username||'--')+'</strong>'+(m.email ? '<br><small style="color:#7F8B99">'+esc(m.email)+'</small>' : '')+'</td>'
-        + '<td><span style="color:#fff;font-weight:600;">'+esc(m.plan_name||m.plan||'BM Elites')+'</span></td>'
-        + '<td style="color:#16C784;font-weight:600;">'+usdFormatted+'</td>'
-        + '<td style="color:#8FA3B8;">'+kesFormatted+'</td>'
-        + '<td>'+fmtDate(m.starts_at || m.created_at)+'</td>'
-        + '<td style="font-weight:500;">'+(isPermanent ? 'Permanent' : fmtDateTime(m.expires_at))+'</td>'
-        + '<td><span class="account-status account-status--'+statusCls+'">'+esc(statusLabel.toUpperCase())+'</span></td>'
-        + '<td><span style="font-size:0.75rem;color:#8FA3B8;">'+esc(m.granted_by||'Admin')+'</span></td>'
-        + '<td>'+actionsHtml+'</td>'
+        + '<td data-label="Member"><strong>@'+esc(m.username||'--')+'</strong>'+(m.email ? '<br><small style="color:#7F8B99">'+esc(m.email)+'</small>' : '')+'</td>'
+        + '<td data-label="Tier Plan"><span style="color:#fff;font-weight:600;">'+esc(m.plan_name||m.plan||'BM Elites')+'</span></td>'
+        + '<td data-label="Capital USD" style="color:#16C784;font-weight:600;">'+usdFormatted+'</td>'
+        + '<td data-label="Amount KES" style="color:#8FA3B8;">'+kesFormatted+'</td>'
+        + '<td data-label="Start Date">'+fmtDate(m.starts_at || m.created_at)+'</td>'
+        + '<td data-label="Expires At" style="font-weight:500;">'+(isPermanent ? 'Permanent' : fmtDateTime(m.expires_at))+'</td>'
+        + '<td data-label="Status"><span class="account-status account-status--'+statusCls+'">'+esc(statusLabel.toUpperCase())+'</span></td>'
+        + '<td data-label="Granted By"><span style="font-size:0.75rem;color:#8FA3B8;">'+esc(m.granted_by||'Admin')+'</span></td>'
+        + '<td data-label="Actions">'+actionsHtml+'</td>'
         + '</tr>';
     }).join('');
 
@@ -2099,15 +2321,15 @@
         : '<span style="color:#7F8B99;">--</span>';
 
       return '<tr>'
-        + '<td><strong>@'+esc(t.username||'--')+'</strong>'+(t.email ? '<br><small style="color:#7F8B99">'+esc(t.email)+'</small>' : '')+'</td>'
-        + '<td><span style="color:#fff;font-weight:600;">'+esc(t.plan_name||'Copy Trading Integration')+'</span></td>'
-        + '<td>'+brokerServer+'</td>'
-        + '<td style="font-family:monospace;font-weight:600;color:'+(t.mt5_login !== '--' ? '#1677FF' : '#7F8B99')+';">'+esc(t.mt5_login||'--')+'</td>'
-        + '<td>'+passDisplay+'</td>'
-        + '<td><span class="account-status account-status--'+statusCls+'">'+esc(mt5Status.toUpperCase())+'</span></td>'
-        + '<td style="font-weight:500;">'+(isPermanent ? 'Lifetime' : fmtDateTime(t.expires_at))+'</td>'
-        + '<td><span style="font-size:0.75rem;color:#8FA3B8;">'+esc(t.granted_by||'Admin')+'</span></td>'
-        + '<td>'+actionsHtml+'</td>'
+        + '<td data-label="Trader"><strong>@'+esc(t.username||'--')+'</strong>'+(t.email ? '<br><small style="color:#7F8B99">'+esc(t.email)+'</small>' : '')+'</td>'
+        + '<td data-label="Plan"><span style="color:#fff;font-weight:600;">'+esc(t.plan_name||'Copy Trading Integration')+'</span></td>'
+        + '<td data-label="Broker & Server">'+brokerServer+'</td>'
+        + '<td data-label="MT5 Login" style="font-family:monospace;font-weight:600;color:'+(t.mt5_login !== '--' ? '#1677FF' : '#7F8B99')+';">'+esc(t.mt5_login||'--')+'</td>'
+        + '<td data-label="Password">'+passDisplay+'</td>'
+        + '<td data-label="MT5 Status"><span class="account-status account-status--'+statusCls+'">'+esc(mt5Status.toUpperCase())+'</span></td>'
+        + '<td data-label="Expires At" style="font-weight:500;">'+(isPermanent ? 'Lifetime' : fmtDateTime(t.expires_at))+'</td>'
+        + '<td data-label="Granted By"><span style="font-size:0.75rem;color:#8FA3B8;">'+esc(t.granted_by||'Admin')+'</span></td>'
+        + '<td data-label="Actions">'+actionsHtml+'</td>'
         + '</tr>';
     }).join('');
 

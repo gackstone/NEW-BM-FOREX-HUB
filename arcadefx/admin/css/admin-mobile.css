@@ -167,3 +167,19 @@
     font-size: 0.7rem !important;
   }
 }
+
+/* ── Extra Small Mobile (320px - 360px) ── */
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .chart-kpi-chips {
+    flex-direction: column !important;
+  }
+  .panel-tools .search-box {
+    width: 100% !important;
+  }
+  .filter-select, .select-sm {
+    width: 100% !important;
+  }
+}

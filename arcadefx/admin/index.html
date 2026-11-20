@@ -398,6 +398,50 @@
       </div>
     </div>
 
+    <!-- Secondary Live Platform Metrics Grid -->
+    <div class="stats-grid stats-grid--secondary" id="statsGridSecondary" style="margin-top: -8px; margin-bottom: 24px;">
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">Active Subscriptions</span>
+          <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statActiveSubs">--</div>
+          <div class="stat-subtext" id="statActiveSubsSub">Live active memberships</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">Confirmed Revenue</span>
+          <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statConfirmedRevenue">--</div>
+          <div class="stat-subtext">Settled & confirmed revenue</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">Pending Payments</span>
+          <div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statPendingPayments">--</div>
+          <div class="stat-subtext">Awaiting payment verification</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">Pending KYC</span>
+          <div class="stat-icon stat-icon--coral"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statPendingKyc">--</div>
+          <div class="stat-subtext">Verifications in review</div>
+        </div>
+      </div>
+    </div>
+
     <!-- Full-Width Analytics Card inspired by My PNL Trend reference -->
     <div class="chart-panel chart-panel--cockpit" id="adminAnalyticsCockpit">
       <!-- A. Header: Icon, Title, LIVE Status, Subtitle & KPI chips -->
@@ -494,8 +538,20 @@
         <div class="panel-tools">
           <div class="search-box">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="userSearch" placeholder="Search by name..." autocomplete="off">
+            <input type="text" id="userSearch" placeholder="Search by name, email..." autocomplete="off">
           </div>
+          <select id="userFilterStatus" class="select-sm filter-select">
+            <option value="all">All Statuses</option>
+            <option value="active">Active Only</option>
+            <option value="suspended">Suspended Only</option>
+            <option value="admin">Administrators</option>
+            <option value="user">Traders / Users</option>
+          </select>
+          <select id="userSortBy" class="select-sm filter-select">
+            <option value="joined_desc">Newest First</option>
+            <option value="joined_asc">Oldest First</option>
+            <option value="name_asc">Name (A-Z)</option>
+          </select>
           <button class="btn-refresh" id="refreshBtn" title="Refresh">
             <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
           </button>
@@ -550,8 +606,14 @@
         <div class="panel-tools">
           <div class="search-box">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="paySearch" placeholder="Search username or plan..." autocomplete="off">
+            <input type="text" id="paySearch" placeholder="Search username, plan, ref..." autocomplete="off">
           </div>
+          <select id="payFilterStatus" class="select-sm filter-select">
+            <option value="all">All Payments</option>
+            <option value="succeeded">Succeeded / Paid</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </select>
           <button class="btn-primary-sm" id="grantSubBtn">+ Grant Subscription</button>
           <button class="btn-primary-sm" id="addPaymentBtn">+ Add Payment</button>
         </div>
@@ -561,6 +623,10 @@
           <thead><tr><th>Username</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th><th>Phone</th><th>Reference</th><th>Actions</th></tr></thead>
           <tbody id="payTableBody"><tr><td colspan="8" class="table-empty">Loading...</td></tr></tbody>
         </table>
+      </div>
+      <div class="table-footer" id="payTableFooter">
+        <span class="table-count" id="payTableCount">0 transactions</span>
+        <div class="pagination" id="payPagination"></div>
       </div>
     </div>
   </section>
@@ -1043,8 +1109,6 @@
         <button class="btn-secondary-sm" id="kycPrevPageBtn" disabled>&larr; Prev</button>
         <button class="btn-secondary-sm" id="kycNextPageBtn" disabled>Next &rarr;</button>
       </div>
-    </div>
-  </div>
     </div>
   </div>
 </section>
