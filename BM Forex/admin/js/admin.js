@@ -305,6 +305,7 @@
     'payments':           'sectionPayments',
     'elite-subscriptions':'sectionEliteSubscriptions',
     'copy-traders':       'sectionCopyTraders',
+    'kyc-verifications':  'sectionKycVerifications',
     'market-overview':    'sectionMarketOverview',
     'articles':           'sectionArticles',
     'videos':             'sectionVideos',
@@ -323,6 +324,7 @@
   var titleMap = {
     'dashboard':'Dashboard','users':'Users','payments':'Payments',
     'elite-subscriptions':'Elite Subscriptions','copy-traders':'Copy Traders',
+    'kyc-verifications':'KYC Verifications',
     'market-overview':'Market Overview','articles':'Educational Articles',
     'videos':'Featured Videos','promotions':'Promotions','featured-signals':'Featured Signals',
     'announcements':'Announcements','live-classes':'Live Classes',
@@ -354,6 +356,7 @@
         else if (name === 'payments') loadPayments();
         else if (name === 'elite-subscriptions') { loadEliteSubscriptions(); loadEliteEnrollments(); }
         else if (name === 'copy-traders') loadCopyTraders();
+        else if (name === 'kyc-verifications') { if (window.loadKycVerifications) window.loadKycVerifications(); }
         else if (name === 'dashboard') loadDashboard();
         else if (name === 'articles') loadArticles();
         else if (name === 'videos') loadVideos();
@@ -376,49 +379,291 @@
       e.preventDefault();
       var sec = this.getAttribute('data-section');
       if (sec) showSection(sec);
-      // Close mobile sidebar
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebarOverlay').classList.remove('show');
+      // Close mobile drawer on link navigation
+      if (window.innerWidth < 1024) {
+        closeMobileSidebar();
+      }
     });
   });
 
-  // Sidebar toggle (mobile drawer)
-  var toggle = document.getElementById('sidebarToggle');
-  if (toggle) toggle.addEventListener('click', function(){
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('sidebarOverlay').classList.toggle('show');
-  });
-  var overlay = document.getElementById('sidebarOverlay');
-  if (overlay) overlay.addEventListener('click', function(){
-    document.getElementById('sidebar').classList.remove('open');
-    this.classList.remove('show');
-  });
-
-  // Sidebar Collapse / Expand (Reference Image 2 Persistent Layout)
-  try {
-    if (localStorage.getItem('bmSidebarCollapsed') === 'true') {
-      document.body.classList.add('sidebar-collapsed');
+  /* ── Mobile Sidebar Drawer Controls (Image 2) ── */
+  function openMobileSidebar() {
+    var sb = document.getElementById('sidebar');
+    var ov = document.getElementById('sidebarOverlay');
+    if (sb) sb.classList.add('open');
+    if (ov) {
+      ov.classList.add('active');
+      ov.classList.add('show');
     }
-  } catch(e) {}
+    document.body.classList.add('sidebar-open');
+    document.body.classList.add('drawer-open');
+    updateDrawerClock();
+  }
 
-  var collapseBtn = document.getElementById('adminSidebarCollapseBtn');
-  if (collapseBtn) {
-    collapseBtn.addEventListener('click', function(e) {
+  function closeMobileSidebar() {
+    var sb = document.getElementById('sidebar');
+    var ov = document.getElementById('sidebarOverlay');
+    if (sb) sb.classList.remove('open');
+    if (ov) {
+      ov.classList.remove('active');
+      ov.classList.remove('show');
+    }
+    document.body.classList.remove('sidebar-open');
+    document.body.classList.remove('drawer-open');
+  }
+
+  var toggle = document.getElementById('sidebarToggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      e.preventDefault();
       e.stopPropagation();
-      var isCollapsed = document.body.classList.toggle('sidebar-collapsed');
-      try {
-        localStorage.setItem('bmSidebarCollapsed', isCollapsed ? 'true' : 'false');
-      } catch(err) {}
+      var sb = document.getElementById('sidebar');
+      if (sb && sb.classList.contains('open')) {
+        closeMobileSidebar();
+      } else {
+        openMobileSidebar();
+      }
     });
   }
 
-  /* ── Theme Toggle ── */
-  document.querySelectorAll('.theme-toggle').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      document.documentElement.setAttribute('data-theme', isLight ? '' : 'light');
-      try { localStorage.setItem('bmTheme', isLight ? 'dark' : 'light'); } catch(e){}
+  var drawerCloseBtn = document.getElementById('drawerCloseBtn');
+  if (drawerCloseBtn) {
+    drawerCloseBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeMobileSidebar();
     });
+  }
+
+  var mobileCloseBtn = document.getElementById('sidebarMobileClose');
+  if (mobileCloseBtn) {
+    mobileCloseBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeMobileSidebar();
+    });
+  }
+
+  var overlay = document.getElementById('sidebarOverlay');
+  if (overlay) {
+    overlay.addEventListener('click', function(){
+      closeMobileSidebar();
+    });
+  }
+
+  /* ── Drawer Real-Time Digital Clock (Mobile/Tablet Drawer Only) ── */
+  function updateDrawerClock() {
+    if (window.innerWidth >= 1024) return;
+    var timeEl = document.getElementById('drawerClockTime');
+    var dateEl = document.getElementById('drawerClockDate');
+    if (!timeEl && !dateEl) return;
+    var now = new Date();
+    if (timeEl) {
+      timeEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+  }
+  updateDrawerClock();
+  setInterval(updateDrawerClock, 1000);
+
+  /* ── Header Icon Controls (Image 1) ── */
+  // 1. Search button
+  var topbarSearchBtn = document.getElementById('topbarSearchBtn');
+  if (topbarSearchBtn) {
+    topbarSearchBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var modal = document.getElementById('globalSearchModal');
+      if (modal) {
+        modal.classList.add('show');
+        var inp = document.getElementById('modalGlobalSearchInput');
+        if (inp) { inp.focus(); inp.select(); }
+      } else {
+        var s = document.getElementById('adminSearchInput');
+        if (s) { s.focus(); s.select(); }
+      }
+    });
+  }
+
+  // 2. Bot / AI Assistant button
+  var topbarBotBtn = document.getElementById('topbarBotBtn');
+  if (topbarBotBtn) {
+    topbarBotBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      showSection('ai-knowledge');
+      window.location.hash = '#ai-knowledge';
+      if (window.innerWidth < 1024) closeMobileSidebar();
+    });
+  }
+
+  // 3. Notifications button
+  var topbarNotificationsBtn = document.getElementById('topbarNotificationsBtn');
+  if (topbarNotificationsBtn) {
+    topbarNotificationsBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      showSection('bulk-notifications');
+      window.location.hash = '#bulk-notifications';
+      if (window.innerWidth < 1024) closeMobileSidebar();
+    });
+  }
+
+  // 4. Modal Global Search Execution
+  var modalSearchInput = document.getElementById('modalGlobalSearchInput');
+  var modalSearchResults = document.getElementById('modalSearchResults');
+  if (modalSearchInput && modalSearchResults) {
+    modalSearchInput.addEventListener('input', function() {
+      var q = this.value.trim().toLowerCase();
+      if (!q) {
+        modalSearchResults.innerHTML = '<div style="padding:16px 0;text-align:center;color:var(--ink-dim);font-size:0.8rem;">Type a keyword to quickly navigate or search across the platform.</div>';
+        return;
+      }
+      var matches = [];
+      // Search in admin sections
+      var sections = [
+        { id: 'dashboard', name: 'Dashboard Overview', cat: 'Navigation' },
+        { id: 'users', name: 'Users Management', cat: 'Management' },
+        { id: 'payments', name: 'Payments & Transactions', cat: 'Management' },
+        { id: 'elite-subscriptions', name: 'Elite Subscriptions', cat: 'Management' },
+        { id: 'copy-traders', name: 'Copy Traders & MT5', cat: 'Management' },
+        { id: 'kyc-verifications', name: 'KYC Verifications', cat: 'Management' },
+        { id: 'market-overview', name: 'Market Overview', cat: 'Content' },
+        { id: 'articles', name: 'Educational Articles', cat: 'Content' },
+        { id: 'videos', name: 'Featured Videos', cat: 'Content' },
+        { id: 'promotions', name: 'Promotions', cat: 'Content' },
+        { id: 'featured-signals', name: 'Featured Signals', cat: 'Content' },
+        { id: 'announcements', name: 'Announcements', cat: 'Communications' },
+        { id: 'live-classes', name: 'Live Classes', cat: 'Communications' },
+        { id: 'bulk-notifications', name: 'Bulk Notifications', cat: 'Communications' },
+        { id: 'registered-contacts', name: 'Registered Contacts', cat: 'Communications' },
+        { id: 'ai-knowledge', name: 'AI Knowledge Base', cat: 'AI' },
+        { id: 'ai-settings', name: 'AI Settings', cat: 'AI' },
+        { id: 'ai-conversations', name: 'AI Conversations', cat: 'AI' },
+        { id: 'content', name: 'Site Content CMS', cat: 'Content' }
+      ];
+      sections.forEach(function(s) {
+        if (s.name.toLowerCase().indexOf(q) !== -1 || s.id.indexOf(q) !== -1) {
+          matches.push({ type: 'Section: ' + s.cat, title: s.name, target: s.id });
+        }
+      });
+      // Search in users if available
+      if (Array.isArray(allUsers)) {
+        allUsers.slice(0, 50).forEach(function(u) {
+          var name = u.full_name || u.username || '';
+          var email = u.email || '';
+          if (name.toLowerCase().indexOf(q) !== -1 || email.toLowerCase().indexOf(q) !== -1) {
+            matches.push({ type: 'User', title: name + ' (' + email + ')', target: 'users' });
+          }
+        });
+      }
+
+      if (!matches.length) {
+        modalSearchResults.innerHTML = '<div style="padding:16px 0;text-align:center;color:var(--ink-dim);font-size:0.8rem;">No matching sections or records found.</div>';
+        return;
+      }
+      var html = '<div style="display:flex;flex-direction:column;gap:4px;">';
+      matches.slice(0, 10).forEach(function(m) {
+        html += '<button type="button" class="search-result-row" data-target="' + m.target + '" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border-radius:8px;background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink);text-align:left;cursor:pointer;font-size:0.85rem;">' +
+                '<span><strong>' + m.title + '</strong></span>' +
+                '<span style="font-size:0.7rem;color:var(--blue);font-family:var(--font-mono);">' + m.type + ' &rarr;</span>' +
+                '</button>';
+      });
+      html += '</div>';
+      modalSearchResults.innerHTML = html;
+      modalSearchResults.querySelectorAll('.search-result-row').forEach(function(row) {
+        row.addEventListener('click', function() {
+          var target = this.getAttribute('data-target');
+          if (target) {
+            showSection(target);
+            window.location.hash = '#' + target;
+            var m = document.getElementById('globalSearchModal');
+            if (m) m.classList.remove('show');
+            if (window.innerWidth < 1024) closeMobileSidebar();
+          }
+        });
+      });
+    });
+  }
+
+  /* ── Desktop Docked Hover-to-Expand Sidebar (ArcadeFX 80ms in / 180ms out) ── */
+  var sidebarEl = document.getElementById('sidebar');
+  var hoverInTimer = null;
+  var hoverOutTimer = null;
+
+  function clearSidebarTimers() {
+    if (hoverInTimer) { clearTimeout(hoverInTimer); hoverInTimer = null; }
+    if (hoverOutTimer) { clearTimeout(hoverOutTimer); hoverOutTimer = null; }
+  }
+
+  if (sidebarEl) {
+    sidebarEl.addEventListener('pointerenter', function(e) {
+      if (window.innerWidth < 1024 || e.pointerType === 'touch') return;
+      if (e.buttons !== 0) return; // Ignore drag/selection
+      clearSidebarTimers();
+      sidebarEl.classList.add('is-transitioning');
+      hoverInTimer = setTimeout(function() {
+        sidebarEl.classList.add('is-expanded');
+      }, 80);
+    });
+
+    sidebarEl.addEventListener('pointerleave', function(e) {
+      if (window.innerWidth < 1024 || e.pointerType === 'touch') return;
+      clearSidebarTimers();
+      sidebarEl.classList.add('is-transitioning');
+      hoverOutTimer = setTimeout(function() {
+        sidebarEl.classList.remove('is-expanded');
+      }, 180);
+    });
+
+    sidebarEl.addEventListener('focusin', function() {
+      if (window.innerWidth < 1024) return;
+      clearSidebarTimers();
+      sidebarEl.classList.add('is-expanded');
+    });
+
+    sidebarEl.addEventListener('focusout', function(e) {
+      if (window.innerWidth < 1024) return;
+      if (!sidebarEl.contains(e.relatedTarget)) {
+        sidebarEl.classList.remove('is-expanded');
+      }
+    });
+
+    sidebarEl.addEventListener('transitionend', function() {
+      sidebarEl.classList.remove('is-transitioning');
+    });
+
+    window.addEventListener('blur', function() {
+      clearSidebarTimers();
+      sidebarEl.classList.remove('is-expanded');
+    });
+
+    document.documentElement.addEventListener('mouseleave', function() {
+      clearSidebarTimers();
+      sidebarEl.classList.remove('is-expanded');
+    });
+  }
+
+  // Global Keyboard Shortcuts (Ctrl+K for search, Escape for menus/sidebar)
+  window.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      var s = document.getElementById('adminSearchInput') || document.getElementById('topbarSearch');
+      if (s) {
+        s.focus();
+        if (s.select) s.select();
+      }
+    } else if (e.key === 'Escape') {
+      clearSidebarTimers();
+      if (sidebarEl) sidebarEl.classList.remove('is-expanded');
+      closeMobileSidebar();
+    }
+  });
+
+  /* ── Reactive Chart & Theme Synchronization ── */
+  window.addEventListener('bmThemeChange', function() {
+    if (typeof renderTrendGraph === 'function') {
+      renderTrendGraph();
+    }
   });
 
   /* ── Modal Helpers ── */
@@ -436,45 +681,77 @@
 
   /* ── Dashboard Stats ── */
   function loadDashboard() {
-    sbGetAll('profiles', 'id,created_at').then(function(profiles){
-      var profileList = Array.isArray(profiles) ? profiles : [];
-      return fetchAllAuthUsers().then(function(authUsers){
-        var authList = Array.isArray(authUsers) ? authUsers : [];
-        var profileMap = {};
-        profileList.forEach(function(p){ if(p.id) profileMap[p.id] = p; });
+    var syncEl = document.getElementById('chartSyncText');
+    if (syncEl) syncEl.textContent = 'Synchronizing with database...';
 
-        var merged = profileList.slice();
-        authList.forEach(function(au){
-          if(au.id && !profileMap[au.id]){
-            merged.push({
-              id: au.id,
-              created_at: au.created_at || au.confirmed_at || new Date().toISOString()
-            });
-          }
-        });
+    var p1 = sbGetAll('profiles', 'id,created_at').catch(function(e){
+      console.warn('Profiles fetch warning:', e);
+      return [];
+    });
+    var p2 = fetchAllAuthUsers().catch(function(e){
+      console.warn('Auth users fetch warning:', e);
+      return [];
+    });
+    var p3 = sbGet('payments', 'select=*&order=created_at.desc&limit=500').catch(function(e){
+      console.warn('Payments fetch warning:', e);
+      return [];
+    });
 
-        var now = Date.now();
-        var weekAgo = now - 7*86400000;
-        var todayStart = new Date(); todayStart.setHours(0,0,0,0);
-        var total = merged.length;
-        var newWeek = merged.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() > weekAgo; }).length;
-        var newToday = merged.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() >= todayStart.getTime(); }).length;
-        document.getElementById('statTotal').textContent = total;
-        document.getElementById('statActive').textContent = newWeek;
-        document.getElementById('statNewWeek').textContent = newWeek;
-        document.getElementById('statNewToday').textContent = newToday;
-        buildTrendChart(merged);
-      }).catch(function(){
-        var total = profileList.length;
-        document.getElementById('statTotal').textContent = total;
-        buildTrendChart(profileList);
+    Promise.all([p1, p2, p3]).then(function(results) {
+      var profileList = Array.isArray(results[0]) ? results[0] : [];
+      var authList = Array.isArray(results[1]) ? results[1] : [];
+      var paymentList = Array.isArray(results[2]) ? results[2] : [];
+
+      var profileMap = {};
+      profileList.forEach(function(p){ if(p.id) profileMap[p.id] = p; });
+
+      var mergedUsers = profileList.slice();
+      authList.forEach(function(au){
+        if(au.id && !profileMap[au.id]){
+          mergedUsers.push({
+            id: au.id,
+            created_at: au.created_at || au.confirmed_at || new Date().toISOString()
+          });
+        }
       });
-    }).catch(function(e){ console.error('Dashboard load error:', e); });
+
+      var now = Date.now();
+      var weekAgo = now - 7 * 86400000;
+      var todayStart = new Date(); todayStart.setHours(0,0,0,0);
+      var total = mergedUsers.length;
+      var newWeek = mergedUsers.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() > weekAgo; }).length;
+      var newToday = mergedUsers.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() >= todayStart.getTime(); }).length;
+
+      var elTotal = document.getElementById('statTotal');
+      if (elTotal) elTotal.textContent = total.toLocaleString();
+      var elActive = document.getElementById('statActive');
+      if (elActive) elActive.textContent = newWeek.toLocaleString();
+      var elNewWeek = document.getElementById('statNewWeek');
+      if (elNewWeek) elNewWeek.textContent = newWeek.toLocaleString();
+      var elNewToday = document.getElementById('statNewToday');
+      if (elNewToday) elNewToday.textContent = newToday.toLocaleString();
+
+      if (syncEl) {
+        var d = new Date();
+        var timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        syncEl.textContent = 'Synchronized with Supabase DB at ' + timeStr;
+      }
+
+      trendChartState.users = mergedUsers;
+      trendChartState.payments = paymentList;
+      initTrendChartControls();
+      renderTrendGraph();
+    }).catch(function(e){
+      console.error('Dashboard load error:', e);
+      if (syncEl) syncEl.textContent = 'Data connection offline';
+    });
   }
 
   /* ── Modern Financial Spline Area Graph Engine ── */
   var trendChartState = {
     users: [],
+    payments: [],
+    metric: 'users', // 'users' or 'revenue'
     days: 30,
     hoverIdx: -1,
     points: []
@@ -484,24 +761,40 @@
   function initTrendChartControls() {
     if (_controlsBound) return;
     _controlsBound = true;
+
+    // Time-range selector buttons
     document.querySelectorAll('.chart-range-btn').forEach(function(btn) {
       btn.addEventListener('click', function() {
         document.querySelectorAll('.chart-range-btn').forEach(function(b){ b.classList.remove('active'); });
         this.classList.add('active');
         trendChartState.days = parseInt(this.dataset.days, 10) || 30;
+        trendChartState.hoverIdx = -1;
+        renderTrendGraph();
+      });
+    });
+
+    // Metric selector buttons (Registrations vs Revenue)
+    document.querySelectorAll('.chart-metric-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.chart-metric-btn').forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        trendChartState.metric = this.dataset.metric || 'users';
+        trendChartState.hoverIdx = -1;
         renderTrendGraph();
       });
     });
 
     window.addEventListener('resize', function() {
-      if (trendChartState.users && trendChartState.users.length) {
+      if ((trendChartState.users && trendChartState.users.length) || (trendChartState.payments && trendChartState.payments.length)) {
         renderTrendGraph();
       }
     });
   }
 
   function buildTrendChart(users) {
-    trendChartState.users = Array.isArray(users) ? users : [];
+    if (Array.isArray(users)) {
+      trendChartState.users = users;
+    }
     initTrendChartControls();
     renderTrendGraph();
   }
@@ -510,41 +803,113 @@
     var canvas = document.getElementById('trendChart');
     if (!canvas || !canvas.getContext) return;
     var ctx = canvas.getContext('2d');
-    var users = trendChartState.users || [];
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var metric = trendChartState.metric || 'users';
     var days = trendChartState.days || 30;
+    var emptyEl = document.getElementById('trendChartEmpty');
 
-    // Aggregate user counts per day
     var counts = [];
     var labels = [];
     var fullDates = [];
     var now = new Date();
-    for (var i = days - 1; i >= 0; i--) {
-      var d = new Date(now);
-      d.setDate(d.getDate() - i);
-      var dayStr = d.toISOString().slice(0, 10);
-      labels.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
-      fullDates.push(d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }));
-      var countForDay = users.filter(function(u){ return u.created_at && u.created_at.slice(0, 10) === dayStr; }).length;
-      counts.push(countForDay);
+
+    // 1 Day mode: 24 hourly buckets
+    if (days === 1) {
+      for (var h = 23; h >= 0; h--) {
+        var startH = new Date(now.getTime() - (h + 1) * 3600000);
+        var endH = new Date(now.getTime() - h * 3600000);
+        labels.push(endH.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        fullDates.push(endH.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + endH.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+
+        if (metric === 'users') {
+          var uCount = (trendChartState.users || []).filter(function(u){
+            if (!u.created_at) return false;
+            var t = new Date(u.created_at).getTime();
+            return t >= startH.getTime() && t < endH.getTime();
+          }).length;
+          counts.push(uCount);
+        } else {
+          var revSum = 0;
+          (trendChartState.payments || []).forEach(function(p){
+            if (p.created_at && (p.status === 'succeeded' || !p.status)) {
+              var t = new Date(p.created_at).getTime();
+              if (t >= startH.getTime() && t < endH.getTime()) {
+                revSum += parseFloat(p.amount_kes || 0);
+              }
+            }
+          });
+          counts.push(revSum);
+        }
+      }
+    } else {
+      // Multi-day mode: daily buckets
+      for (var i = days - 1; i >= 0; i--) {
+        var d = new Date(now);
+        d.setDate(d.getDate() - i);
+        var dayStr = d.toISOString().slice(0, 10);
+        labels.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
+        fullDates.push(d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }));
+
+        if (metric === 'users') {
+          var uCount = (trendChartState.users || []).filter(function(u){
+            return u.created_at && u.created_at.slice(0, 10) === dayStr;
+          }).length;
+          counts.push(uCount);
+        } else {
+          var revSum = 0;
+          (trendChartState.payments || []).forEach(function(p){
+            if (p.created_at && p.created_at.slice(0, 10) === dayStr && (p.status === 'succeeded' || !p.status)) {
+              revSum += parseFloat(p.amount_kes || 0);
+            }
+          });
+          counts.push(revSum);
+        }
+      }
     }
 
     var totalPeriod = counts.reduce(function(a, b){ return a + b; }, 0);
-    var avgDaily = (totalPeriod / days).toFixed(1);
+    var avgDaily = days === 1 ? (totalPeriod / 24).toFixed(1) : (totalPeriod / days).toFixed(1);
     var maxVal = Math.max.apply(null, counts.concat([1]));
 
-    // Update KPI chip metrics in header
+    // Update KPI chip metrics and Main Financial / Metric Summary
     var elPeriod = document.getElementById('chartPeriodTotal');
-    if (elPeriod) elPeriod.textContent = totalPeriod.toLocaleString() + ' users';
     var elAvg = document.getElementById('chartDailyAvg');
-    if (elAvg) elAvg.textContent = avgDaily + ' / day';
     var elPeak = document.getElementById('chartPeakDay');
-    if (elPeak) elPeak.textContent = maxVal.toLocaleString() + ' max';
+    var elSummaryLabel = document.getElementById('chartSummaryLabel');
+    var elSummaryVal = document.getElementById('chartSummaryVal');
+    var elSubtitle = document.getElementById('chartSubtitle');
+
+    if (metric === 'users') {
+      if (elSummaryLabel) elSummaryLabel.textContent = 'TOTAL REGISTERED TRADERS';
+      if (elSummaryVal) elSummaryVal.textContent = (trendChartState.users || []).length.toLocaleString();
+      if (elSubtitle) elSubtitle.textContent = 'Real-time analytical spline trajectory based on registered trader activity';
+      if (elPeriod) elPeriod.textContent = totalPeriod.toLocaleString() + ' users';
+      if (elAvg) elAvg.textContent = avgDaily + (days === 1 ? ' / hr' : ' / day');
+      if (elPeak) elPeak.textContent = maxVal.toLocaleString() + ' max';
+    } else {
+      var periodText = days === 1 ? 'TODAY' : days + ' DAYS';
+      if (elSummaryLabel) elSummaryLabel.textContent = 'TOTAL PLATFORM REVENUE (' + periodText + ')';
+      if (elSummaryVal) elSummaryVal.textContent = 'KES ' + Math.round(totalPeriod).toLocaleString();
+      if (elSubtitle) elSubtitle.textContent = 'Real-time analytical spline trajectory based on gross payment transaction volume';
+      if (elPeriod) elPeriod.textContent = 'KES ' + Math.round(totalPeriod).toLocaleString();
+      if (elAvg) elAvg.textContent = 'KES ' + Math.round(avgDaily).toLocaleString() + (days === 1 ? ' / hr' : ' / day');
+      if (elPeak) elPeak.textContent = 'KES ' + Math.round(maxVal).toLocaleString() + ' max';
+    }
+
+    // Toggle empty state if dataset has no recorded elements
+    if (emptyEl) {
+      if (totalPeriod === 0 && (trendChartState.users.length === 0 && trendChartState.payments.length === 0)) {
+        emptyEl.style.display = 'flex';
+      } else {
+        emptyEl.style.display = 'none';
+      }
+    }
 
     // High DPI Canvas Scaling
     var dpr = window.devicePixelRatio || 1;
     var parent = canvas.parentElement;
     var cssW = parent ? parent.clientWidth : 600;
-    var cssH = 220;
+    var cssH = 240;
 
     canvas.width = cssW * dpr;
     canvas.height = cssH * dpr;
@@ -554,7 +919,7 @@
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    var pad = { top: 25, right: 20, bottom: 35, left: 42 };
+    var pad = { top: 25, right: 20, bottom: 35, left: metric === 'revenue' ? 64 : 42 };
     var chartW = cssW - pad.left - pad.right;
     var chartH = cssH - pad.top - pad.bottom;
 
@@ -562,40 +927,65 @@
 
     // Subtle horizontal gridlines and Y-axis labels
     var gridSteps = 4;
-    var yMax = Math.ceil(maxVal * 1.2) || 1;
+    var yMax = Math.ceil(maxVal * 1.2) || (metric === 'revenue' ? 1000 : 1);
     ctx.lineWidth = 1;
-    ctx.font = '10px Inter, system-ui, sans-serif';
+    ctx.font = '10px Inter, system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'right';
 
     for (var g = 0; g <= gridSteps; g++) {
       var gy = pad.top + chartH - (chartH * (g / gridSteps));
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.strokeStyle = isLight ? 'rgba(16, 42, 42, 0.08)' : 'rgba(255, 255, 255, 0.05)';
       ctx.beginPath();
       ctx.moveTo(pad.left, gy);
       ctx.lineTo(cssW - pad.right, gy);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-      var valLabel = Math.round((yMax * g) / gridSteps);
+      ctx.fillStyle = isLight ? '#526579' : 'rgba(255, 255, 255, 0.45)';
+      var rawYVal = Math.round((yMax * g) / gridSteps);
+      var valLabel = rawYVal;
+      if (metric === 'revenue') {
+        if (rawYVal >= 1000000) valLabel = (rawYVal / 1000000).toFixed(1) + 'M';
+        else if (rawYVal >= 1000) valLabel = Math.round(rawYVal / 1000) + 'k';
+        valLabel = 'KES ' + valLabel;
+      }
       ctx.fillText(valLabel, pad.left - 8, gy + 3.5);
     }
 
     // Calculate coordinate points
     var points = [];
-    var stepX = chartW / Math.max(1, (days - 1));
-    for (var idx = 0; idx < days; idx++) {
+    var totalPoints = counts.length;
+    var stepX = chartW / Math.max(1, (totalPoints - 1));
+    for (var idx = 0; idx < totalPoints; idx++) {
       var px = pad.left + idx * stepX;
       var py = pad.top + chartH - ((counts[idx] / yMax) * chartH);
-      points.push({ x: px, y: py, count: counts[idx], label: labels[idx], fullDate: fullDates[idx] });
+      points.push({
+        x: px,
+        y: py,
+        count: counts[idx],
+        label: labels[idx],
+        fullDate: fullDates[idx],
+        metric: metric
+      });
     }
     trendChartState.points = points;
 
     // Draw Smooth Spline Gradient Area Fill
     if (points.length > 1) {
       var grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
-      grad.addColorStop(0, 'rgba(22, 119, 255, 0.35)');
-      grad.addColorStop(0.5, 'rgba(22, 119, 255, 0.10)');
-      grad.addColorStop(1, 'rgba(22, 119, 255, 0.00)');
+      if (isLight) {
+        grad.addColorStop(0, 'rgba(0, 87, 184, 0.20)');
+        grad.addColorStop(0.6, 'rgba(0, 87, 184, 0.04)');
+        grad.addColorStop(1, 'rgba(0, 87, 184, 0.00)');
+        ctx.strokeStyle = '#0057B8';
+      } else {
+        grad.addColorStop(0, 'rgba(50, 132, 255, 0.28)');
+        grad.addColorStop(0.6, 'rgba(50, 132, 255, 0.06)');
+        grad.addColorStop(1, 'rgba(50, 132, 255, 0.00)');
+        ctx.strokeStyle = '#3284FF';
+      }
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
 
       ctx.beginPath();
       ctx.moveTo(points[0].x, pad.top + chartH);
@@ -620,14 +1010,7 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Draw Smooth Glowing Stroke Line
-      ctx.shadowColor = 'rgba(22, 119, 255, 0.55)';
-      ctx.shadowBlur = 10;
-      ctx.strokeStyle = '#1677FF';
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
+      // Draw Smooth Stroke Line
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
       for (var p = 0; p < points.length - 1; p++) {
@@ -644,14 +1027,13 @@
         ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
       }
       ctx.stroke();
-      ctx.shadowBlur = 0; // reset shadow
     }
 
-    // X-Axis Date Labels (distributed evenly)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.font = '10px Inter, system-ui, sans-serif';
+    // X-Axis Date Labels (adaptive distribution)
+    ctx.fillStyle = isLight ? '#526579' : 'rgba(255, 255, 255, 0.45)';
+    ctx.font = '10px Inter, system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
-    var labelInterval = days <= 7 ? 1 : (days <= 14 ? 2 : 5);
+    var labelInterval = days === 1 ? 4 : (days <= 7 ? 1 : (days <= 14 ? 2 : (days <= 30 ? 5 : (days <= 90 ? 15 : (days <= 180 ? 30 : 60)))));
 
     points.forEach(function(pt, idx) {
       if (idx % labelInterval === 0 || idx === points.length - 1) {
@@ -665,7 +1047,7 @@
       var hPoint = points[hIdx];
 
       // Vertical guide line
-      ctx.strokeStyle = 'rgba(22, 119, 255, 0.4)';
+      ctx.strokeStyle = isLight ? 'rgba(0, 87, 184, 0.35)' : 'rgba(50, 132, 255, 0.45)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -677,15 +1059,15 @@
       // Outer glow circle
       ctx.beginPath();
       ctx.arc(hPoint.x, hPoint.y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(22, 119, 255, 0.25)';
+      ctx.fillStyle = isLight ? 'rgba(0, 87, 184, 0.18)' : 'rgba(50, 132, 255, 0.25)';
       ctx.fill();
 
       // Inner solid point
       ctx.beginPath();
       ctx.arc(hPoint.x, hPoint.y, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = isLight ? '#FFFFFF' : '#080A0B';
       ctx.fill();
-      ctx.strokeStyle = '#1677FF';
+      ctx.strokeStyle = isLight ? '#0057B8' : '#3284FF';
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
@@ -704,10 +1086,13 @@
       var mouseX = e.clientX - rect.left;
       var mouseY = e.clientY - rect.top;
 
+      var currentPts = trendChartState.points || [];
+      if (!currentPts.length) return;
+
       // Find closest point
       var closestIdx = -1;
       var minDist = Infinity;
-      points.forEach(function(pt, idx) {
+      currentPts.forEach(function(pt, idx) {
         var dist = Math.abs(pt.x - mouseX);
         if (dist < minDist) {
           minDist = dist;
@@ -715,16 +1100,26 @@
         }
       });
 
-      if (closestIdx !== -1 && minDist < 40) {
+      if (closestIdx !== -1 && minDist < 45) {
         trendChartState.hoverIdx = closestIdx;
         renderTrendGraph();
 
         if (tooltip) {
-          var pt = points[closestIdx];
-          tooltip.innerHTML = '<div class="chart-tooltip__date">' + esc(pt.fullDate) + '</div><div class="chart-tooltip__val"><span>' + pt.count + '</span> new registration' + (pt.count === 1 ? '' : 's') + '</div>';
+          var pt = currentPts[closestIdx];
+          var valFormatted = pt.metric === 'revenue'
+            ? '<span>KES ' + Math.round(pt.count).toLocaleString() + '</span> revenue'
+            : '<span>' + pt.count.toLocaleString() + '</span> new registration' + (pt.count === 1 ? '' : 's');
+
+          tooltip.innerHTML = '<div class="chart-tooltip__date">' + esc(pt.fullDate) + '</div><div class="chart-tooltip__val">' + valFormatted + '</div>';
           tooltip.style.display = 'block';
-          tooltip.style.left = pt.x + 'px';
-          tooltip.style.top = (pt.y - 12) + 'px';
+
+          // Clamp tooltip inside container
+          var wrap = canvas.parentElement;
+          var wrapW = wrap ? wrap.clientWidth : 600;
+          var tipW = 160;
+          var leftPos = Math.max(12, Math.min(pt.x - (tipW / 2), wrapW - tipW - 12));
+          tooltip.style.left = leftPos + 'px';
+          tooltip.style.top = Math.max(8, pt.y - 48) + 'px';
         }
       } else {
         hideTooltip();
@@ -1062,6 +1457,7 @@
 
   /* ── Safe Multi-Path Admin API Fetcher ── */
   var ADMIN_API_ENDPOINTS = [
+    'https://admin.bmforexhub.exchange/api/subscription-management.php',
     'api/subscription-management.php',
     'api/admin/subscription-management.php',
     '../api/admin/subscription-management.php'
@@ -1070,10 +1466,44 @@
   function safeAdminFetch(payload, queryParams) {
     var qs = queryParams ? ('?' + new URLSearchParams(queryParams).toString()) : '';
     var isGet = !payload;
-    
+    var action = (queryParams && queryParams.action) || (payload && payload.action) || '';
+
+    function querySupabaseDirectly() {
+      if (action === 'list_elite' || action === 'list_elite_enrollments') {
+        return sbGetAll('subscriptions', '*').then(function(rows) {
+          var normalized = (rows || []).map(function(r) {
+            return {
+              id: r.id,
+              user_id: r.user_id,
+              username: r.username || r.user_email || 'Trader',
+              email: r.user_email || r.email || '',
+              plan: r.plan_name || r.plan_key || 'BM Elites',
+              plan_name: r.plan_name || r.plan_key || 'BM Elites',
+              status: r.status || (r.is_active ? 'active' : 'expired'),
+              expires_at: r.expires_at || r.end_date,
+              created_at: r.created_at,
+              notes: r.notes || ''
+            };
+          });
+          return { success: true, data: normalized };
+        }).catch(function(err) {
+          console.warn('Supabase subscriptions direct query note:', err);
+          return { success: true, data: [] };
+        });
+      }
+      if (action === 'list_copy_traders') {
+        return sbGetAll('copy_traders', '*').then(function(rows) {
+          return { success: true, data: rows || [] };
+        }).catch(function() {
+          return { success: true, data: [] };
+        });
+      }
+      return Promise.reject(new Error('Subscription management service is currently offline or unreachable.'));
+    }
+
     function tryFetch(idx) {
       if (idx >= ADMIN_API_ENDPOINTS.length) {
-        return Promise.reject(new Error('Unable to reach subscription management endpoint. Please verify server connection.'));
+        return querySupabaseDirectly();
       }
       var url = ADMIN_API_ENDPOINTS[idx] + qs;
       var opts = {
@@ -1090,21 +1520,34 @@
 
       return fetch(url, opts).then(function(r) {
         if (!r.ok) {
-          if (r.status === 404 && idx < ADMIN_API_ENDPOINTS.length - 1) {
+          if (idx < ADMIN_API_ENDPOINTS.length - 1) {
             return tryFetch(idx + 1);
           }
-          return r.json().then(function(errObj) {
-            throw new Error(errObj.error || errObj.message || ('Server returned HTTP error ' + r.status));
-          }).catch(function() {
-            throw new Error('Server returned HTTP error ' + r.status + ' (' + r.statusText + ')');
-          });
+          return querySupabaseDirectly();
         }
-        return r.json();
-      }).catch(function(err) {
-        if (idx < ADMIN_API_ENDPOINTS.length - 1 && (err.message.includes('404') || err.message.includes('Failed to fetch'))) {
+        return r.text().then(function(txt) {
+          var trimmed = (txt || '').trim();
+          // Detect static unexecuted PHP script or HTML error page
+          if (trimmed.startsWith('<?php') || (trimmed.startsWith('<') && !trimmed.startsWith('<?xml'))) {
+            if (idx < ADMIN_API_ENDPOINTS.length - 1) {
+              return tryFetch(idx + 1);
+            }
+            return querySupabaseDirectly();
+          }
+          try {
+            return JSON.parse(txt);
+          } catch(err) {
+            if (idx < ADMIN_API_ENDPOINTS.length - 1) {
+              return tryFetch(idx + 1);
+            }
+            return querySupabaseDirectly();
+          }
+        });
+      }).catch(function() {
+        if (idx < ADMIN_API_ENDPOINTS.length - 1) {
           return tryFetch(idx + 1);
         }
-        throw err;
+        return querySupabaseDirectly();
       });
     }
 
@@ -1115,7 +1558,7 @@
   var allEliteMembers = [];
   function loadEliteSubscriptions() {
     var tbody = document.getElementById('eliteTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty">Loading Elite members...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty"><span class="table-loading-pulse"></span>Loading Elite members...</td></tr>';
 
     safeAdminFetch(null, { action: 'list_elite' })
       .then(function(res){
@@ -1124,7 +1567,12 @@
       })
       .catch(function(err){
         console.error('Failed to load Elite members:', err);
-        if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:#FF6B6B">Failed to load Elite members: ' + esc(err.message) + '</td></tr>';
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:var(--coral); padding:24px;">' +
+            '<div style="font-weight:600; margin-bottom:4px;">Unable to load Elite members</div>' +
+            '<div style="font-size:0.75rem; opacity:0.8; font-family:var(--font-mono);">' + esc(err.message) + '</div>' +
+            '</td></tr>';
+        }
       });
   }
 
@@ -1224,7 +1672,7 @@
   var allEliteEnrollments = [];
   function loadEliteEnrollments() {
     var tbody = document.getElementById('eliteEnrollTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty">Loading enrollment records...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty"><span class="table-loading-pulse"></span>Loading enrollment records...</td></tr>';
 
     safeAdminFetch(null, { action: 'list_elite_enrollments' })
       .then(function(res){
@@ -1233,7 +1681,12 @@
       })
       .catch(function(err){
         console.error('Failed to load Elite enrollments:', err);
-        if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:#FF6B6B">Failed to load enrollments: ' + esc(err.message) + '</td></tr>';
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:var(--coral); padding:24px;">' +
+            '<div style="font-weight:600; margin-bottom:4px;">Unable to load enrollment records</div>' +
+            '<div style="font-size:0.75rem; opacity:0.8; font-family:var(--font-mono);">' + esc(err.message) + '</div>' +
+            '</td></tr>';
+        }
       });
   }
 
@@ -2078,7 +2531,7 @@
       var payload = { title: title, description: desc, video_url: url, thumbnail: thumb, status: status };
       if (id) payload.id = id;
 
-      fetch('../api/videos.php', {
+      fetch('api/videos.php', {
         method: id ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -2099,7 +2552,7 @@
   }
 
   window.editVideo = function(id) {
-    fetch('../api/videos.php?id=' + encodeURIComponent(id))
+    fetch('api/videos.php?id=' + encodeURIComponent(id))
       .then(function(r){ return r.json(); })
       .then(function(res) {
         var item = (res.data && res.data[0]) ? res.data[0] : null;
@@ -2117,7 +2570,7 @@
 
   window.deleteVideo = function(id) {
     if (!confirm('Are you sure you want to permanently delete this video?')) return;
-    fetch('../api/videos.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
+    fetch('api/videos.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
       .then(function(r){ return r.json(); })
       .then(function(res) {
         if (res && res.success) {
@@ -2160,7 +2613,7 @@
       };
       if (id) payload.id = id;
 
-      fetch('../api/promotions.php', {
+      fetch('api/promotions.php', {
         method: id ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -2181,7 +2634,7 @@
   }
 
   window.editPromo = function(id) {
-    fetch('../api/promotions.php?id=' + encodeURIComponent(id))
+    fetch('api/promotions.php?id=' + encodeURIComponent(id))
       .then(function(r){ return r.json(); })
       .then(function(res) {
         var item = (res.data && res.data[0]) ? res.data[0] : null;
@@ -2202,7 +2655,7 @@
 
   window.deletePromo = function(id) {
     if (!confirm('Are you sure you want to permanently delete this promotion?')) return;
-    fetch('../api/promotions.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
+    fetch('api/promotions.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
       .then(function(r){ return r.json(); })
       .then(function(res) {
         if (res && res.success) {

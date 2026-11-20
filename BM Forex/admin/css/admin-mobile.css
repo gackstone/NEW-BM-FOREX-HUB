@@ -25,8 +25,8 @@
   table:has(td[data-label]) tbody { display: block; }
   table:has(td[data-label]) tr {
     display: block;
-    background: #151D29;
-    border: 1px solid #283548;
+    background: var(--panel);
+    border: 1px solid var(--hairline);
     border-radius: 12px;
     padding: 4px 14px;
     margin-bottom: 12px;
@@ -37,7 +37,7 @@
     align-items: center;
     gap: 14px;
     border: none;
-    border-bottom: 1px solid rgba(40, 53, 72, 0.4);
+    border-bottom: 1px solid var(--hairline);
     padding: 10px 0;
     font-size: 0.82rem;
   }
@@ -52,7 +52,7 @@
     font-size: 0.66rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #7F8B99;
+    color: var(--ink-dim);
     flex-shrink: 0;
   }
   table:has(td[data-label]) td:first-child::before { display: none; }
@@ -80,3 +80,90 @@
   border-color: #E2E8F0;
 }
 [data-theme="light"] table:has(td[data-label]) td { border-bottom-color: #EDF1F7; }
+
+/* ── 2-Column Mobile Metric Cards & Cockpit Chart Optimization ── */
+@media (max-width: 640px) {
+  .stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 18px !important;
+  }
+  .stat-card {
+    padding: 12px 10px !important;
+    min-height: 90px !important;
+    border-radius: 12px !important;
+  }
+  .stat-card-header {
+    margin-bottom: 4px !important;
+  }
+  .stat-label {
+    font-size: 0.6rem !important;
+    letter-spacing: 0.05em !important;
+  }
+  .stat-icon {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .stat-icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .stat-value {
+    font-size: 1.25rem !important;
+    margin-top: 4px !important;
+    margin-bottom: 2px !important;
+  }
+  .stat-subtext {
+    font-size: 0.62rem !important;
+  }
+  .chart-panel--cockpit {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+  }
+  .chart-cockpit-header {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  .chart-kpi-chips {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  .chart-kpi-chip {
+    flex: 1 !important;
+    padding: 5px 6px !important;
+    text-align: center !important;
+  }
+  .chart-kpi-chip__label {
+    font-size: 0.58rem !important;
+  }
+  .chart-kpi-chip__val {
+    font-size: 0.82rem !important;
+  }
+  .chart-summary-value {
+    font-size: 1.35rem !important;
+  }
+  .chart-cockpit-controls {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .chart-metric-selector {
+    width: 100% !important;
+    display: flex !important;
+  }
+  .chart-metric-btn {
+    flex: 1 !important;
+    text-align: center !important;
+  }
+  .chart-timeframe-wrap {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+  .chart-range-btn {
+    padding: 5px 10px !important;
+    font-size: 0.7rem !important;
+  }
+}

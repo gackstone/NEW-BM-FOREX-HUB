@@ -43,6 +43,7 @@ import { AdminIndicatorsTab } from '../components/admin/AdminIndicatorsTab';
 import { AdminClassesTab } from '../components/admin/AdminClassesTab';
 import { AdminContactsTab } from '../components/admin/AdminContactsTab';
 import { AdminCommerceTab } from '../components/admin/AdminCommerceTab';
+import { AdminAnalyticsTrendChart } from '../components/admin/AdminAnalyticsTrendChart';
 
 export const AdminPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
@@ -308,34 +309,93 @@ export const AdminPage: React.FC = () => {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {adminData && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-4 rounded-xl border border-border bg-surface">
-                <span className="text-[10px] text-content-muted uppercase tracking-wider block">Total Users</span>
-                <span className="text-xl font-mono font-bold text-content-primary mt-1 block">
-                  {adminData.metrics?.usersCount || 0}
-                </span>
-                <span className="text-[10px] text-content-muted">{adminData.metrics?.activeSubsCount || 0} Active Subscriptions</span>
+            <>
+              {/* Preserved Admin Statistics Grid: 4-cols on desktop, 2-cols on tablet & mobile */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="p-4 sm:p-5 rounded-2xl border border-border bg-surface shadow-xs flex flex-col justify-between hover:border-border-strong transition-all duration-150 min-h-[105px]">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider block font-mono">
+                        Total Users
+                      </span>
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+                        <Users className="w-4 h-4 stroke-[2.2]" />
+                      </div>
+                    </div>
+                    <span className="text-xl sm:text-2xl font-mono font-bold text-content-primary mt-1.5 block tabular-nums">
+                      {(adminData.metrics?.usersCount || 0).toLocaleString()}
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-content-muted block mt-2 pt-2 border-t border-border-subtle truncate">
+                    {adminData.metrics?.activeSubsCount || 0} Active Subscriptions
+                  </span>
+                </div>
+
+                <div className="p-4 sm:p-5 rounded-2xl border border-border bg-surface shadow-xs flex flex-col justify-between hover:border-border-strong transition-all duration-150 min-h-[105px]">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider block font-mono">
+                        Bot Fleet Instances
+                      </span>
+                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20">
+                        <Cpu className="w-4 h-4 stroke-[2.2]" />
+                      </div>
+                    </div>
+                    <span className="text-xl sm:text-2xl font-mono font-bold text-primary mt-1.5 block tabular-nums">
+                      {(adminData.metrics?.botInstancesCount || 0).toLocaleString()}
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-profit font-medium block mt-2 pt-2 border-t border-border-subtle truncate">
+                    Outbound HTTPS Telemetry
+                  </span>
+                </div>
+
+                <div className="p-4 sm:p-5 rounded-2xl border border-border bg-surface shadow-xs flex flex-col justify-between hover:border-border-strong transition-all duration-150 min-h-[105px]">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider block font-mono">
+                        Reconstructed Trades
+                      </span>
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                        <Activity className="w-4 h-4 stroke-[2.2]" />
+                      </div>
+                    </div>
+                    <span className="text-xl sm:text-2xl font-mono font-bold text-profit mt-1.5 block tabular-nums">
+                      {(adminData.metrics?.positionsCount || 0).toLocaleString()}
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-content-muted block mt-2 pt-2 border-t border-border-subtle truncate">
+                    {adminData.metrics?.dealsCount || 0} Raw Deals Ingested
+                  </span>
+                </div>
+
+                <div className="p-4 sm:p-5 rounded-2xl border border-border bg-surface shadow-xs flex flex-col justify-between hover:border-border-strong transition-all duration-150 min-h-[105px]">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider block font-mono">
+                        Cluster Health
+                      </span>
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                        <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
+                      </div>
+                    </div>
+                    <span className="text-xl sm:text-2xl font-mono font-bold text-profit mt-1.5 block">
+                      OPERATIONAL
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-content-muted block mt-2 pt-2 border-t border-border-subtle truncate">
+                    Latency &lt; 20ms | 0 Failures
+                  </span>
+                </div>
               </div>
-              <div className="p-4 rounded-xl border border-border bg-surface">
-                <span className="text-[10px] text-content-muted uppercase tracking-wider block">Bot Fleet Instances</span>
-                <span className="text-xl font-mono font-bold text-primary mt-1 block">
-                  {adminData.metrics?.botInstancesCount || 0}
-                </span>
-                <span className="text-[10px] text-profit font-medium">Outbound HTTPS Telemetry</span>
-              </div>
-              <div className="p-4 rounded-xl border border-border bg-surface">
-                <span className="text-[10px] text-content-muted uppercase tracking-wider block">Reconstructed Trades</span>
-                <span className="text-xl font-mono font-bold text-profit mt-1 block">
-                  {adminData.metrics?.positionsCount || 0}
-                </span>
-                <span className="text-[10px] text-content-muted">{adminData.metrics?.dealsCount || 0} Raw Deals Ingested</span>
-              </div>
-              <div className="p-4 rounded-xl border border-border bg-surface">
-                <span className="text-[10px] text-content-muted uppercase tracking-wider block">Cluster Health</span>
-                <span className="text-xl font-mono font-bold text-profit mt-1 block">OPERATIONAL</span>
-                <span className="text-[10px] text-content-muted">Latency &lt; 20ms | 0 Webhook Failures</span>
-              </div>
-            </div>
+
+              {/* Full-width interactive chart positioned below the statistics grid */}
+              <AdminAnalyticsTrendChart
+                usersList={usersList}
+                metrics={adminData.metrics}
+                recentSyncs={adminData.recentSyncs}
+              />
+            </>
           )}
 
           {/* Health Diagnostics Panel */}

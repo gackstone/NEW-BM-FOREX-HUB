@@ -6,17 +6,42 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
-<link rel="stylesheet" href="../css/theme-light.css?v=1">
-<script src="../js/theme.js" defer></script>
+<script>
+(function(){
+  try {
+    var m = localStorage.getItem('bm_theme') || localStorage.getItem('bmTheme') || localStorage.getItem('theme');
+    if (!m && document.cookie) {
+      var match = document.cookie.match(/(?:^|;\s*)(?:bm_theme|bmTheme|theme)=(light|dark|system)/);
+      if (match) m = match[1];
+    }
+    if (!m) m = 'dark';
+    var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var res = (m === 'system') ? sys : m;
+    var root = document.documentElement;
+    if (res === 'light') {
+      root.setAttribute('data-theme', 'light');
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+    } else {
+      root.setAttribute('data-theme', 'dark');
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    }
+    root.setAttribute('data-theme-mode', m);
+  } catch(e){}
+})();
+</script>
+<link rel="stylesheet" href="css/theme-light.css?v=1">
+<script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | BM Forex Hub</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/png" href="../BM-ForexHub-Logo-Circle.png">
+<link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../css/motion.css?v=<?= filemtime('../css/motion.css') ?>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-email.css?v=<?= filemtime('css/admin-email.css') ?>">
 <link rel="stylesheet" href="css/admin-contacts.css?v=<?= filemtime('css/admin-contacts.css') ?>">
@@ -31,124 +56,291 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 
 <!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
-  <div class="sidebar-brand">
-    <img src="../BM-ForexHub-Logo-Circle.png" alt="Logo" class="sidebar-logo">
-    <div class="sidebar-brand-info">
-      <span class="sidebar-title">BM Forex Hub</span>
-      <span class="sidebar-subtitle">Admin Panel</span>
+  <!-- Desktop Sidebar Brand Header (min-width: 1024px) -->
+  <div class="sidebar-brand sidebar-brand-desktop">
+    <div class="sidebar-logo-container">
+      <img src="BM-ForexHub-Logo-Circle.png" alt="Logo" class="sidebar-logo">
     </div>
-    <button type="button" class="sidebar-collapse-toggle" id="adminSidebarCollapseBtn" title="Toggle sidebar collapse" aria-label="Toggle sidebar collapse">
-      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    <div class="sidebar-brand-info">
+      <span class="sidebar-title">BM FOREX <span class="brand-hub-accent">HUB</span></span>
+    </div>
+  </div>
+
+  <!-- Mobile/Tablet Drawer Header (max-width: 1023px, Image 2 reference) -->
+  <div class="drawer-header-mobile">
+    <div class="drawer-clock-wrap">
+      <svg class="drawer-clock-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <div class="drawer-clock-text">
+        <div class="drawer-clock-time" id="drawerClockTime">--:--:--</div>
+        <div class="drawer-clock-date" id="drawerClockDate">----, --- --</div>
+      </div>
+    </div>
+    <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close menu" title="Close">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
   <nav class="sidebar-nav">
     <a href="#dashboard" class="sidebar-link active" data-section="dashboard" data-tooltip="Dashboard">
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
       <span class="sidebar-link-text">Dashboard</span>
     </a>
     <div class="sidebar-label">Management</div>
     <a href="#users" class="sidebar-link" data-section="users" data-tooltip="Users">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
       <span class="sidebar-link-text">Users</span>
     </a>
     <a href="#payments" class="sidebar-link" data-section="payments" data-tooltip="Payments">
-      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      </div>
       <span class="sidebar-link-text">Payments</span>
     </a>
     <a href="#elite-subscriptions" class="sidebar-link" data-section="elite-subscriptions" data-tooltip="Elite Subscriptions">
-      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+      </div>
       <span class="sidebar-link-text">Elite Subscriptions</span>
     </a>
     <a href="#copy-traders" class="sidebar-link" data-section="copy-traders" data-tooltip="Copy Traders">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      </div>
       <span class="sidebar-link-text">Copy Traders</span>
     </a>
     <a href="#kyc-verifications" class="sidebar-link" data-section="kyc-verifications" data-tooltip="KYC Verifications">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      </div>
       <span class="sidebar-link-text">KYC Verifications</span>
     </a>
     <div class="sidebar-label">Content</div>
     <a href="#market-overview" class="sidebar-link" data-section="market-overview" data-tooltip="Market Overview">
-      <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm4-8h12V5H7v4zm0 6h12v-4H7v4zm0 6h12v-4H7v4z"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm4-8h12V5H7v4zm0 6h12v-4H7v4zm0 6h12v-4H7v4z"/></svg>
+      </div>
       <span class="sidebar-link-text">Market Overview</span>
     </a>
     <a href="#articles" class="sidebar-link" data-section="articles" data-tooltip="Educational Articles">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
       <span class="sidebar-link-text">Educational Articles</span>
     </a>
     <a href="#videos" class="sidebar-link" data-section="videos" data-tooltip="Featured Videos">
-      <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      </div>
       <span class="sidebar-link-text">Featured Videos</span>
     </a>
     <a href="#promotions" class="sidebar-link" data-section="promotions" data-tooltip="Promotions">
-      <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      </div>
       <span class="sidebar-link-text">Promotions</span>
     </a>
     <a href="#featured-signals" class="sidebar-link" data-section="featured-signals" data-tooltip="Featured Signals">
-      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </div>
       <span class="sidebar-link-text">Featured Signals</span>
     </a>
     <div class="sidebar-label">Communications</div>
     <a href="#announcements" class="sidebar-link" data-section="announcements" data-tooltip="Announcements">
-      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </div>
       <span class="sidebar-link-text">Announcements</span>
     </a>
     <a href="#live-classes" class="sidebar-link" data-section="live-classes" data-tooltip="Live Classes">
-      <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      </div>
       <span class="sidebar-link-text">Live Classes</span>
     </a>
     <a href="#bulk-notifications" class="sidebar-link" data-section="bulk-notifications" data-tooltip="Bulk Notifications">
-      <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
       <span class="sidebar-link-text">Bulk Notifications</span>
     </a>
     <a href="#registered-contacts" class="sidebar-link" data-section="registered-contacts" data-tooltip="Registered Contacts">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
       <span class="sidebar-link-text">Registered Contacts</span>
     </a>
     <div class="sidebar-label">AI</div>
     <a href="#ai-knowledge" class="sidebar-link" data-section="ai-knowledge" data-tooltip="AI Knowledge Base">
-      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.49 3.53 1.35 5L2 22l5.1-1.31C8.54 21.53 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.49 3.53 1.35 5L2 22l5.1-1.31C8.54 21.53 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+      </div>
       <span class="sidebar-link-text">AI Knowledge Base</span>
     </a>
     <a href="#ai-settings" class="sidebar-link" data-section="ai-settings" data-tooltip="AI Settings">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </div>
       <span class="sidebar-link-text">AI Settings</span>
     </a>
     <a href="#ai-conversations" class="sidebar-link" data-section="ai-conversations" data-tooltip="AI Conversations">
-      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </div>
       <span class="sidebar-link-text">AI Conversations</span>
     </a>
     <a href="#content" class="sidebar-link" data-section="content" data-tooltip="Site Content">
-      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </div>
       <span class="sidebar-link-text">Site Content</span>
     </a>
   </nav>
   <div class="sidebar-footer">
-    <div class="sidebar-admin">
-      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <!-- Desktop Admin Chip & Logout (min-width: 1024px) -->
+    <div class="sidebar-admin desktop-only">
+      <div class="sidebar-admin-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
       <span class="sidebar-admin-name"><?php echo htmlspecialchars($adminUser); ?></span>
     </div>
-    <a href="logout.php" class="sidebar-logout" data-tooltip="Sign Out">Sign Out</a>
+    <a href="logout.php" class="sidebar-logout desktop-only" data-tooltip="Sign Out">
+      <div class="sidebar-logout-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <span class="sidebar-logout-text">Sign Out</span>
+    </a>
+
+    <!-- Mobile/Tablet Fixed Bottom Sign Out Button (max-width: 1023px, Image 2 reference) -->
+    <a href="logout.php" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+      <svg class="logout-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      <span>Sign Out</span>
+    </a>
   </div>
 </aside>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Main content -->
 <main class="main">
+  <!-- Admin Header (Exact Replica of Image 1) -->
   <header class="topbar-admin">
-    <button class="hamburger" id="sidebarToggle" aria-label="Toggle sidebar">
-      <span></span><span></span><span></span>
-    </button>
-    <h1 class="topbar-title" id="pageTitle">Dashboard</h1>
-    <div class="topbar-search-wrap" style="margin: 0 16px;">
-      <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" class="topbar-search-input" id="adminSearchInput" placeholder="Search users, payments, classes, articles..." aria-label="Search admin portal">
+    <div class="topbar-left">
+      <!-- 1. Hamburger menu button -->
+      <button class="topbar-icon-btn hamburger-btn" id="sidebarToggle" aria-label="Toggle navigation drawer" title="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- 2. Search button -->
+      <button class="topbar-icon-btn" id="topbarSearchBtn" aria-label="Search" title="Search (Ctrl+K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
     </div>
-    <div class="topbar-actions">
-      <button type="button" class="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle light / dark theme"><svg class="theme-toggle__sun" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-toggle__moon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-      <span class="topbar-admin-name"><?php echo htmlspecialchars($adminUser); ?></span>
+
+    <!-- Desktop Global Search Bar (hidden on mobile/tablet, visible on desktop >= 1024px) -->
+    <div class="topbar-search-wrap desktop-only">
+      <input type="text" class="topbar-search-input" id="adminSearchInput" placeholder="Search users, transactions, logs... (Ctrl+K)" aria-label="Search admin portal">
+      <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+
+    <div class="topbar-right">
+      <!-- 1. Bot / AI Assistant button -->
+      <button class="topbar-icon-btn" id="topbarBotBtn" aria-label="AI Assistant" title="AI Assistant">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+          <circle cx="12" cy="5" r="2"></circle>
+          <path d="M12 7v4"></path>
+          <line x1="8" y1="16" x2="8" y2="16"></line>
+          <line x1="16" y1="16" x2="16" y2="16"></line>
+        </svg>
+      </button>
+
+      <!-- 2. Notification Bell button -->
+      <button class="topbar-icon-btn" id="topbarNotificationsBtn" aria-label="Notifications" title="Notifications">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </button>
+
+      <!-- 3. Appearance / Theme Toggle Dropdown Trigger (Image 1) -->
+      <div class="topbar-appearance-wrap" id="appearanceDropdownWrap">
+        <button class="topbar-icon-btn theme-toggle" id="themeToggleBtn" aria-label="Appearance options" title="Appearance" aria-haspopup="true" aria-expanded="false">
+          <svg class="theme-icon-sun theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="theme-icon-moon theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="theme-icon-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="display:none;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </button>
+
+        <!-- Floating Appearance Dropdown Menu matching Image 1 -->
+        <div class="appearance-menu" id="appearanceDropdownMenu" role="menu" aria-label="Appearance selection">
+          <div class="appearance-menu-header">APPEARANCE</div>
+          <button type="button" class="appearance-menu-item" data-theme-mode="light" role="menuitem">
+            <span class="appearance-menu-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </span>
+            <span class="appearance-menu-label">Light</span>
+            <span class="appearance-menu-check">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </button>
+          <button type="button" class="appearance-menu-item" data-theme-mode="dark" role="menuitem">
+            <span class="appearance-menu-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            </span>
+            <span class="appearance-menu-label">Dark</span>
+            <span class="appearance-menu-check">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </button>
+          <button type="button" class="appearance-menu-item" data-theme-mode="system" role="menuitem">
+            <span class="appearance-menu-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            <span class="appearance-menu-label">System Default</span>
+            <span class="appearance-menu-check">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Admin Avatar Chip (min-width: 1024px) -->
+      <div class="topbar-admin-chip desktop-only">
+        <span class="topbar-admin-avatar">A</span>
+        <span class="topbar-admin-name"><?php echo htmlspecialchars($adminUser); ?></span>
+      </div>
     </div>
   </header>
+
+  <!-- Global Admin Search Modal (Quick Resource Search for Mobile & Desktop) -->
+  <div class="modal-overlay" id="globalSearchModal" role="dialog" aria-modal="true" aria-label="Global search">
+    <div class="modal modal-search" style="max-width:540px;padding:0;overflow:hidden;border-radius:14px;">
+      <div class="modal-search-bar" style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--hairline);gap:12px;background:var(--panel-raised);">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="modalGlobalSearchInput" placeholder="Search users, payments, sections, articles... (Esc to close)" style="flex:1;background:none;border:none;outline:none;font-size:0.95rem;color:var(--ink);padding:0;" autocomplete="off">
+        <button type="button" class="modal-close" style="position:static;width:28px;height:28px;line-height:1;margin:0;font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center;" aria-label="Close search">&times;</button>
+      </div>
+      <div id="modalSearchResults" style="max-height:360px;overflow-y:auto;padding:10px 14px;font-size:0.85rem;">
+        <div style="padding:16px 0;text-align:center;color:var(--ink-dim);font-size:0.8rem;">Type a keyword to quickly navigate or search across the platform.</div>
+      </div>
+    </div>
+  </div>
 
   <!-- Dashboard Section -->
   <section class="section dash-workspace-shell" id="sectionDashboard">
@@ -161,71 +353,130 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
     </div>
     <div class="stats-grid" id="statsGrid">
       <div class="stat-card">
-        <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">Total Users</span>
+          <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statTotal">--</div>
-          <div class="stat-label">Total Users</div>
+          <div class="stat-subtext">Registered trader profiles</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">Active This Week</span>
+          <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statActive">--</div>
-          <div class="stat-label">Active This Week</div>
+          <div class="stat-subtext">7-day platform activity</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">New This Week</span>
+          <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statNewWeek">--</div>
-          <div class="stat-label">New This Week</div>
+          <div class="stat-subtext">Recent account sign-ups</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon stat-icon--coral"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">New Today</span>
+          <div class="stat-icon stat-icon--coral"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statNewToday">--</div>
-          <div class="stat-label">New Today</div>
+          <div class="stat-subtext">Joined in last 24 hours</div>
         </div>
       </div>
     </div>
 
-    <div class="chart-panel chart-panel--modern">
-      <div class="chart-header">
+    <!-- Full-Width Analytics Card inspired by My PNL Trend reference -->
+    <div class="chart-panel chart-panel--cockpit" id="adminAnalyticsCockpit">
+      <!-- A. Header: Icon, Title, LIVE Status, Subtitle & KPI chips -->
+      <div class="chart-cockpit-header">
         <div class="chart-header__left">
-          <div class="chart-header__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <div class="chart-cockpit-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
           </div>
-          <div>
-            <h3 class="panel-title" style="margin:0;">User Growth &amp; Registration Trend</h3>
-            <p class="chart-header__subtitle">Real-time analytical spline graph based on registered trader profiles</p>
+          <div class="chart-cockpit-titles">
+            <div class="chart-title-row">
+              <h3 class="chart-cockpit-title" id="chartMainTitle">Platform Analytics Trend</h3>
+              <span class="live-pill" title="Live Supabase Cloud Connection">
+                <span class="live-dot animate-pulse"></span>
+                <span>LIVE</span>
+              </span>
+            </div>
+            <p class="chart-cockpit-subtitle" id="chartSubtitle">Real-time analytical spline trajectory based on registered trader activity</p>
           </div>
         </div>
-        <div class="chart-header__right">
-          <div class="chart-kpi-chips">
-            <div class="chart-kpi-chip">
-              <span class="chart-kpi-chip__label">Period Total</span>
-              <strong class="chart-kpi-chip__val" id="chartPeriodTotal">--</strong>
-            </div>
-            <div class="chart-kpi-chip">
-              <span class="chart-kpi-chip__label">Daily Avg</span>
-              <strong class="chart-kpi-chip__val" id="chartDailyAvg">--</strong>
-            </div>
-            <div class="chart-kpi-chip">
-              <span class="chart-kpi-chip__label">Peak Day</span>
-              <strong class="chart-kpi-chip__val" id="chartPeakDay">--</strong>
-            </div>
+
+        <!-- KPI Chips -->
+        <div class="chart-kpi-chips">
+          <div class="chart-kpi-chip">
+            <span class="chart-kpi-chip__label">Period Total</span>
+            <strong class="chart-kpi-chip__val" id="chartPeriodTotal">--</strong>
           </div>
-          <div class="chart-range-pills" role="group" aria-label="Chart time range">
-            <button type="button" class="chart-range-btn" data-days="7">7D</button>
-            <button type="button" class="chart-range-btn" data-days="14">14D</button>
-            <button type="button" class="chart-range-btn active" data-days="30">30D</button>
+          <div class="chart-kpi-chip">
+            <span class="chart-kpi-chip__label">Daily Avg</span>
+            <strong class="chart-kpi-chip__val" id="chartDailyAvg">--</strong>
+          </div>
+          <div class="chart-kpi-chip">
+            <span class="chart-kpi-chip__label">Peak Day</span>
+            <strong class="chart-kpi-chip__val" id="chartPeakDay">--</strong>
           </div>
         </div>
       </div>
+
+      <!-- B. Main Financial / Platform Summary Block -->
+      <div class="chart-summary-block">
+        <span class="chart-summary-label" id="chartSummaryLabel">TOTAL REGISTERED TRADERS</span>
+        <div class="chart-summary-value" id="chartSummaryVal">--</div>
+        <p class="chart-summary-sync" id="chartSummarySync">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          <span id="chartSyncText">Synchronized with database</span>
+        </p>
+      </div>
+
+      <!-- Divider line across the card -->
+      <div class="chart-cockpit-divider"></div>
+
+      <!-- C & D. Controls Row: Metric Selector & Timeframe Pills -->
+      <div class="chart-cockpit-controls">
+        <!-- Metric Segmented Control -->
+        <div class="chart-metric-selector" role="group" aria-label="Chart metric selector">
+          <button type="button" class="chart-metric-btn active" data-metric="users" id="btnMetricUsers">
+            Registrations
+          </button>
+          <button type="button" class="chart-metric-btn" data-metric="revenue" id="btnMetricRevenue">
+            Revenue
+          </button>
+        </div>
+
+        <!-- Time-range Navigation Pills (Scrollable horizontally on mobile) -->
+        <div class="chart-timeframe-wrap" role="group" aria-label="Chart time range">
+          <button type="button" class="chart-range-btn" data-days="1">1 Day</button>
+          <button type="button" class="chart-range-btn" data-days="7">1 Week</button>
+          <button type="button" class="chart-range-btn active" data-days="30">1 Month</button>
+          <button type="button" class="chart-range-btn" data-days="90">3 Months</button>
+          <button type="button" class="chart-range-btn" data-days="180">6 Months</button>
+          <button type="button" class="chart-range-btn" data-days="365">1 Year</button>
+        </div>
+      </div>
+
+      <!-- Chart Canvas Visualization Area -->
       <div class="chart-canvas-wrap" id="chartCanvasWrap">
-        <canvas id="trendChart" height="230"></canvas>
+        <canvas id="trendChart" height="240"></canvas>
         <div class="chart-tooltip" id="trendChartTooltip" style="display:none;"></div>
+        <div class="chart-empty-state" id="trendChartEmpty" style="display:none;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <p>No activity records recorded for the selected time range.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -869,7 +1120,7 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
         </select>
       </div>
 
-      <label style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--ink-dim);text-transform:uppercase;">Included Fields</label>
+      <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-dim);text-transform:uppercase;">Included Fields</label>
       <div class="export-fields-grid">
         <label class="export-field-item"><input type="checkbox" class="export-field-chk user-chk" value="full_name" checked> Full Name</label>
         <label class="export-field-item"><input type="checkbox" class="export-field-chk user-chk" value="phone" checked> Phone Number</label>
@@ -1678,6 +1929,6 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <script src="js/admin-contacts.js?v=<?= filemtime('js/admin-contacts.js') ?>"></script>
 <script src="js/admin-ai.js?v=<?= filemtime('js/admin-ai.js') ?>"></script>
 <script src="js/admin-kyc.js?v=<?= filemtime('js/admin-kyc.js') ?>"></script>
-<script src="../js/motion.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

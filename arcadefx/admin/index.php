@@ -353,71 +353,130 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
     </div>
     <div class="stats-grid" id="statsGrid">
       <div class="stat-card">
-        <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">Total Users</span>
+          <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statTotal">--</div>
-          <div class="stat-label">Total Users</div>
+          <div class="stat-subtext">Registered trader profiles</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">Active This Week</span>
+          <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statActive">--</div>
-          <div class="stat-label">Active This Week</div>
+          <div class="stat-subtext">7-day platform activity</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">New This Week</span>
+          <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statNewWeek">--</div>
-          <div class="stat-label">New This Week</div>
+          <div class="stat-subtext">Recent account sign-ups</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon stat-icon--coral"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+        <div class="stat-card-header">
+          <span class="stat-label">New Today</span>
+          <div class="stat-icon stat-icon--coral"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+        </div>
         <div class="stat-info">
           <div class="stat-value" id="statNewToday">--</div>
-          <div class="stat-label">New Today</div>
+          <div class="stat-subtext">Joined in last 24 hours</div>
         </div>
       </div>
     </div>
 
-    <div class="chart-panel chart-panel--modern">
-      <div class="chart-header">
+    <!-- Full-Width Analytics Card inspired by My PNL Trend reference -->
+    <div class="chart-panel chart-panel--cockpit" id="adminAnalyticsCockpit">
+      <!-- A. Header: Icon, Title, LIVE Status, Subtitle & KPI chips -->
+      <div class="chart-cockpit-header">
         <div class="chart-header__left">
-          <div class="chart-header__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <div class="chart-cockpit-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
           </div>
-          <div>
-            <h3 class="panel-title" style="margin:0;">User Growth &amp; Registration Trend</h3>
-            <p class="chart-header__subtitle">Real-time analytical spline graph based on registered trader profiles</p>
+          <div class="chart-cockpit-titles">
+            <div class="chart-title-row">
+              <h3 class="chart-cockpit-title" id="chartMainTitle">Platform Analytics Trend</h3>
+              <span class="live-pill" title="Live Supabase Cloud Connection">
+                <span class="live-dot animate-pulse"></span>
+                <span>LIVE</span>
+              </span>
+            </div>
+            <p class="chart-cockpit-subtitle" id="chartSubtitle">Real-time analytical spline trajectory based on registered trader activity</p>
           </div>
         </div>
-        <div class="chart-header__right">
-          <div class="chart-kpi-chips">
-            <div class="chart-kpi-chip">
-              <span class="chart-kpi-chip__label">Period Total</span>
-              <strong class="chart-kpi-chip__val" id="chartPeriodTotal">--</strong>
-            </div>
-            <div class="chart-kpi-chip">
-              <span class="chart-kpi-chip__label">Daily Avg</span>
-              <strong class="chart-kpi-chip__val" id="chartDailyAvg">--</strong>
-            </div>
-            <div class="chart-kpi-chip">
-              <span class="chart-kpi-chip__label">Peak Day</span>
-              <strong class="chart-kpi-chip__val" id="chartPeakDay">--</strong>
-            </div>
+
+        <!-- KPI Chips -->
+        <div class="chart-kpi-chips">
+          <div class="chart-kpi-chip">
+            <span class="chart-kpi-chip__label">Period Total</span>
+            <strong class="chart-kpi-chip__val" id="chartPeriodTotal">--</strong>
           </div>
-          <div class="chart-range-pills" role="group" aria-label="Chart time range">
-            <button type="button" class="chart-range-btn" data-days="7">7D</button>
-            <button type="button" class="chart-range-btn" data-days="14">14D</button>
-            <button type="button" class="chart-range-btn active" data-days="30">30D</button>
+          <div class="chart-kpi-chip">
+            <span class="chart-kpi-chip__label">Daily Avg</span>
+            <strong class="chart-kpi-chip__val" id="chartDailyAvg">--</strong>
+          </div>
+          <div class="chart-kpi-chip">
+            <span class="chart-kpi-chip__label">Peak Day</span>
+            <strong class="chart-kpi-chip__val" id="chartPeakDay">--</strong>
           </div>
         </div>
       </div>
+
+      <!-- B. Main Financial / Platform Summary Block -->
+      <div class="chart-summary-block">
+        <span class="chart-summary-label" id="chartSummaryLabel">TOTAL REGISTERED TRADERS</span>
+        <div class="chart-summary-value" id="chartSummaryVal">--</div>
+        <p class="chart-summary-sync" id="chartSummarySync">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          <span id="chartSyncText">Synchronized with database</span>
+        </p>
+      </div>
+
+      <!-- Divider line across the card -->
+      <div class="chart-cockpit-divider"></div>
+
+      <!-- C & D. Controls Row: Metric Selector & Timeframe Pills -->
+      <div class="chart-cockpit-controls">
+        <!-- Metric Segmented Control -->
+        <div class="chart-metric-selector" role="group" aria-label="Chart metric selector">
+          <button type="button" class="chart-metric-btn active" data-metric="users" id="btnMetricUsers">
+            Registrations
+          </button>
+          <button type="button" class="chart-metric-btn" data-metric="revenue" id="btnMetricRevenue">
+            Revenue
+          </button>
+        </div>
+
+        <!-- Time-range Navigation Pills (Scrollable horizontally on mobile) -->
+        <div class="chart-timeframe-wrap" role="group" aria-label="Chart time range">
+          <button type="button" class="chart-range-btn" data-days="1">1 Day</button>
+          <button type="button" class="chart-range-btn" data-days="7">1 Week</button>
+          <button type="button" class="chart-range-btn active" data-days="30">1 Month</button>
+          <button type="button" class="chart-range-btn" data-days="90">3 Months</button>
+          <button type="button" class="chart-range-btn" data-days="180">6 Months</button>
+          <button type="button" class="chart-range-btn" data-days="365">1 Year</button>
+        </div>
+      </div>
+
+      <!-- Chart Canvas Visualization Area -->
       <div class="chart-canvas-wrap" id="chartCanvasWrap">
-        <canvas id="trendChart" height="230"></canvas>
+        <canvas id="trendChart" height="240"></canvas>
         <div class="chart-tooltip" id="trendChartTooltip" style="display:none;"></div>
+        <div class="chart-empty-state" id="trendChartEmpty" style="display:none;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <p>No activity records recorded for the selected time range.</p>
+        </div>
       </div>
     </div>
   </section>
