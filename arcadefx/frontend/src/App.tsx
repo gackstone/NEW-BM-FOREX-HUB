@@ -2,6 +2,7 @@ import React, { useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
+import { AdminLayout } from './components/admin/AdminLayout';
 import { trackPageView } from './services/analytics';
 import { Logo } from './components/common/Logo';
 
@@ -137,7 +138,7 @@ export const App: React.FC = () => {
           <Route
             element={
               <ProtectedRoute>
-                <AppLayout />
+                <AdminLayout />
               </ProtectedRoute>
             }
           >
@@ -145,10 +146,12 @@ export const App: React.FC = () => {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/signals" element={<LiveSignalGridPage />} />
             <Route path="/signal-grid" element={<Navigate to="/signals" replace />} />
+            <Route path="/live-signal-grid" element={<Navigate to="/signals" replace />} />
             <Route path="/billing" element={<BillingHistoryPage />} />
             <Route path="/subscription" element={<Navigate to="/billing" replace />} />
             <Route path="/kyc" element={<KYCPage />} />
             <Route path="/journal" element={<JournalPage />} />
+            <Route path="/trading-journal" element={<Navigate to="/journal" replace />} />
             <Route path="/intelligence" element={<IntelligenceRedirect />} />
             <Route path="/charts" element={<ChartsPage />} />
             <Route path="/order-book" element={<OrderBookPage />} />
@@ -159,6 +162,7 @@ export const App: React.FC = () => {
             <Route path="/strategy-lab" element={<Navigate to="/dashboard" replace />} />
             <Route path="/risk-guardian" element={<RiskGuardianPage />} />
             <Route path="/bot" element={<MT5BotPage />} />
+            <Route path="/mt5-bot" element={<Navigate to="/bot" replace />} />
             <Route path="/ai-coach" element={<AICoachPage />} />
             <Route path="/rewards" element={<GamificationPage />} />
             <Route path="/discipline" element={<GamificationPage />} />
@@ -166,6 +170,7 @@ export const App: React.FC = () => {
             <Route path="/community" element={<ContactCommunityPage />} />
             <Route path="/contact" element={<ContactCommunityPage />} />
             <Route path="/bridge" element={<BridgeAccountsPage />} />
+            <Route path="/mt5-bridge" element={<Navigate to="/bridge" replace />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/settings" element={<SettingsPage />} />
 

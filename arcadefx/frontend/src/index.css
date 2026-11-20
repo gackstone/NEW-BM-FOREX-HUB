@@ -1051,3 +1051,37 @@
     transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, fill 200ms ease, stroke 200ms ease;
   }
 }
+
+/* ========================================================================= */
+/* CENTRALIZED ADMIN LAYOUT & RESPONSIVE SIDEBAR ARCHITECTURE (PHASE 5)      */
+/* ========================================================================= */
+.admin-layout {
+  display: flex;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.admin-sidebar {
+  flex-shrink: 0;
+  height: 100dvh;
+  transition: width 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: width;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar {
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
+
+.sidebar-tooltip-bubble {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+}

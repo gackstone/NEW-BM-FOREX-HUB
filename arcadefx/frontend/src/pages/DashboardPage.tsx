@@ -55,6 +55,7 @@ export const DashboardPage: React.FC = () => {
 
   const [overview, setOverview] = useState<PerformanceOverview | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [recentTrades, setRecentTrades] = useState<any[]>([]);
 
   // Trade Detail Sheet
@@ -136,14 +137,16 @@ export const DashboardPage: React.FC = () => {
   const loadDashboardData = async () => {
     try {
       setIsLoading(true);
+      setError(null);
       const [analyticsRes, tradesRes] = await Promise.all([
         api.getAnalytics({ accountId: selectedAccountId }),
         api.getTrades({ accountId: selectedAccountId, limit: 8 })
       ]);
       setOverview(analyticsRes?.overview || null);
       setRecentTrades(tradesRes?.trades || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load dashboard data:', err);
+      setError(err?.message || 'Unable to retrieve dashboard analytics. Please verify network and retry.');
     } finally {
       setIsLoading(false);
     }
@@ -220,7 +223,14 @@ export const DashboardPage: React.FC = () => {
 
   if (isLoading && !overview) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <div className="p-3.5 rounded-xl bg-surface border border-border flex items-center justify-between text-xs text-content-muted">
+          <div className="flex items-center gap-2">
+            <div className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <span className="font-medium">Loading synchronized account performance...</span>
+          </div>
+          <span className="text-[11px] font-mono">BM Forex Hub Live Sync</span>
+        </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(i => <SkeletonMetricCard key={i} />)}
         </div>
@@ -229,6 +239,34 @@ export const DashboardPage: React.FC = () => {
           <div className="lg:col-span-4"><SkeletonMetricCard /></div>
         </div>
         <SkeletonTable />
+      </div>
+    );
+  }
+
+  if (error && !overview) {
+    return (
+      <div className="space-y-6 animate-in fade-in duration-200">
+        <div className="p-6 rounded-2xl bg-danger-soft/30 border border-danger/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-danger/10 border border-danger/20 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5 text-danger" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-content-primary">Dashboard Analytics Unavailable</h3>
+              <p className="text-xs text-content-muted mt-0.5">{error}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={loadDashboardData}
+            className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs shrink-0 self-start sm:self-auto cursor-pointer"
+          >
+            Retry Connection
+          </button>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 opacity-60">
+          {[1, 2, 3, 4].map(i => <SkeletonMetricCard key={i} />)}
+        </div>
       </div>
     );
   }

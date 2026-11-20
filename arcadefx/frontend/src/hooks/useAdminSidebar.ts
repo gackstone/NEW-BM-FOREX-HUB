@@ -1,0 +1,180 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
+
+const STORAGE_KEY = 'bmforexhub_sidebar_expanded';
+
+export interface UseAdminSidebarReturn {
+  isDesktopExpanded: boolean;
+  isMobileOpen: boolean;
+  isHovered: boolean;
+  isEffectiveExpanded: boolean;
+  toggleDesktop: () => void;
+  setDesktopExpanded: (expanded: boolean) => void;
+  toggleMobile: () => void;
+  openMobile: () => void;
+  closeMobile: () => void;
+  handlePointerEnter: (e: React.PointerEvent) => void;
+  handlePointerLeave: (e: React.PointerEvent) => void;
+}
+
+export function useAdminSidebar(): UseAdminSidebarReturn {
+  const location = useLocation();
+
+  // 1. Initialize desktop expanded preference from localStorage (avoids layout flash)
+  const [isDesktopExpanded, setIsDesktopExpanded] = useState<boolean>(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const stored = window.localStorage.getItem(STORAGE_KEY);
+        if (stored !== null) {
+          return stored === 'true';
+        }
+      }
+    } catch {}
+    return true; // Default expanded on desktop
+  });
+
+  // 2. Mobile slide-in drawer state (< 1024px)
+  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
+
+  // 3. Hover expansion state on desktop when collapsed
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+  const hoverInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverOutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Desktop expanded state is either user pinned-expanded OR temporarily hovered
+  const isEffectiveExpanded = isDesktopExpanded || isHovered;
+
+  // Persist preference to localStorage
+  const setDesktopExpanded = useCallback((expanded: boolean) => {
+    setIsDesktopExpanded(expanded);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, String(expanded));
+      }
+    } catch {}
+  }, []);
+
+  const toggleDesktop = useCallback(() => {
+    setIsDesktopExpanded((prev) => {
+      const next = !prev;
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, String(next));
+        }
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const openMobile = useCallback(() => {
+    setIsMobileOpen(true);
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = 'hidden';
+    }
+  }, []);
+
+  const closeMobile = useCallback(() => {
+    setIsMobileOpen(false);
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
+  }, []);
+
+  const toggleMobile = useCallback(() => {
+    setIsMobileOpen((prev) => {
+      const next = !prev;
+      if (typeof document !== 'undefined') {
+        document.body.style.overflow = next ? 'hidden' : '';
+      }
+      return next;
+    });
+  }, []);
+
+  // Pointer hover handlers (80ms debounce on enter, 180ms delay on leave)
+  const handlePointerEnter = useCallback((e: React.PointerEvent) => {
+    if (typeof window === 'undefined') return;
+    const isFineHover = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches;
+    if (!isFineHover) return;
+    if (e.pointerType === 'touch') return;
+    if (e.buttons !== 0) return; // Ignore drag / selection
+
+    if (hoverOutTimerRef.current) {
+      clearTimeout(hoverOutTimerRef.current);
+      hoverOutTimerRef.current = null;
+    }
+
+    hoverInTimerRef.current = setTimeout(() => {
+      setIsHovered(true);
+    }, 80);
+  }, []);
+
+  const handlePointerLeave = useCallback((e: React.PointerEvent) => {
+    if (typeof window === 'undefined') return;
+    if (e.pointerType === 'touch') return;
+
+    if (hoverInTimerRef.current) {
+      clearTimeout(hoverInTimerRef.current);
+      hoverInTimerRef.current = null;
+    }
+
+    hoverOutTimerRef.current = setTimeout(() => {
+      setIsHovered(false);
+    }, 180);
+  }, []);
+
+  // Automatically close mobile drawer and cancel hover expansion on route change
+  useEffect(() => {
+    closeMobile();
+    setIsHovered(false);
+  }, [location.pathname, closeMobile]);
+
+  // Handle window resize: automatically close mobile drawer if window expands to desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+        closeMobile();
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [closeMobile]);
+
+  // Handle Escape key: close mobile drawer or collapse hover expansion
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (isMobileOpen) {
+          closeMobile();
+        }
+        setIsHovered(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileOpen, closeMobile]);
+
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverInTimerRef.current) clearTimeout(hoverInTimerRef.current);
+      if (hoverOutTimerRef.current) clearTimeout(hoverOutTimerRef.current);
+      if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
+      }
+    };
+  }, []);
+
+  return {
+    isDesktopExpanded,
+    isMobileOpen,
+    isHovered,
+    isEffectiveExpanded,
+    toggleDesktop,
+    setDesktopExpanded,
+    toggleMobile,
+    openMobile,
+    closeMobile,
+    handlePointerEnter,
+    handlePointerLeave
+  };
+}

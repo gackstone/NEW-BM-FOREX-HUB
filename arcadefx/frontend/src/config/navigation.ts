@@ -1,24 +1,41 @@
 import React from 'react';
 import {
   LayoutDashboard,
+  Activity,
   BookOpen,
-  LineChart,
-  Bot,
   TrendingUp,
+  Layers,
   Calendar,
   Scale,
   FileText,
-  Trophy,
-  Cpu,
-  Settings,
-  ShieldCheck,
+  LineChart,
   Zap,
-  Layers,
+  Bot,
+  Cpu,
   CreditCard,
-  Users,
-  Activity
+  ShieldCheck,
+  Settings,
+  ShieldAlert,
+  Users
 } from 'lucide-react';
 import { BOT_NAME } from './appConfig';
+import {
+  ADMIN_PRIMARY_NAV_ITEMS,
+  ADMIN_SETTINGS_ITEM,
+  ADMIN_SIGNOUT_ITEM,
+  ADMIN_TERMINAL_ITEM,
+  ALL_ADMIN_NAV_ITEMS,
+  AdminNavItem
+} from '../components/admin/navigation';
+
+export type { AdminNavItem };
+export {
+  ADMIN_PRIMARY_NAV_ITEMS,
+  ADMIN_SETTINGS_ITEM,
+  ADMIN_SIGNOUT_ITEM,
+  ADMIN_TERMINAL_ITEM,
+  ALL_ADMIN_NAV_ITEMS
+};
 
 export interface NavItemConfig {
   id: string;
@@ -37,20 +54,10 @@ export interface NavGroupConfig {
   basePaths: string[];
 }
 
-export const PRIMARY_NAV_ITEMS: NavItemConfig[] = [
-  { id: 'dashboard', name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
-  { id: 'signals', name: 'Live Signal Grid', to: '/signals', icon: Activity },
-  { id: 'journal', name: 'Trading Journal', to: '/journal', icon: BookOpen },
-  { id: 'charts', name: 'Charts', to: '/charts', icon: TrendingUp },
-  { id: 'order-book', name: 'Order Book Intelligence', to: '/order-book', icon: Layers },
-  { id: 'macro-calendar', name: 'Economic Calendar', to: '/macro-calendar', icon: Calendar },
-  { id: 'currency-strength', name: 'Currency Strength', to: '/currency-strength', icon: Scale },
-  { id: 'sec-tracker', name: 'SEC & Politician Tracker', to: '/sec-tracker', icon: FileText },
-  { id: 'performance', name: 'Performance', to: '/performance', icon: LineChart },
-  { id: 'ai-coach', name: 'AI Coach', to: '/ai-coach', icon: Zap },
-  { id: 'mt5-bot', name: BOT_NAME, to: '/bot', icon: Bot },
-  { id: 'bridge', name: 'MT5 Bridge', to: '/bridge', icon: Cpu }
-];
+/**
+ * Primary navigation aligned with centralized 16-item configuration
+ */
+export const PRIMARY_NAV_ITEMS: NavItemConfig[] = ADMIN_PRIMARY_NAV_ITEMS;
 
 export const MARKET_INTEL_GROUP: NavGroupConfig = {
   id: 'market-intel',
@@ -72,5 +79,5 @@ export const BOTTOM_NAV_ITEMS: NavItemConfig[] = [
   { id: 'kyc', name: 'KYC Verification', to: '/kyc', icon: ShieldCheck },
   { id: 'community', name: 'Our Community', to: '/community', icon: Users },
   { id: 'settings', name: 'Settings', to: '/settings', icon: Settings, badge: '!' },
-  { id: 'admin', name: 'Admin Terminal', to: '/admin', icon: ShieldCheck, adminOnly: true }
+  { id: 'admin', name: 'Admin Terminal', to: '/admin', icon: ShieldAlert, adminOnly: true }
 ];
