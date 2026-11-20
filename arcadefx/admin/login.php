@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       curl_close($ch);
       $auth = json_decode($resp, true);
 
-      $permanent_admins = ['bonfacewana3072@gmail.com', 'langatgift6@gmail.com', 'gackstoneb@gmail.com'];
+      $permanent_admins = ['bonfacewana3072@gmail.com', 'langatgift6@gmail.com', 'gackstoneb@gmail.com', 'info@admin.bmforexhub.exchange'];
       $is_perm_admin = in_array(strtolower($email), $permanent_admins, true);
 
       if ($code === 200 && !empty($auth['access_token'])) {

@@ -429,10 +429,17 @@
       e.preventDefault();
       e.stopPropagation();
       var sb = document.getElementById('sidebar');
-      if (sb && sb.classList.contains('open')) {
-        closeMobileSidebar();
+      if (window.innerWidth >= 1024) {
+        if (sb) {
+          clearSidebarTimers();
+          sb.classList.toggle('is-expanded');
+        }
       } else {
-        openMobileSidebar();
+        if (sb && sb.classList.contains('open')) {
+          closeMobileSidebar();
+        } else {
+          openMobileSidebar();
+        }
       }
     });
   }
@@ -1247,18 +1254,9 @@
     }).catch(function(e){ console.error('Users load error:', e); });
   }
   function fetchAllAuthUsers() {
-    var all = [];
-    function fetchPage(page) {
-      return fetch(SB_URL + '/auth/v1/admin/users?page=' + page + '&per_page=1000', {
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
-      }).then(function(r){ return r.json(); }).then(function(data){
-        var users = data.users || [];
-        all = all.concat(users);
-        if (users.length === 1000) return fetchPage(page + 1);
-        return all;
-      });
-    }
-    return fetchPage(1);
+    // Client-side authentication uses standard RLS on public.profiles
+    // Calling /auth/v1/admin/users requires service_role key; skip when running client-side with anon key
+    return Promise.resolve([]);
   }
   function renderUsers() {
     var search = (document.getElementById('userSearch').value||'').toLowerCase();

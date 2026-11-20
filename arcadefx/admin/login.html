@@ -458,17 +458,17 @@ document.getElementById('adminLoginForm').addEventListener('submit', async funct
   loginBtn.innerHTML = '<span>Authorizing Access...</span>';
 
   try {
-    var email = u;
+    var email = u.trim().toLowerCase();
     // If username without @ was entered, resolve email
     if (!u.includes('@')) {
       var rpcRes = await fetch(SB_URL + '/rest/v1/rpc/get_email_by_username', {
         method: 'POST',
         headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_username: u })
+        body: JSON.stringify({ p_username: u.trim() })
       });
       if (rpcRes.ok) {
         var resolvedEmail = await rpcRes.json();
-        if (resolvedEmail) email = resolvedEmail;
+        if (resolvedEmail) email = resolvedEmail.trim().toLowerCase();
       }
     }
 
