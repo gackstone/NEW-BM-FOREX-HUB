@@ -15,7 +15,16 @@ console.log('  Node Version:   ', process.version);
 console.log('  Build Timestamp:', new Date().toISOString());
 console.log('====================================================');
 
+// Synchronize static HTML entry points
+try {
+  require('./scripts/generate-html.js');
+} catch (e) {
+  console.warn('[WARN] Could not run generate-html.js:', e.message);
+}
+
 const requiredFiles = [
+  'index.html',
+  'login.html',
   'index.php',
   'login.php',
   'logout.php',

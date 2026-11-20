@@ -5,20 +5,30 @@
   "buildCommand": "npm run build",
   "installCommand": "npm ci --prefer-offline || npm install --production",
   "outputDirectory": ".",
-  "functions": {
-    "api/**/*.php": {
-      "runtime": "vercel-php@0.7.3"
-    },
-    "*.php": {
-      "runtime": "vercel-php@0.7.3"
-    },
-    "views/*.php": {
-      "runtime": "vercel-php@0.7.3"
-    },
-    "market_overview/*.php": {
-      "runtime": "vercel-php@0.7.3"
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
-  },
+  ],
   "routes": [
     {
       "src": "^/css/(.*)$",
@@ -33,16 +43,16 @@
       "dest": "/BM-ForexHub-Logo-Circle.png"
     },
     {
-      "src": "^/login/?$",
-      "dest": "/login.php"
+      "src": "^/login(\\.(html|php))?/?$",
+      "dest": "/login.html"
     },
     {
-      "src": "^/logout/?$",
-      "dest": "/logout.php"
+      "src": "^/logout(\\.(html|php))?/?$",
+      "dest": "/login.html"
     },
     {
-      "src": "^/$",
-      "dest": "/index.php"
+      "src": "^/(index(\\.(html|php))?)?/?$",
+      "dest": "/index.html"
     },
     {
       "src": "^/(.*)$",
