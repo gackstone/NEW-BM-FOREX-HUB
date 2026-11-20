@@ -8,10 +8,21 @@
   var SB_URL  = 'https://rmnudqejyrrklltodiaf.supabase.co';
   var SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
 
+  function getAuthBearer() {
+    var token = sessionStorage.getItem('bm_admin_token');
+    if (!token) {
+      try {
+        var sess = JSON.parse(localStorage.getItem('bm_admin_session') || '{}');
+        if (sess && sess.token) token = sess.token;
+      } catch(e) {}
+    }
+    return token ? ('Bearer ' + token) : ('Bearer ' + SB_KEY);
+  }
+
   function sbGet(path, params) {
     var url = SB_URL + '/rest/v1/' + path;
     if (params) url += '?' + params;
-    return fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } })
+    return fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() } })
       .then(function(r){ return r.json(); });
   }
   function sbGetAll(path, select, pageSize) {
@@ -20,7 +31,7 @@
     function fetchPage(offset) {
       var url = SB_URL + '/rest/v1/' + path + '?select=' + (select||'*') + '&order=created_at.desc&limit=' + pageSize + '&offset=' + offset;
       return fetch(url, {
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Prefer': 'count=exact' }
+        headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer(), 'Prefer': 'count=exact' }
       }).then(function(r){
         return r.json().then(function(data){
           if (!Array.isArray(data)) return all;
@@ -34,7 +45,7 @@
   }
   function sbPost(path, body, method) {    return fetch(SB_URL + '/rest/v1/' + path, {
       method: method || 'POST',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+      headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer(), 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
       body: JSON.stringify(body)
     }).then(function(r){ return r.json(); });
   }
@@ -42,7 +53,7 @@
   function sbDelete(path) {
     return fetch(SB_URL + '/rest/v1/' + path, {
       method: 'DELETE',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() }
     }).then(function(r){ return r.json(); });
   }
 
@@ -684,66 +695,96 @@
     var syncEl = document.getElementById('chartSyncText');
     if (syncEl) syncEl.textContent = 'Synchronizing with database...';
 
-    var p1 = sbGetAll('profiles', 'id,created_at').catch(function(e){
-      console.warn('Profiles fetch warning:', e);
-      return [];
-    });
-    var p2 = fetchAllAuthUsers().catch(function(e){
-      console.warn('Auth users fetch warning:', e);
-      return [];
-    });
-    var p3 = sbGet('payments', 'select=*&order=created_at.desc&limit=500').catch(function(e){
-      console.warn('Payments fetch warning:', e);
-      return [];
-    });
+    var days = trendChartState.days || 30;
 
-    Promise.all([p1, p2, p3]).then(function(results) {
-      var profileList = Array.isArray(results[0]) ? results[0] : [];
-      var authList = Array.isArray(results[1]) ? results[1] : [];
-      var paymentList = Array.isArray(results[2]) ? results[2] : [];
+    // Use direct database aggregation RPC for authoritative performance metrics
+    fetch(SB_URL + '/rest/v1/rpc/get_admin_dashboard_analytics', {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': getAuthBearer(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_days: days })
+    })
+    .then(function(r) {
+      if (!r.ok) throw new Error('Database analytics query returned status ' + r.status);
+      return r.json();
+    })
+    .then(function(data) {
+      if (!data || typeof data !== 'object') throw new Error('Invalid analytics response format');
 
-      var profileMap = {};
-      profileList.forEach(function(p){ if(p.id) profileMap[p.id] = p; });
-
-      var mergedUsers = profileList.slice();
-      authList.forEach(function(au){
-        if(au.id && !profileMap[au.id]){
-          mergedUsers.push({
-            id: au.id,
-            created_at: au.created_at || au.confirmed_at || new Date().toISOString()
-          });
-        }
-      });
-
-      var now = Date.now();
-      var weekAgo = now - 7 * 86400000;
-      var todayStart = new Date(); todayStart.setHours(0,0,0,0);
-      var total = mergedUsers.length;
-      var newWeek = mergedUsers.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() > weekAgo; }).length;
-      var newToday = mergedUsers.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() >= todayStart.getTime(); }).length;
+      var total = data.total_users || 0;
+      var newWeek = data.new_this_week || 0;
+      var activeWeek = data.active_this_week || newWeek;
+      var newToday = data.new_today || 0;
 
       var elTotal = document.getElementById('statTotal');
       if (elTotal) elTotal.textContent = total.toLocaleString();
       var elActive = document.getElementById('statActive');
-      if (elActive) elActive.textContent = newWeek.toLocaleString();
+      if (elActive) elActive.textContent = activeWeek.toLocaleString();
       var elNewWeek = document.getElementById('statNewWeek');
       if (elNewWeek) elNewWeek.textContent = newWeek.toLocaleString();
       var elNewToday = document.getElementById('statNewToday');
       if (elNewToday) elNewToday.textContent = newToday.toLocaleString();
 
       if (syncEl) {
-        var d = new Date();
-        var timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        syncEl.textContent = 'Synchronized with Supabase DB at ' + timeStr;
+        syncEl.textContent = 'Synchronized with Supabase DB at ' + (data.sync_time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       }
 
-      trendChartState.users = mergedUsers;
-      trendChartState.payments = paymentList;
+      trendChartState.dbMetrics = data;
+      trendChartState.trendSeries = Array.isArray(data.trend) ? data.trend : [];
       initTrendChartControls();
       renderTrendGraph();
-    }).catch(function(e){
-      console.error('Dashboard load error:', e);
-      if (syncEl) syncEl.textContent = 'Data connection offline';
+    })
+    .catch(function(e) {
+      console.warn('RPC analytics failed, falling back to client query:', e);
+      if (syncEl) syncEl.textContent = 'Data connection offline: ' + e.message;
+
+      // Fallback: client-side fetch if RPC is unavailable
+      var p1 = sbGetAll('profiles', 'id,created_at').catch(function(){ return []; });
+      var p2 = fetchAllAuthUsers().catch(function(){ return []; });
+      var p3 = sbGet('payments', 'select=*&order=created_at.desc&limit=500').catch(function(){ return []; });
+
+      Promise.all([p1, p2, p3]).then(function(results) {
+        var profileList = Array.isArray(results[0]) ? results[0] : [];
+        var authList = Array.isArray(results[1]) ? results[1] : [];
+        var paymentList = Array.isArray(results[2]) ? results[2] : [];
+
+        var profileMap = {};
+        profileList.forEach(function(p){ if(p.id) profileMap[p.id] = p; });
+
+        var mergedUsers = profileList.slice();
+        authList.forEach(function(au){
+          if(au.id && !profileMap[au.id]){
+            mergedUsers.push({
+              id: au.id,
+              created_at: au.created_at || au.confirmed_at || new Date().toISOString()
+            });
+          }
+        });
+
+        var now = Date.now();
+        var weekAgo = now - 7 * 86400000;
+        var todayStart = new Date(); todayStart.setHours(0,0,0,0);
+        var total = mergedUsers.length;
+        var newWeek = mergedUsers.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() > weekAgo; }).length;
+        var newToday = mergedUsers.filter(function(u){ return u.created_at && new Date(u.created_at).getTime() >= todayStart.getTime(); }).length;
+
+        var elTotal = document.getElementById('statTotal');
+        if (elTotal) elTotal.textContent = total.toLocaleString();
+        var elActive = document.getElementById('statActive');
+        if (elActive) elActive.textContent = newWeek.toLocaleString();
+        var elNewWeek = document.getElementById('statNewWeek');
+        if (elNewWeek) elNewWeek.textContent = newWeek.toLocaleString();
+        var elNewToday = document.getElementById('statNewToday');
+        if (elNewToday) elNewToday.textContent = newToday.toLocaleString();
+
+        trendChartState.users = mergedUsers;
+        trendChartState.payments = paymentList;
+        initTrendChartControls();
+        renderTrendGraph();
+      });
     });
   }
 
@@ -769,7 +810,7 @@
         this.classList.add('active');
         trendChartState.days = parseInt(this.dataset.days, 10) || 30;
         trendChartState.hoverIdx = -1;
-        renderTrendGraph();
+        loadDashboard();
       });
     });
 
@@ -813,8 +854,15 @@
     var fullDates = [];
     var now = new Date();
 
-    // 1 Day mode: 24 hourly buckets
-    if (days === 1) {
+    // Prefer direct database time-series buckets if available from RPC
+    if (trendChartState.trendSeries && trendChartState.trendSeries.length > 0) {
+      trendChartState.trendSeries.forEach(function(item) {
+        labels.push(item.label || item.date);
+        fullDates.push(item.full_date || item.date);
+        counts.push(metric === 'revenue' ? parseFloat(item.revenue || 0) : parseInt(item.users || 0, 10));
+      });
+    } else if (days === 1) {
+      // 1 Day mode fallback: 24 hourly buckets
       for (var h = 23; h >= 0; h--) {
         var startH = new Date(now.getTime() - (h + 1) * 3600000);
         var endH = new Date(now.getTime() - h * 3600000);
@@ -842,7 +890,7 @@
         }
       }
     } else {
-      // Multi-day mode: daily buckets
+      // Multi-day mode fallback: daily buckets
       for (var i = days - 1; i >= 0; i--) {
         var d = new Date(now);
         d.setDate(d.getDate() - i);
@@ -879,9 +927,16 @@
     var elSummaryVal = document.getElementById('chartSummaryVal');
     var elSubtitle = document.getElementById('chartSubtitle');
 
+    var totalUsersVal = (trendChartState.dbMetrics && trendChartState.dbMetrics.total_users != null)
+      ? trendChartState.dbMetrics.total_users
+      : ((trendChartState.users || []).length);
+    var totalRevVal = (trendChartState.dbMetrics && trendChartState.dbMetrics.total_revenue != null)
+      ? trendChartState.dbMetrics.total_revenue
+      : totalPeriod;
+
     if (metric === 'users') {
       if (elSummaryLabel) elSummaryLabel.textContent = 'TOTAL REGISTERED TRADERS';
-      if (elSummaryVal) elSummaryVal.textContent = (trendChartState.users || []).length.toLocaleString();
+      if (elSummaryVal) elSummaryVal.textContent = totalUsersVal.toLocaleString();
       if (elSubtitle) elSubtitle.textContent = 'Real-time analytical spline trajectory based on registered trader activity';
       if (elPeriod) elPeriod.textContent = totalPeriod.toLocaleString() + ' users';
       if (elAvg) elAvg.textContent = avgDaily + (days === 1 ? ' / hr' : ' / day');
@@ -889,7 +944,7 @@
     } else {
       var periodText = days === 1 ? 'TODAY' : days + ' DAYS';
       if (elSummaryLabel) elSummaryLabel.textContent = 'TOTAL PLATFORM REVENUE (' + periodText + ')';
-      if (elSummaryVal) elSummaryVal.textContent = 'KES ' + Math.round(totalPeriod).toLocaleString();
+      if (elSummaryVal) elSummaryVal.textContent = 'KES ' + Math.round(totalRevVal).toLocaleString();
       if (elSubtitle) elSubtitle.textContent = 'Real-time analytical spline trajectory based on gross payment transaction volume';
       if (elPeriod) elPeriod.textContent = 'KES ' + Math.round(totalPeriod).toLocaleString();
       if (elAvg) elAvg.textContent = 'KES ' + Math.round(avgDaily).toLocaleString() + (days === 1 ? ' / hr' : ' / day');
@@ -898,10 +953,12 @@
 
     // Toggle empty state if dataset has no recorded elements
     if (emptyEl) {
-      if (totalPeriod === 0 && (trendChartState.users.length === 0 && trendChartState.payments.length === 0)) {
+      if (totalPeriod === 0 && (!trendChartState.trendSeries || trendChartState.trendSeries.length === 0) && (trendChartState.users.length === 0 && trendChartState.payments.length === 0)) {
         emptyEl.style.display = 'flex';
       } else {
         emptyEl.style.display = 'none';
+      }
+    }
       }
     }
 

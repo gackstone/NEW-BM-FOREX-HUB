@@ -697,8 +697,8 @@ export class LiveSignalGridService {
           rsi: Math.round(rsiH1),
           lastBos: lastBosEvent ? { dir: lastBosEvent.direction.toLowerCase() as any, price: roundPrice(pair.code, lastBosEvent.brokenSwingPrice) } : undefined,
           lastChoch: lastChochEvent ? { dir: lastChochEvent.direction.toLowerCase() as any, price: roundPrice(pair.code, lastChochEvent.brokenSwingPrice) } : undefined,
-          orderBlock: recentOB ? { high: roundPrice(pair.code, recentOB.high), low: roundPrice(pair.code, recentOB.low), type: recentOB.type } : undefined,
-          fvg: recentFVG ? { top: roundPrice(pair.code, recentFVG.top), bottom: roundPrice(pair.code, recentFVG.bottom) } : undefined,
+          orderBlock: recentOB ? { high: roundPrice(pair.code, (recentOB as any).upperPrice ?? (recentOB as any).high), low: roundPrice(pair.code, (recentOB as any).lowerPrice ?? (recentOB as any).low), type: recentOB.type } : undefined,
+          fvg: recentFVG ? { top: roundPrice(pair.code, (recentFVG as any).upperPrice ?? (recentFVG as any).top), bottom: roundPrice(pair.code, (recentFVG as any).lowerPrice ?? (recentFVG as any).bottom) } : undefined,
           trendDetail: smcH1.structureStateNote,
           session
         };

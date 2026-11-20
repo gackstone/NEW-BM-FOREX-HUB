@@ -5,6 +5,20 @@
 (function() {
   'use strict';
 
+  var SB_URL = 'https://rmnudqejyrrklltodiaf.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
+
+  function getAuthBearer() {
+    var token = sessionStorage.getItem('bm_admin_token');
+    if (!token) {
+      try {
+        var sess = JSON.parse(localStorage.getItem('bm_admin_session') || '{}');
+        if (sess && sess.token) token = sess.token;
+      } catch(e) {}
+    }
+    return token ? ('Bearer ' + token) : ('Bearer ' + SB_KEY);
+  }
+
   var currentPage = 1;
   var currentLimit = 25;
   var totalRecords = 0;
@@ -35,54 +49,80 @@
     }
   }
 
-  function loadKycVerifications(page) {
+  function fetchKycFromSupabase(page) {
     if (page) currentPage = page;
     var tbody = document.getElementById('kycTableBody');
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Loading KYC verifications...</td></tr>';
 
-    var url = 'api/kyc-management.php?action=list&page=' + currentPage + '&limit=' + currentLimit;
-    if (currentStatus && currentStatus !== 'all') url += '&status=' + encodeURIComponent(currentStatus);
-    if (currentSearch) url += '&search=' + encodeURIComponent(currentSearch);
+    var headers = {
+      'apikey': SB_KEY,
+      'Authorization': getAuthBearer(),
+      'Prefer': 'count=exact'
+    };
 
-    fetch(url)
+    fetch(SB_URL + '/rest/v1/kyc_verifications?select=*&order=created_at.desc', { headers: headers })
       .then(function(r) { return r.json(); })
-      .then(function(res) {
-        if (!res.success) {
-          tbody.innerHTML = '<tr><td colspan="6" class="table-empty" style="color:#ef4444">Failed: ' + esc(res.error || 'Server error') + '</td></tr>';
+      .then(function(rows) {
+        if (!Array.isArray(rows)) {
+          tbody.innerHTML = '<tr><td colspan="6" class="table-empty" style="color:#ef4444">Failed loading KYC verifications from database.</td></tr>';
           return;
         }
 
-        // Update stats
-        if (res.summary) {
-          document.getElementById('kycStatTotal').textContent = res.summary.total || 0;
-          document.getElementById('kycStatApproved').textContent = res.summary.approved || 0;
-          document.getElementById('kycStatInReview').textContent = res.summary.in_review || 0;
-          document.getElementById('kycStatDeclined').textContent = res.summary.declined || 0;
-          document.getElementById('kycStatPending').textContent = res.summary.pending || 0;
-        }
+        var total = rows.length;
+        var approved = 0, inReview = 0, declined = 0, pending = 0;
+        rows.forEach(function(r) {
+          var s = (r.status || '').toLowerCase();
+          if (s === 'approved') approved++;
+          else if (s === 'in review') inReview++;
+          else if (s === 'declined' || s === 'failed') declined++;
+          else if (s === 'pending' || s === 'in progress') pending++;
+        });
 
-        var rows = res.data || [];
-        totalRecords = (res.pagination && res.pagination.total) || rows.length;
+        var elTotal = document.getElementById('kycStatTotal');
+        if (elTotal) elTotal.textContent = total;
+        var elApp = document.getElementById('kycStatApproved');
+        if (elApp) elApp.textContent = approved;
+        var elRev = document.getElementById('kycStatInReview');
+        if (elRev) elRev.textContent = inReview;
+        var elDec = document.getElementById('kycStatDeclined');
+        if (elDec) elDec.textContent = declined;
+        var elPen = document.getElementById('kycStatPending');
+        if (elPen) elPen.textContent = pending;
 
-        if (rows.length === 0) {
+        var filtered = rows.filter(function(r) {
+          if (currentStatus && currentStatus !== 'all') {
+            if ((r.status || '').toLowerCase() !== currentStatus.toLowerCase()) return false;
+          }
+          if (currentSearch) {
+            var q = currentSearch.toLowerCase();
+            var uid = (r.user_id || '').toLowerCase();
+            var sid = (r.session_id || '').toLowerCase();
+            var doc = (r.document_number || '').toLowerCase();
+            if (uid.indexOf(q) === -1 && sid.indexOf(q) === -1 && doc.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        totalRecords = filtered.length;
+        var startIdx = (currentPage - 1) * currentLimit;
+        var pageRows = filtered.slice(startIdx, startIdx + currentLimit);
+
+        if (pageRows.length === 0) {
           tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No KYC verification records found.</td></tr>';
           updatePagination(0, 0);
           return;
         }
 
         var html = '';
-        rows.forEach(function(row) {
-          var userDisplay = esc(row.username || row.email || row.user_id);
-          var fullName = (row.first_name || row.last_name) ? esc(row.first_name + ' ' + (row.last_name || '')) : '';
+        pageRows.forEach(function(row) {
+          var userDisplay = esc(row.user_id ? (row.user_id.substring(0, 18) + '...') : '--');
           var shortSession = esc(row.session_id ? (row.session_id.substring(0, 8) + '...' + row.session_id.substring(row.session_id.length - 4)) : '--');
           var createdStr = row.created_at ? new Date(row.created_at).toLocaleDateString() : '--';
           var completedStr = row.completed_at ? new Date(row.completed_at).toLocaleDateString() : '--';
 
           html += '<tr>'
             + '<td>'
-              + '<div style="font-weight:600;color:#fff;">' + userDisplay + '</div>'
-              + (fullName ? '<div style="font-size:0.75rem;color:#8fa3b8;">' + fullName + '</div>' : '')
+              + '<div style="font-weight:600;color:#fff;">Trader Account</div>'
               + '<div style="font-size:0.72rem;color:#5b6475;font-family:monospace;">ID: ' + esc(row.user_id) + '</div>'
             + '</td>'
             + '<td>'
@@ -94,7 +134,6 @@
             + '<td>'
               + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
                 + '<button class="btn-secondary-sm" style="padding:4px 8px;font-size:0.72rem;" onclick="window.inspectKycSession(\'' + esc(row.session_id) + '\')">Inspect</button>'
-                + '<button class="btn-secondary-sm" style="padding:4px 8px;font-size:0.72rem;" onclick="window.syncKycSession(\'' + esc(row.session_id) + '\')">Sync Didit</button>'
                 + '<button class="btn-primary-sm" style="padding:4px 8px;font-size:0.72rem;background:#F0B429;color:#0B0F14;" onclick="window.openKycOverrideModal(\'' + esc(row.user_id) + '\',\'' + esc(userDisplay) + '\',\'' + esc(row.status) + '\')">Override</button>'
               + '</div>'
             + '</td>'
@@ -102,11 +141,94 @@
         });
 
         tbody.innerHTML = html;
-        updatePagination(rows.length, totalRecords);
+        updatePagination(pageRows.length, totalRecords);
       })
       .catch(function(err) {
         tbody.innerHTML = '<tr><td colspan="6" class="table-empty" style="color:#ef4444">Network error loading KYC verifications.</td></tr>';
       });
+  }
+
+  function loadKycVerifications(page) {
+    if (page) currentPage = page;
+    var tbody = document.getElementById('kycTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Loading KYC verifications...</td></tr>';
+
+    var url = 'api/kyc-management.php?action=list&page=' + currentPage + '&limit=' + currentLimit;
+    if (currentStatus && currentStatus !== 'all') url += '&status=' + encodeURIComponent(currentStatus);
+    if (currentSearch) url += '&search=' + encodeURIComponent(currentSearch);
+
+    fetch(url)
+      .then(function(r) {
+        if (!r.ok) return fetchKycFromSupabase(page);
+        return r.text().then(function(txt) {
+          var trimmed = (txt || '').trim();
+          if (trimmed.startsWith('<?php') || (trimmed.startsWith('<') && !trimmed.startsWith('<?xml'))) {
+            return fetchKycFromSupabase(page);
+          }
+          try {
+            var res = JSON.parse(txt);
+            if (!res.success) return fetchKycFromSupabase(page);
+
+            // Update stats
+            if (res.summary) {
+              document.getElementById('kycStatTotal').textContent = res.summary.total || 0;
+              document.getElementById('kycStatApproved').textContent = res.summary.approved || 0;
+              document.getElementById('kycStatInReview').textContent = res.summary.in_review || 0;
+              document.getElementById('kycStatDeclined').textContent = res.summary.declined || 0;
+              document.getElementById('kycStatPending').textContent = res.summary.pending || 0;
+            }
+
+            var rows = res.data || [];
+            totalRecords = (res.pagination && res.pagination.total) || rows.length;
+
+            if (rows.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No KYC verification records found.</td></tr>';
+              updatePagination(0, 0);
+              return;
+            }
+
+            var html = '';
+            rows.forEach(function(row) {
+              var userDisplay = esc(row.username || row.email || row.user_id);
+              var fullName = (row.first_name || row.last_name) ? esc(row.first_name + ' ' + (row.last_name || '')) : '';
+              var shortSession = esc(row.session_id ? (row.session_id.substring(0, 8) + '...' + row.session_id.substring(row.session_id.length - 4)) : '--');
+              var createdStr = row.created_at ? new Date(row.created_at).toLocaleDateString() : '--';
+              var completedStr = row.completed_at ? new Date(row.completed_at).toLocaleDateString() : '--';
+
+              html += '<tr>'
+                + '<td>'
+                  + '<div style="font-weight:600;color:#fff;">' + userDisplay + '</div>'
+                  + (fullName ? '<div style="font-size:0.75rem;color:#8fa3b8;">' + fullName + '</div>' : '')
+                  + '<div style="font-size:0.72rem;color:#5b6475;font-family:monospace;">ID: ' + esc(row.user_id) + '</div>'
+                + '</td>'
+                + '<td>'
+                  + '<span title="' + esc(row.session_id) + '" style="font-family:monospace;font-size:0.78rem;background:rgba(255,255,255,0.03);padding:3px 6px;border-radius:4px;border:1px solid #1e2d42;">' + shortSession + '</span>'
+                + '</td>'
+                + '<td>' + getStatusBadge(row.status) + '</td>'
+                + '<td style="font-size:0.8rem;color:#8fa3b8;">' + createdStr + '</td>'
+                + '<td style="font-size:0.8rem;color:#8fa3b8;">' + completedStr + '</td>'
+                + '<td>'
+                  + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+                    + '<button class="btn-secondary-sm" style="padding:4px 8px;font-size:0.72rem;" onclick="window.inspectKycSession(\'' + esc(row.session_id) + '\')">Inspect</button>'
+                    + '<button class="btn-secondary-sm" style="padding:4px 8px;font-size:0.72rem;" onclick="window.syncKycSession(\'' + esc(row.session_id) + '\')">Sync Didit</button>'
+                    + '<button class="btn-primary-sm" style="padding:4px 8px;font-size:0.72rem;background:#F0B429;color:#0B0F14;" onclick="window.openKycOverrideModal(\'' + esc(row.user_id) + '\',\'' + esc(userDisplay) + '\',\'' + esc(row.status) + '\')">Override</button>'
+                  + '</div>'
+                + '</td>'
+              + '</tr>';
+            });
+
+            tbody.innerHTML = html;
+            updatePagination(rows.length, totalRecords);
+          } catch(err) {
+            return fetchKycFromSupabase(page);
+          }
+        });
+      })
+      .catch(function(err) {
+        return fetchKycFromSupabase(page);
+      });
+  }
   }
 
   function updatePagination(count, total) {
@@ -132,22 +254,21 @@
     body.innerHTML = '<div class="table-empty">Loading session details from database...</div>';
     modal.style.display = 'flex';
 
-    fetch('api/kyc-management.php?action=inspect&session_id=' + encodeURIComponent(sessionId))
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        if (!res.success || !res.verification) {
-          body.innerHTML = '<div class="table-empty" style="color:#ef4444">Failed: ' + esc(res.error || 'Session not found') + '</div>';
+    function directSupabaseInspect() {
+      fetch(SB_URL + '/rest/v1/kyc_verifications?session_id=eq.' + encodeURIComponent(sessionId), {
+        headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() }
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(rows) {
+        if (!Array.isArray(rows) || rows.length === 0) {
+          body.innerHTML = '<div class="table-empty" style="color:#ef4444">Session record not found in database.</div>';
           return;
         }
-
-        var v = res.verification;
+        var v = rows[0];
         var decision = {};
         try {
-          if (v.decision) decision = JSON.parse(v.decision);
+          if (v.decision) decision = typeof v.decision === 'object' ? v.decision : JSON.parse(v.decision);
         } catch(e) {}
-
-        var webhooks = res.webhooks || [];
-        var audits = res.audits || [];
 
         var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:rgba(255,255,255,0.02);padding:14px;border-radius:8px;border:1px solid #1e2d42;font-size:0.83rem;">'
           + '<div><strong>User ID:</strong> <span style="font-family:monospace;">' + esc(v.user_id) + '</span></div>'
@@ -156,11 +277,10 @@
           + '<div><strong>Workflow ID:</strong> <span style="font-family:monospace;">' + esc(v.workflow_id) + '</span></div>'
           + '<div><strong>Created At:</strong> ' + esc(v.created_at || '--') + '</div>'
           + '<div><strong>Completed At:</strong> ' + esc(v.completed_at || '--') + '</div>'
-          + (v.review_notes ? '<div style="grid-column:1/-1;"><strong>Review / Override Notes:</strong> ' + esc(v.review_notes) + '</div>' : '')
+          + (v.failure_reason ? '<div style="grid-column:1/-1;color:#ef4444;"><strong>Failure Reason:</strong> ' + esc(v.failure_reason) + '</div>' : '')
           + (v.verification_url ? '<div style="grid-column:1/-1;"><strong>Verification Link:</strong> <a href="' + esc(v.verification_url) + '" target="_blank" rel="noopener" style="color:#1677FF;text-decoration:underline;">Open Didit Flow &rarr;</a></div>' : '')
         + '</div>';
 
-        // Decision breakdown if available
         if (Object.keys(decision).length > 0) {
           html += '<div style="border-top:1px solid #1e2d42;padding-top:12px;">'
             + '<h4 style="margin:0 0 8px;color:#fff;font-size:0.9rem;">Authoritative Decision Data</h4>'
@@ -169,42 +289,100 @@
             + '</div>'
           + '</div>';
         }
+        body.innerHTML = html;
+      })
+      .catch(function(err) {
+        body.innerHTML = '<div class="table-empty" style="color:#ef4444">Failed loading session details from database.</div>';
+      });
+    }
 
-        // Webhook timeline
-        html += '<div style="border-top:1px solid #1e2d42;padding-top:12px;">'
-          + '<h4 style="margin:0 0 8px;color:#fff;font-size:0.9rem;">Webhook Lifecycle Events (' + webhooks.length + ')</h4>';
+    fetch('api/kyc-management.php?action=inspect&session_id=' + encodeURIComponent(sessionId))
+      .then(function(r) {
+        if (!r.ok) return directSupabaseInspect();
+        return r.text().then(function(txt) {
+          var trimmed = (txt || '').trim();
+          if (trimmed.startsWith('<?php') || (trimmed.startsWith('<') && !trimmed.startsWith('<?xml'))) {
+            return directSupabaseInspect();
+          }
+          try {
+            var res = JSON.parse(txt);
+            if (!res.success || !res.verification) return directSupabaseInspect();
 
-        if (webhooks.length === 0) {
-          html += '<div style="color:#5b6475;font-size:0.8rem;">No webhook events recorded for this session yet.</div>';
-        } else {
-          html += '<table class="user-table" style="font-size:0.78rem;">'
-            + '<thead><tr><th>Event ID</th><th>Type</th><th>Status</th><th>Processed</th></tr></thead>'
-            + '<tbody>';
-          webhooks.forEach(function(w) {
-            html += '<tr>'
-              + '<td style="font-family:monospace;">' + esc(w.event_id) + '</td>'
-              + '<td>' + esc(w.event_type) + '</td>'
-              + '<td>' + getStatusBadge(w.status) + '</td>'
-              + '<td>' + esc(w.processed_at || w.created_at) + '</td>'
-            + '</tr>';
-          });
-          html += '</tbody></table>';
-        }
-        html += '</div>';
+            var v = res.verification;
+            var decision = {};
+            try {
+              if (v.decision) decision = JSON.parse(v.decision);
+            } catch(e) {}
 
-        // Audit Trail
-        if (audits.length > 0) {
-          html += '<div style="border-top:1px solid #1e2d42;padding-top:12px;">'
-            + '<h4 style="margin:0 0 8px;color:#fff;font-size:0.9rem;">Administrative Audit Trail</h4>'
-            + '<ul style="padding-left:18px;margin:0;font-size:0.8rem;color:#8fa3b8;">';
-          audits.forEach(function(a) {
-            html += '<li>'
-              + '<strong>' + esc(a.admin_id) + '</strong> changed status from <em>' + esc(a.previous_status) + '</em> to <strong>' + esc(a.new_status) + '</strong> on ' + esc(a.created_at)
-              + (a.reason ? '<br><span style="color:#cdd6e3;">Reason: ' + esc(a.reason) + '</span>' : '')
-            + '</li>';
-          });
-          html += '</ul></div>';
-        }
+            var webhooks = res.webhooks || [];
+            var audits = res.audits || [];
+
+            var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:rgba(255,255,255,0.02);padding:14px;border-radius:8px;border:1px solid #1e2d42;font-size:0.83rem;">'
+              + '<div><strong>User ID:</strong> <span style="font-family:monospace;">' + esc(v.user_id) + '</span></div>'
+              + '<div><strong>Status:</strong> ' + getStatusBadge(v.status) + '</div>'
+              + '<div><strong>Session ID:</strong> <span style="font-family:monospace;">' + esc(v.session_id) + '</span></div>'
+              + '<div><strong>Workflow ID:</strong> <span style="font-family:monospace;">' + esc(v.workflow_id) + '</span></div>'
+              + '<div><strong>Created At:</strong> ' + esc(v.created_at || '--') + '</div>'
+              + '<div><strong>Completed At:</strong> ' + esc(v.completed_at || '--') + '</div>'
+              + (v.review_notes ? '<div style="grid-column:1/-1;"><strong>Review / Override Notes:</strong> ' + esc(v.review_notes) + '</div>' : '')
+              + (v.verification_url ? '<div style="grid-column:1/-1;"><strong>Verification Link:</strong> <a href="' + esc(v.verification_url) + '" target="_blank" rel="noopener" style="color:#1677FF;text-decoration:underline;">Open Didit Flow &rarr;</a></div>' : '')
+            + '</div>';
+
+            // Decision breakdown if available
+            if (Object.keys(decision).length > 0) {
+              html += '<div style="border-top:1px solid #1e2d42;padding-top:12px;">'
+                + '<h4 style="margin:0 0 8px;color:#fff;font-size:0.9rem;">Authoritative Decision Data</h4>'
+                + '<div style="background:#101722;padding:12px;border-radius:8px;font-family:monospace;font-size:0.75rem;color:#8fa3b8;max-height:160px;overflow-y:auto;">'
+                  + esc(JSON.stringify(decision, null, 2))
+                + '</div>'
+              + '</div>';
+            }
+
+            // Webhook timeline
+            html += '<div style="border-top:1px solid #1e2d42;padding-top:12px;">'
+              + '<h4 style="margin:0 0 8px;color:#fff;font-size:0.9rem;">Webhook Lifecycle Events (' + webhooks.length + ')</h4>';
+
+            if (webhooks.length === 0) {
+              html += '<div style="color:#5b6475;font-size:0.8rem;">No webhook events recorded for this session yet.</div>';
+            } else {
+              html += '<table class="user-table" style="font-size:0.78rem;">'
+                + '<thead><tr><th>Event ID</th><th>Type</th><th>Status</th><th>Processed</th></tr></thead>'
+                + '<tbody>';
+              webhooks.forEach(function(w) {
+                html += '<tr>'
+                  + '<td style="font-family:monospace;">' + esc(w.event_id) + '</td>'
+                  + '<td>' + esc(w.event_type) + '</td>'
+                  + '<td>' + getStatusBadge(w.status) + '</td>'
+                  + '<td>' + esc(w.processed_at || w.created_at) + '</td>'
+                + '</tr>';
+              });
+              html += '</tbody></table>';
+            }
+            html += '</div>';
+
+            // Audit Trail
+            if (audits.length > 0) {
+              html += '<div style="border-top:1px solid #1e2d42;padding-top:12px;">'
+                + '<h4 style="margin:0 0 8px;color:#fff;font-size:0.9rem;">Administrative Audit Trail</h4>'
+                + '<ul style="padding-left:18px;margin:0;font-size:0.8rem;color:#8fa3b8;">';
+              audits.forEach(function(a) {
+                html += '<li>'
+                  + '<strong>' + esc(a.admin_id) + '</strong> changed status from <em>' + esc(a.previous_status) + '</em> to <strong>' + esc(a.new_status) + '</strong> on ' + esc(a.created_at)
+                  + (a.reason ? '<br><span style="color:#cdd6e3;">Reason: ' + esc(a.reason) + '</span>' : '')
+                + '</li>';
+              });
+              html += '</ul></div>';
+            }
+
+            body.innerHTML = html;
+          } catch(e) {
+            return directSupabaseInspect();
+          }
+        });
+      })
+      .catch(function(err) {
+        return directSupabaseInspect();
+      });
 
         body.innerHTML = html;
       })

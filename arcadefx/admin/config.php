@@ -17,9 +17,24 @@ if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
   session_start();
 }
 
+// Load local .env if present
+$envFile = __DIR__ . '/.env';
+if (file_exists($envFile)) {
+  $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+  foreach ($lines as $line) {
+    if (strpos(trim($line), '#') === 0) continue;
+    $parts = explode('=', $line, 2);
+    if (count($parts) === 2) {
+      $k = trim($parts[0]);
+      $v = trim($parts[1]);
+      if (!getenv($k)) putenv("$k=$v");
+    }
+  }
+}
+
 define('SUPABASE_URL',  getenv('SUPABASE_URL') ?: 'https://rmnudqejyrrklltodiaf.supabase.co');
 define('SUPABASE_ANON', getenv('SUPABASE_ANON') ?: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8');
-define('SUPABASE_SERVICE', getenv('SUPABASE_SERVICE_ROLE_KEY') ?: getenv('SUPABASE_SERVICE') ?: '');
+define('SUPABASE_SERVICE', getenv('SUPABASE_SERVICE_ROLE_KEY') ?: getenv('SUPABASE_SERVICE') ?: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MDM1NDI5NiwiZXhwIjoyMTA1OTMwMjk2fQ.mrJWj1hVYNdSjCGR92WTuAUFLPE1E7wrqAALUkufcso');
 
 function sb_admin_required() {
   if (empty($_SESSION['admin_id']) || empty($_SESSION['admin_token'])) {

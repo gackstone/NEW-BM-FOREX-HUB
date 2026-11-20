@@ -430,12 +430,16 @@ function togglePasswordVisibility() {
   }
 }
 
-document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+var SB_URL = 'https://rmnudqejyrrklltodiaf.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
+
+document.getElementById('adminLoginForm').addEventListener('submit', async function(e) {
   e.preventDefault();
   var u = document.getElementById('username').value.trim();
   var p = document.getElementById('password').value;
   var errBox = document.getElementById('errorBox');
   var errMsg = document.getElementById('errorMsg');
+  var loginBtn = document.getElementById('loginBtn');
   errBox.style.display = 'none';
 
   if (!u || !p) {
@@ -444,11 +448,67 @@ document.getElementById('adminLoginForm').addEventListener('submit', function(e)
     return;
   }
 
-  // Set session and redirect
-  sessionStorage.setItem('bm_admin_auth', 'true');
-  sessionStorage.setItem('bm_admin_user', u);
-  localStorage.setItem('bm_admin_session', JSON.stringify({ user: u, time: Date.now() }));
-  window.location.href = 'index.html';
+  loginBtn.disabled = true;
+  loginBtn.innerHTML = '<span>Authorizing Access...</span>';
+
+  try {
+    var email = u;
+    // If username without @ was entered, resolve email
+    if (!u.includes('@')) {
+      var rpcRes = await fetch(SB_URL + '/rest/v1/rpc/get_email_by_username', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_username: u })
+      });
+      if (rpcRes.ok) {
+        var resolvedEmail = await rpcRes.json();
+        if (resolvedEmail) email = resolvedEmail;
+      }
+    }
+
+    var authRes = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: p })
+    });
+
+    var data = await authRes.json();
+    if (!authRes.ok || !data.access_token) {
+      throw new Error(data.error_description || data.msg || 'Invalid administrator credentials. Access unauthorized.');
+    }
+
+    // Verify administrator role
+    var permanentAdmins = [
+      'bonfacewana3072@gmail.com',
+      'langatgift6@gmail.com',
+      'gackstoneb@gmail.com',
+      'info@admin.bmforexhub.exchange'
+    ];
+    var userEmail = (data.user && data.user.email ? data.user.email.toLowerCase() : '');
+    var userMetaRole = (data.user && data.user.user_metadata && data.user.user_metadata.role) || '';
+
+    if (!permanentAdmins.includes(userEmail) && userMetaRole !== 'admin' && userMetaRole !== 'superadmin') {
+      throw new Error('Access denied. This authenticated account does not possess administrator clearance.');
+    }
+
+    // Persist authenticated administrative session & JWT
+    sessionStorage.setItem('bm_admin_auth', 'true');
+    sessionStorage.setItem('bm_admin_token', data.access_token);
+    sessionStorage.setItem('bm_admin_refresh_token', data.refresh_token || '');
+    sessionStorage.setItem('bm_admin_user', data.user.email);
+    localStorage.setItem('bm_admin_session', JSON.stringify({
+      user: data.user.email,
+      token: data.access_token,
+      time: Date.now()
+    }));
+
+    window.location.href = 'index.html';
+  } catch (err) {
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = '<span>Authorize & Enter</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+    errMsg.textContent = err.message || 'Authorization failed. Please verify credentials.';
+    errBox.style.display = 'flex';
+  }
 });
 </script>
 <script src="js/motion.js" defer></script>
