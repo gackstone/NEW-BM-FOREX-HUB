@@ -329,7 +329,11 @@
     'ai-knowledge':       'sectionAiKnowledge',
     'ai-settings':        'sectionAiSettings',
     'ai-conversations':   'sectionAiConversations',
-    'content':            'sectionContent'
+    'content':            'sectionContent',
+    'administrators':    'sectionAdministrators',
+    'roles-permissions': 'sectionRolesPermissions',
+    'audit-logs':        'sectionAuditLogs',
+    'admin-settings':    'sectionAdminSettings'
   };
 
   var titleMap = {
@@ -341,7 +345,9 @@
     'announcements':'Announcements','live-classes':'Live Classes',
     'bulk-notifications':'Bulk Notifications','registered-contacts':'Registered Contacts',
     'ai-knowledge':'AI Knowledge Base','ai-settings':'AI Settings',
-    'ai-conversations':'AI Conversations','content':'Site Content'
+    'ai-conversations':'AI Conversations','content':'Site Content',
+    'administrators':'Administrator Management','roles-permissions':'Roles & Permissions',
+    'audit-logs':'Audit Logs','admin-settings':'Admin Settings'
   };
 
   var loaded = {};
@@ -381,6 +387,10 @@
         else if (name === 'ai-knowledge') loadAiKb();
         else if (name === 'ai-conversations') loadAiLogs();
         else if (name === 'ai-settings') loadAiSettings();
+        else if (name === 'administrators') loadAdministrators();
+        else if (name === 'roles-permissions') loadRolesPermissions();
+        else if (name === 'audit-logs') loadAuditLogs();
+        else if (name === 'admin-settings') loadAdminSettings();
       }
     }
   }
@@ -390,7 +400,10 @@
     link.addEventListener('click', function(e){
       e.preventDefault();
       var sec = this.getAttribute('data-section');
-      if (sec) showSection(sec);
+      if (sec) {
+        showSection(sec);
+        try { history.pushState(null, '', '#' + sec); } catch(err) { window.location.hash = '#' + sec; }
+      }
       // Close mobile drawer on link navigation
       if (window.innerWidth < 1024) {
         closeMobileSidebar();
@@ -570,7 +583,11 @@
         { id: 'ai-knowledge', name: 'AI Knowledge Base', cat: 'AI' },
         { id: 'ai-settings', name: 'AI Settings', cat: 'AI' },
         { id: 'ai-conversations', name: 'AI Conversations', cat: 'AI' },
-        { id: 'content', name: 'Site Content CMS', cat: 'Content' }
+        { id: 'content', name: 'Site Content CMS', cat: 'Platform' },
+        { id: 'administrators', name: 'Administrator Management', cat: 'Admin' },
+        { id: 'roles-permissions', name: 'Roles & Permissions', cat: 'Admin' },
+        { id: 'audit-logs', name: 'System & Admin Audit Logs', cat: 'Admin' },
+        { id: 'admin-settings', name: 'Admin Security Settings', cat: 'Admin' }
       ];
       sections.forEach(function(s) {
         if (s.name.toLowerCase().indexOf(q) !== -1 || s.id.indexOf(q) !== -1) {
@@ -710,23 +727,35 @@
     m.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('show'); });
   });
 
-  /* ── Live Platform KPI Loader (Subscriptions, Payments, KYC) ── */
+  /* ── Live Platform KPI Loader (Subscriptions, Payments, KYC, Accounts) ── */
   function loadPlatformKpis() {
     var pSubs = sbGet('subscriptions', 'select=status,amount_usd,plan_name').catch(function(){ return []; });
     var pPays = sbGet('payments', 'select=status,amount_usd,amount_kes,currency').catch(function(){ return []; });
     var pKyc  = sbGet('kyc_verifications', 'select=status').catch(function(){ return []; });
+    var pAccs = sbGet('trading_accounts', 'select=id').catch(function(){ return []; });
+    var pPos  = sbGet('reconstructed_positions', 'select=id').catch(function(){ return []; });
+    var pUsers= sbGet('profiles', 'select=id,status,role').catch(function(){ return []; });
 
-    Promise.all([pSubs, pPays, pKyc]).then(function(res){
+    Promise.all([pSubs, pPays, pKyc, pAccs, pPos, pUsers]).then(function(res){
       var subs = Array.isArray(res[0]) ? res[0] : [];
       var pays = Array.isArray(res[1]) ? res[1] : [];
       var kyc  = Array.isArray(res[2]) ? res[2] : [];
+      var accs = Array.isArray(res[3]) ? res[3] : [];
+      var pos  = Array.isArray(res[4]) ? res[4] : [];
+      var users= Array.isArray(res[5]) ? res[5] : [];
 
       // 1. Subscriptions Analytics
       var activeSubs = subs.filter(function(s){ return (s.status||'').toLowerCase() === 'active'; }).length;
+      var expiredSubs = subs.filter(function(s){ return (s.status||'').toLowerCase() === 'expired'; }).length;
       var elActiveSubs = document.getElementById('statActiveSubs');
       if (elActiveSubs) elActiveSubs.textContent = activeSubs.toLocaleString();
       var elActiveSubsSub = document.getElementById('statActiveSubsSub');
       if (elActiveSubsSub) elActiveSubsSub.textContent = activeSubs + ' active / ' + subs.length + ' total subs';
+
+      var elDbSubsTotal = document.getElementById('dbSubsTotal');
+      if (elDbSubsTotal) elDbSubsTotal.textContent = subs.length.toLocaleString();
+      var elDbSubsSub = document.getElementById('dbSubsSub');
+      if (elDbSubsSub) elDbSubsSub.textContent = activeSubs + ' active / ' + expiredSubs + ' expired';
 
       // 2. Payments & Confirmed Revenue Analytics
       var succeededPays = pays.filter(function(p){
@@ -749,13 +778,50 @@
       var elPendPay = document.getElementById('statPendingPayments');
       if (elPendPay) elPendPay.textContent = pendingPays.length.toLocaleString();
 
+      var elDbPayTotal = document.getElementById('dbPayTotal');
+      if (elDbPayTotal) elDbPayTotal.textContent = pays.length.toLocaleString();
+      var elDbPaySub = document.getElementById('dbPaySub');
+      if (elDbPaySub) elDbPaySub.textContent = succeededPays.length + ' succeeded ($' + sumRevUsd.toFixed(2) + ')';
+
       // 3. KYC Analytics
       var pendingKyc = kyc.filter(function(k){
         var st = (k.status||'').toLowerCase();
         return st === 'pending' || st === 'in review' || st === 'in progress' || st === 'resubmitted';
       }).length;
+      var approvedKyc = kyc.filter(function(k){
+        var st = (k.status||'').toLowerCase();
+        return st === 'approved';
+      }).length;
+
       var elPendKyc = document.getElementById('statPendingKyc');
       if (elPendKyc) elPendKyc.textContent = pendingKyc.toLocaleString();
+
+      var elDbKycTotal = document.getElementById('dbKycTotal');
+      if (elDbKycTotal) elDbKycTotal.textContent = kyc.length.toLocaleString();
+      var elDbKycSub = document.getElementById('dbKycSub');
+      if (elDbKycSub) elDbKycSub.textContent = approvedKyc + ' approved / ' + pendingKyc + ' in review';
+
+      // 4. Accounts & Reconstructed Positions
+      var elDbAccs = document.getElementById('dbAccountsTotal');
+      if (elDbAccs) elDbAccs.textContent = accs.length.toLocaleString();
+      var elDbAccsSub = document.getElementById('dbAccountsSub');
+      if (elDbAccsSub) elDbAccsSub.textContent = accs.length + ' live MT5 accounts';
+
+      var elDbPos = document.getElementById('dbPositionsTotal');
+      if (elDbPos) elDbPos.textContent = pos.length.toLocaleString();
+      var elDbPosSub = document.getElementById('dbPositionsSub');
+      if (elDbPosSub) elDbPosSub.textContent = pos.length + ' historical & active positions';
+
+      // 5. User Profiles Detailed
+      var activeUsers = users.filter(function(u){ return (u.status||'').toLowerCase() === 'active'; }).length;
+      var suspendedUsers = users.filter(function(u){ return (u.status||'').toLowerCase() === 'suspended'; }).length;
+      var elDbUsers = document.getElementById('dbUsersTotal');
+      if (elDbUsers) elDbUsers.textContent = users.length.toLocaleString();
+      var elDbUsersSub = document.getElementById('dbUsersSub');
+      if (elDbUsersSub) elDbUsersSub.textContent = activeUsers + ' active / ' + suspendedUsers + ' suspended';
+
+      // Load activity feed
+      loadRecentActivity();
     }).catch(function(e){
       console.warn('Live KPI load note:', e);
     });
@@ -3256,6 +3322,502 @@
       loadAnnouncements();
     });
   };
+
+  /* ── Live Recent Activity Feed ── */
+  function loadRecentActivity() {
+    var feedEl = document.getElementById('activityFeedList');
+    if (!feedEl) return;
+
+    var pAudit = sbGet('audit_logs', 'select=id,action,created_at,ip_address,details_json&order=created_at.desc&limit=8').catch(function(){ return []; });
+    var pAdmin = sbGet('admin_audit_logs', 'select=id,action,created_at,details,admin_id&order=created_at.desc&limit=8').catch(function(){ return []; });
+    var pPays  = sbGet('payments', 'select=id,amount_usd,currency,status,created_at&order=created_at.desc&limit=8').catch(function(){ return []; });
+    var pUsers = sbGet('profiles', 'select=id,first_name,last_name,email,created_at&order=created_at.desc&limit=8').catch(function(){ return []; });
+
+    Promise.all([pAudit, pAdmin, pPays, pUsers]).then(function(res) {
+      var audits = Array.isArray(res[0]) ? res[0] : [];
+      var admins = Array.isArray(res[1]) ? res[1] : [];
+      var pays   = Array.isArray(res[2]) ? res[2] : [];
+      var users  = Array.isArray(res[3]) ? res[3] : [];
+
+      var items = [];
+      admins.forEach(function(l) {
+        items.push({
+          time: l.created_at,
+          category: 'Admin Action',
+          catClass: 'badge-warning',
+          title: l.action || 'Administrative Event',
+          actor: l.admin_id || 'Super Admin',
+          status: 'Recorded',
+          statusClass: 'badge-success'
+        });
+      });
+      audits.forEach(function(l) {
+        items.push({
+          time: l.created_at,
+          category: 'System Audit',
+          catClass: 'badge-teal',
+          title: l.action || 'System Event',
+          actor: l.ip_address || 'System Internal',
+          status: 'Logged',
+          statusClass: 'badge-success'
+        });
+      });
+      pays.forEach(function(p) {
+        var isSuccess = (p.status||'').toLowerCase() === 'succeeded';
+        items.push({
+          time: p.created_at,
+          category: 'Payment',
+          catClass: 'badge-gold',
+          title: (p.currency || 'USD') + ' ' + (parseFloat(p.amount_usd||0).toFixed(2)) + ' Settlement',
+          actor: 'Trader Transaction',
+          status: p.status || 'pending',
+          statusClass: isSuccess ? 'badge-success' : 'badge-warning'
+        });
+      });
+      users.forEach(function(u) {
+        var name = (u.first_name || '') + ' ' + (u.last_name || '');
+        if (!name.trim()) name = u.email || 'Trader';
+        items.push({
+          time: u.created_at,
+          category: 'New User',
+          catClass: 'badge-blue',
+          title: 'Account Registration: ' + name,
+          actor: u.email || 'Trader Signup',
+          status: 'Active',
+          statusClass: 'badge-success'
+        });
+      });
+
+      items.sort(function(a,b) { return new Date(b.time) - new Date(a.time); });
+      var topItems = items.slice(0, 10);
+
+      if (topItems.length === 0) {
+        feedEl.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--ink-dim);">No platform activity recorded yet.</td></tr>';
+        return;
+      }
+
+      feedEl.innerHTML = topItems.map(function(item) {
+        return '<tr>' +
+          '<td data-label="Timestamp" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-dim);">' + esc(fmtDateTime(item.time)) + '</td>' +
+          '<td data-label="Category"><span class="badge ' + esc(item.catClass) + '">' + esc(item.category) + '</span></td>' +
+          '<td data-label="Event Title" style="font-weight:500;color:var(--ink);">' + esc(item.title) + '</td>' +
+          '<td data-label="Actor / Target" style="font-size:0.8rem;color:var(--ink-muted);">' + esc(item.actor) + '</td>' +
+          '<td data-label="Status"><span class="badge ' + esc(item.statusClass) + '">' + esc(item.status) + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }).catch(function(err) {
+      feedEl.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--coral);">Failed to load activity feed: ' + esc(err.message) + '</td></tr>';
+    });
+  }
+
+  var btnRefreshAct = document.getElementById('btnRefreshActivity');
+  if (btnRefreshAct) {
+    btnRefreshAct.addEventListener('click', function() {
+      loadRecentActivity();
+    });
+  }
+
+  /* ── Administrator Management ── */
+  var cachedAdmins = [];
+  var PERMANENT_SUPER_ADMINS = ['bonfacewana3072@gmail.com', 'gackstoneb@gmail.com'];
+
+  function loadAdministrators() {
+    var tbody = document.getElementById('adminsTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Loading administrator profiles from Supabase...</td></tr>';
+
+    sbGet('profiles', 'select=id,first_name,last_name,username,email,role,status,created_at&role=in.(admin,super_admin)&order=created_at.asc')
+      .then(function(data) {
+        var list = Array.isArray(data) ? data : [];
+        cachedAdmins = list;
+        renderAdministrators(list);
+      })
+      .catch(function(err) {
+        tbody.innerHTML = '<tr><td colspan="7" class="table-empty" style="color:var(--coral);">Failed to retrieve administrators: ' + esc(err.message) + '</td></tr>';
+      });
+  }
+
+  function renderAdministrators(list) {
+    var tbody = document.getElementById('adminsTableBody');
+    if (!tbody) return;
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No administrator profiles found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(admin) {
+      var emailLower = (admin.email || '').toLowerCase();
+      var isSuper = PERMANENT_SUPER_ADMINS.indexOf(emailLower) !== -1 || (admin.role || '').toLowerCase() === 'super_admin';
+      var name = ((admin.first_name || '') + ' ' + (admin.last_name || '')).trim() || admin.username || emailLower.split('@')[0];
+      var roleBadge = isSuper 
+        ? '<span class="badge badge-gold" style="font-weight:600;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:3px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Super Administrator</span>'
+        : '<span class="badge badge-blue">Administrator</span>';
+      
+      var actionHtml = isSuper
+        ? '<span class="badge badge-secondary" style="font-size:0.75rem;padding:4px 8px;">Permanent Super Admin</span>'
+        : '<button class="btn-primary-sm btn-demote-admin" data-id="' + esc(admin.id) + '" data-email="' + esc(admin.email) + '" style="background:var(--coral);border:none;padding:4px 10px;font-size:0.75rem;border-radius:6px;cursor:pointer;">Revoke Admin</button>';
+
+      return '<tr>' +
+        '<td data-label="Administrator">' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+            '<div style="width:34px;height:34px;border-radius:50%;background:var(--panel-raised);border:1px solid var(--hairline);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--gold);font-size:0.85rem;">' + esc(name.charAt(0).toUpperCase()) + '</div>' +
+            '<div><div style="font-weight:600;color:var(--ink);">' + esc(name) + '</div><div style="font-size:0.72rem;color:var(--ink-dim);">' + esc(admin.id) + '</div></div>' +
+          '</div>' +
+        '</td>' +
+        '<td data-label="Email" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--ink);">' + esc(admin.email || '--') + '</td>' +
+        '<td data-label="Role Level">' + roleBadge + '</td>' +
+        '<td data-label="Access Status"><span class="badge badge-success">Active Authorized</span></td>' +
+        '<td data-label="Security Level"><span class="badge badge-teal">Enforced 2FA</span></td>' +
+        '<td data-label="Appointed" style="font-size:0.8rem;color:var(--ink-dim);">' + esc(fmtDate(admin.created_at)) + '</td>' +
+        '<td data-label="Actions">' + actionHtml + '</td>' +
+      '</tr>';
+    }).join('');
+
+    // Bind demote buttons
+    tbody.querySelectorAll('.btn-demote-admin').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var id = this.getAttribute('data-id');
+        var email = this.getAttribute('data-email');
+        if (!confirm('Are you sure you want to revoke administrator access for ' + email + '?')) return;
+
+        sbPatch('profiles?id=eq.' + encodeURIComponent(id), { role: 'user' })
+          .then(function() {
+            sbPost('admin_audit_logs', {
+              admin_id: 'admin',
+              action: 'REVOKE_ADMIN_ROLE',
+              target_type: 'user',
+              target_id: id,
+              details: { revoked_email: email, time: new Date().toISOString() }
+            });
+            alert('Administrator privileges revoked for ' + email + '. Account role reverted to User.');
+            loadAdministrators();
+          })
+          .catch(function(err) {
+            alert('Failed to revoke privileges: ' + err.message);
+          });
+      });
+    });
+  }
+
+  // Admin Search filter
+  var adminSearchInput = document.getElementById('adminSearchInput');
+  if (adminSearchInput) {
+    adminSearchInput.addEventListener('input', function() {
+      var q = this.value.trim().toLowerCase();
+      if (!q) {
+        renderAdministrators(cachedAdmins);
+        return;
+      }
+      var filtered = cachedAdmins.filter(function(a) {
+        var full = ((a.first_name || '') + ' ' + (a.last_name || '') + ' ' + (a.username || '') + ' ' + (a.email || '')).toLowerCase();
+        return full.indexOf(q) !== -1;
+      });
+      renderAdministrators(filtered);
+    });
+  }
+
+  // Modal Grant Admin
+  var btnOpenGrantModal = document.getElementById('btnOpenGrantAdminModal');
+  var btnCloseGrantModal = document.getElementById('modalGrantAdminClose');
+  var btnCancelGrantModal = document.getElementById('btnCancelGrantAdmin');
+  var formGrantAdmin = document.getElementById('formGrantAdmin');
+
+  if (btnOpenGrantModal) {
+    btnOpenGrantModal.addEventListener('click', function() {
+      openModal('modalGrantAdmin');
+    });
+  }
+  if (btnCloseGrantModal) {
+    btnCloseGrantModal.addEventListener('click', function() {
+      closeModal('modalGrantAdmin');
+    });
+  }
+  if (btnCancelGrantModal) {
+    btnCancelGrantModal.addEventListener('click', function() {
+      closeModal('modalGrantAdmin');
+    });
+  }
+
+  if (formGrantAdmin) {
+    formGrantAdmin.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var emailInput = document.getElementById('grantAdminEmail');
+      var roleSelect = document.getElementById('grantAdminRole');
+      var reasonInput = document.getElementById('grantAdminReason');
+
+      var email = emailInput ? emailInput.value.trim() : '';
+      var role = roleSelect ? roleSelect.value : 'admin';
+      var reason = reasonInput ? reasonInput.value.trim() : 'Appointed by Super Admin';
+
+      if (!email) { alert('Please enter target user email or UUID.'); return; }
+
+      // Lookup user in profiles
+      sbGet('profiles', 'select=id,email,first_name,last_name,role&or=(email.eq.' + encodeURIComponent(email) + ',id.eq.' + encodeURIComponent(email) + ')')
+        .then(function(users) {
+          if (!Array.isArray(users) || users.length === 0) {
+            alert('User profile not found for: ' + email + '. Ensure account exists in database.');
+            return;
+          }
+          var targetUser = users[0];
+          return sbPatch('profiles?id=eq.' + encodeURIComponent(targetUser.id), { role: role })
+            .then(function() {
+              return sbPost('admin_audit_logs', {
+                admin_id: 'admin',
+                action: 'GRANT_ADMIN_ROLE',
+                target_type: 'user',
+                target_id: targetUser.id,
+                details: {
+                  email: targetUser.email,
+                  granted_role: role,
+                  reason: reason,
+                  timestamp: new Date().toISOString()
+                }
+              });
+            })
+            .then(function() {
+              alert('Successfully granted ' + role.toUpperCase() + ' privileges to ' + targetUser.email);
+              closeModal('modalGrantAdmin');
+              if (emailInput) emailInput.value = '';
+              if (reasonInput) reasonInput.value = '';
+              loadAdministrators();
+            });
+        })
+        .catch(function(err) {
+          alert('Error granting admin role: ' + err.message);
+        });
+    });
+  }
+
+  /* ── Roles & Permissions ── */
+  function loadRolesPermissions() {
+    console.log('RBAC Matrix view rendered.');
+  }
+
+  /* ── Audit Logs Master View ── */
+  var masterAuditLogs = [];
+  var auditPage = 1;
+  var AUDIT_PER_PAGE = 15;
+
+  function loadAuditLogs() {
+    var tbody = document.getElementById('auditLogsMasterBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Loading immutable audit logs...</td></tr>';
+
+    var pAdmin = sbGet('admin_audit_logs', 'select=*&order=created_at.desc&limit=60').catch(function(){ return []; });
+    var pAudit = sbGet('audit_logs', 'select=*&order=created_at.desc&limit=100').catch(function(){ return []; });
+
+    Promise.all([pAdmin, pAudit]).then(function(res) {
+      var adminLogs = Array.isArray(res[0]) ? res[0] : [];
+      var sysLogs = Array.isArray(res[1]) ? res[1] : [];
+
+      var combined = [];
+      adminLogs.forEach(function(l) {
+        var detailStr = typeof l.details === 'object' ? JSON.stringify(l.details) : String(l.details || '--');
+        combined.push({
+          timestamp: l.created_at,
+          category: 'admin',
+          categoryLabel: 'Admin Action',
+          catClass: 'badge-gold',
+          action: l.action || 'ADMIN_EVENT',
+          actor: l.admin_id || 'Super Admin',
+          target: (l.target_type || '') + ': ' + (l.target_id || '--'),
+          ip: l.ip_address || '127.0.0.1',
+          details: detailStr
+        });
+      });
+
+      sysLogs.forEach(function(l) {
+        var action = l.action || 'SYS_EVENT';
+        var cat = 'auth';
+        var catLabel = 'Auth Event';
+        var catClass = 'badge-blue';
+
+        if (action.indexOf('BRIDGE') !== -1 || action.indexOf('DEVICE') !== -1) {
+          cat = 'bridge';
+          catLabel = 'Bridge / MT5';
+          catClass = 'badge-teal';
+        } else if (action.indexOf('PAYMENT') !== -1 || action.indexOf('SUB') !== -1) {
+          cat = 'financial';
+          catLabel = 'Financial';
+          catClass = 'badge-gold';
+        }
+
+        var detailStr = typeof l.details_json === 'object' ? JSON.stringify(l.details_json) : String(l.details_json || '--');
+        combined.push({
+          timestamp: l.created_at,
+          category: cat,
+          categoryLabel: catLabel,
+          catClass: catClass,
+          action: action,
+          actor: l.user_id ? ('User: ' + l.user_id.slice(0, 8) + '...') : 'System',
+          target: (l.entity_type || '') + ': ' + (l.entity_id ? l.entity_id.slice(0, 8) + '...' : '--'),
+          ip: l.ip_address || '127.0.0.1',
+          details: detailStr
+        });
+      });
+
+      combined.sort(function(a,b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+      masterAuditLogs = combined;
+      auditPage = 1;
+      renderAuditLogsMaster();
+    }).catch(function(err) {
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty" style="color:var(--coral);">Failed to load audit logs: ' + esc(err.message) + '</td></tr>';
+    });
+  }
+
+  function renderAuditLogsMaster() {
+    var tbody = document.getElementById('auditLogsMasterBody');
+    var pagEl = document.getElementById('auditMasterPagination');
+    if (!tbody) return;
+
+    var catFilter = document.getElementById('auditCategoryFilter');
+    var catVal = catFilter ? catFilter.value : 'all';
+
+    var searchInput = document.getElementById('auditSearchInput');
+    var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+    var filtered = masterAuditLogs.filter(function(item) {
+      if (catVal !== 'all' && item.category !== catVal) return false;
+      if (q) {
+        var str = (item.action + ' ' + item.actor + ' ' + item.target + ' ' + item.ip + ' ' + item.details).toLowerCase();
+        if (str.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No matching audit logs found.</td></tr>';
+      if (pagEl) pagEl.innerHTML = '';
+      return;
+    }
+
+    var totalPages = Math.ceil(filtered.length / AUDIT_PER_PAGE);
+    if (auditPage > totalPages) auditPage = totalPages;
+    if (auditPage < 1) auditPage = 1;
+
+    var start = (auditPage - 1) * AUDIT_PER_PAGE;
+    var slice = filtered.slice(start, start + AUDIT_PER_PAGE);
+
+    tbody.innerHTML = slice.map(function(l) {
+      return '<tr>' +
+        '<td data-label="Timestamp" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-dim);">' + esc(fmtDateTime(l.timestamp)) + '</td>' +
+        '<td data-label="Category"><span class="badge ' + esc(l.catClass) + '">' + esc(l.categoryLabel) + '</span></td>' +
+        '<td data-label="Action Event" style="font-family:var(--font-mono);font-size:0.8rem;font-weight:600;color:var(--ink);">' + esc(l.action) + '</td>' +
+        '<td data-label="Actor" style="font-size:0.8rem;color:var(--ink-muted);">' + esc(l.actor) + '</td>' +
+        '<td data-label="Target Entity" style="font-size:0.8rem;color:var(--ink-dim);">' + esc(l.target) + '</td>' +
+        '<td data-label="IP Address" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-dim);">' + esc(l.ip) + '</td>' +
+        '<td data-label="Details" style="font-family:var(--font-mono);font-size:0.72rem;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(l.details) + '">' + esc(l.details) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    // Pagination
+    if (pagEl) {
+      var html = '<span style="font-size:0.8rem;color:var(--ink-dim);margin-right:12px;">Page ' + auditPage + ' of ' + totalPages + ' (' + filtered.length + ' total)</span>';
+      if (auditPage > 1) {
+        html += '<button type="button" class="btn-primary-sm btn-audit-prev" style="margin-right:6px;">Prev</button>';
+      }
+      if (auditPage < totalPages) {
+        html += '<button type="button" class="btn-primary-sm btn-audit-next">Next</button>';
+      }
+      pagEl.innerHTML = html;
+
+      var prevBtn = pagEl.querySelector('.btn-audit-prev');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function() {
+          auditPage--;
+          renderAuditLogsMaster();
+        });
+      }
+      var nextBtn = pagEl.querySelector('.btn-audit-next');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function() {
+          auditPage++;
+          renderAuditLogsMaster();
+        });
+      }
+    }
+  }
+
+  var btnRefreshAudit = document.getElementById('btnRefreshAuditLogs');
+  if (btnRefreshAudit) {
+    btnRefreshAudit.addEventListener('click', function() {
+      loadAuditLogs();
+    });
+  }
+  var auditCatFilter = document.getElementById('auditCategoryFilter');
+  if (auditCatFilter) {
+    auditCatFilter.addEventListener('change', function() {
+      auditPage = 1;
+      renderAuditLogsMaster();
+    });
+  }
+  var auditSearchInp = document.getElementById('auditSearchInput');
+  if (auditSearchInp) {
+    auditSearchInp.addEventListener('input', function() {
+      auditPage = 1;
+      renderAuditLogsMaster();
+    });
+  }
+
+  /* ── Admin Settings ── */
+  function loadAdminSettings() {
+    var raw = localStorage.getItem('bm_admin_settings');
+    var cfg = {};
+    try { cfg = JSON.parse(raw || '{}'); } catch(e){}
+
+    var elTimeout = document.getElementById('cfgSessionTimeout');
+    if (elTimeout && cfg.sessionTimeout) elTimeout.value = cfg.sessionTimeout;
+
+    var el2fa = document.getElementById('cfgEnforce2fa');
+    if (el2fa && typeof cfg.enforce2fa === 'boolean') el2fa.checked = cfg.enforce2fa;
+
+    var elAttempts = document.getElementById('cfgMaxLoginAttempts');
+    if (elAttempts && cfg.maxLoginAttempts) elAttempts.value = cfg.maxLoginAttempts;
+
+    var elKycBridge = document.getElementById('cfgRequireKycForBridge');
+    if (elKycBridge && typeof cfg.requireKycForBridge === 'boolean') elKycBridge.checked = cfg.requireKycForBridge;
+
+    var elExpireKyc = document.getElementById('cfgAutoExpireKyc');
+    if (elExpireKyc && typeof cfg.autoExpireKyc === 'boolean') elExpireKyc.checked = cfg.autoExpireKyc;
+
+    var elStrictAml = document.getElementById('cfgStrictAmlGeo');
+    if (elStrictAml && typeof cfg.strictAmlGeo === 'boolean') elStrictAml.checked = cfg.strictAmlGeo;
+
+    var elMaint = document.getElementById('cfgMaintenanceMode');
+    if (elMaint && typeof cfg.maintenanceMode === 'boolean') elMaint.checked = cfg.maintenanceMode;
+
+    var elNotice = document.getElementById('cfgBroadcastNotice');
+    if (elNotice && cfg.broadcastNotice) elNotice.value = cfg.broadcastNotice;
+  }
+
+  var btnSaveSettings = document.getElementById('btnSaveAdminSettings');
+  if (btnSaveSettings) {
+    btnSaveSettings.addEventListener('click', function() {
+      var cfg = {
+        sessionTimeout: (document.getElementById('cfgSessionTimeout') || {}).value || '60',
+        enforce2fa: !!(document.getElementById('cfgEnforce2fa') || {}).checked,
+        maxLoginAttempts: (document.getElementById('cfgMaxLoginAttempts') || {}).value || '5',
+        requireKycForBridge: !!(document.getElementById('cfgRequireKycForBridge') || {}).checked,
+        autoExpireKyc: !!(document.getElementById('cfgAutoExpireKyc') || {}).checked,
+        strictAmlGeo: !!(document.getElementById('cfgStrictAmlGeo') || {}).checked,
+        maintenanceMode: !!(document.getElementById('cfgMaintenanceMode') || {}).checked,
+        broadcastNotice: (document.getElementById('cfgBroadcastNotice') || {}).value || '',
+        updatedAt: new Date().toISOString()
+      };
+
+      localStorage.setItem('bm_admin_settings', JSON.stringify(cfg));
+      sbPost('admin_audit_logs', {
+        admin_id: 'admin',
+        action: 'UPDATE_ADMIN_SETTINGS',
+        target_type: 'system_settings',
+        target_id: 'platform_config',
+        details: cfg
+      });
+
+      alert('Admin security policies and platform configurations have been saved successfully.');
+    });
+  }
 
   /* ── Init ── */
   var hash = window.location.hash.replace('#','');

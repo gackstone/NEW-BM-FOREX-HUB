@@ -202,11 +202,37 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
       </div>
       <span class="sidebar-link-text">AI Conversations</span>
     </a>
+    <div class="sidebar-label">Platform</div>
     <a href="#content" class="sidebar-link" data-section="content" data-tooltip="Site Content">
       <div class="sidebar-icon-wrap">
         <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
       </div>
       <span class="sidebar-link-text">Site Content</span>
+    </a>
+    <div class="sidebar-label" data-admin-label="true">Admin</div>
+    <a href="#administrators" class="sidebar-link" data-section="administrators" data-tooltip="Administrator Management">
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="M7 18.5a5 5 0 0110 0"/></svg>
+      </div>
+      <span class="sidebar-link-text">Administrator Management</span>
+    </a>
+    <a href="#roles-permissions" class="sidebar-link" data-section="roles-permissions" data-tooltip="Roles & Permissions">
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+      </div>
+      <span class="sidebar-link-text">Roles & Permissions</span>
+    </a>
+    <a href="#audit-logs" class="sidebar-link" data-section="audit-logs" data-tooltip="Audit Logs">
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+      </div>
+      <span class="sidebar-link-text">Audit Logs</span>
+    </a>
+    <a href="#admin-settings" class="sidebar-link" data-section="admin-settings" data-tooltip="Admin Settings">
+      <div class="sidebar-icon-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </div>
+      <span class="sidebar-link-text">Admin Settings</span>
     </a>
   </nav>
   <div class="sidebar-footer">
@@ -530,6 +556,114 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <p>No activity records recorded for the selected time range.</p>
         </div>
+      </div>
+    </div>
+
+    <!-- Real-time Live Detailed Database Metrics Breakdown -->
+    <div class="users-panel" style="margin-top: 24px;">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title" style="display:flex;align-items:center;gap:8px;">
+            <span>Platform Overview & Category Analytics</span>
+            <span class="live-pill" style="font-size:0.7rem;"><span class="live-dot animate-pulse"></span>SUPABASE LIVE</span>
+          </h3>
+          <p style="font-size:0.8rem;color:var(--ink-dim);margin-top:4px;">Authoritative live metrics calculated across active database tables</p>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin-top: 16px;">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-label">User Accounts</span>
+            <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="dbUsersTotal">--</div>
+            <div class="stat-subtext" id="dbUsersSub">Loading profiles...</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-label">Payment Settlements</span>
+            <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="dbPayTotal">--</div>
+            <div class="stat-subtext" id="dbPaySub">Loading transactions...</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-label">Elite Subscriptions</span>
+            <div class="stat-icon stat-icon--blue"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="dbSubsTotal">--</div>
+            <div class="stat-subtext" id="dbSubsSub">Loading memberships...</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-label">KYC Verifications</span>
+            <div class="stat-icon stat-icon--coral"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="dbKycTotal">--</div>
+            <div class="stat-subtext" id="dbKycSub">Loading verifications...</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-label">Trading Accounts</span>
+            <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="dbAccountsTotal">--</div>
+            <div class="stat-subtext" id="dbAccountsSub">Loading MT5 terminals...</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-label">Reconstructed Positions</span>
+            <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="dbPositionsTotal">--</div>
+            <div class="stat-subtext" id="dbPositionsSub">Loading ledger records...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Recent Activity Feed -->
+    <div class="users-panel" style="margin-top: 24px;">
+      <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h3 class="panel-title" style="display:flex;align-items:center;gap:8px;">
+            <span>Recent Platform & Security Events</span>
+            <span class="live-pill" style="font-size:0.7rem;"><span class="live-dot animate-pulse"></span>LIVE AUDIT</span>
+          </h3>
+          <p style="font-size:0.8rem;color:var(--ink-dim);margin-top:4px;">Real-time feed of registrations, transactions, and administrator actions</p>
+        </div>
+        <button class="btn-primary-sm" id="btnRefreshActivity" style="background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink);display:flex;align-items:center;gap:6px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Refresh Feed</span>
+        </button>
+      </div>
+      <div class="table-wrap table-responsive" style="margin-top: 14px;">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Category</th>
+              <th>Event Title</th>
+              <th>Actor / Target</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="activityFeedList">
+            <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--ink-dim);">Loading live activity records...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -1129,6 +1263,405 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
       </div>
     </div>
   </section>
+
+  <!-- Administrator Management Section -->
+  <section class="section" id="sectionAdministrators" style="display:none">
+    <div class="users-panel">
+      <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h3 class="panel-title" style="display:flex;align-items:center;gap:8px;">
+            <span>Administrator Management</span>
+            <span class="live-pill" style="font-size:0.7rem;"><span class="live-dot animate-pulse"></span>SUPER ADMIN</span>
+          </h3>
+          <p style="font-size:0.8rem;color:var(--ink-dim);margin-top:4px;">Manage platform administrators, credentials, access levels, and security governance</p>
+        </div>
+        <div class="panel-tools" style="flex-wrap: wrap; gap: 8px;">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="adminSearchInput" placeholder="Search administrators...">
+          </div>
+          <button class="btn-primary-sm" id="btnOpenGrantAdminModal" style="display:flex;align-items:center;gap:6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span>Grant Admin Role</span>
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap table-responsive" style="margin-top: 14px;">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Administrator</th>
+              <th>Email</th>
+              <th>Role Level</th>
+              <th>Access Status</th>
+              <th>Security Level</th>
+              <th>Appointed</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminsTableBody">
+            <tr><td colspan="7" class="table-empty">Loading administrator profiles...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roles & Permissions Section -->
+  <section class="section" id="sectionRolesPermissions" style="display:none">
+    <div class="users-panel">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title" style="display:flex;align-items:center;gap:8px;">
+            <span>Roles & Permissions (RBAC Matrix)</span>
+            <span class="live-pill" style="font-size:0.7rem;"><span class="live-dot animate-pulse"></span>ACTIVE RBAC</span>
+          </h3>
+          <p style="font-size:0.8rem;color:var(--ink-dim);margin-top:4px;">Authoritative Role-Based Access Control and capability entitlement framework</p>
+        </div>
+      </div>
+      
+      <!-- Role Cards Hierarchy -->
+      <div class="stats-grid" style="margin-top: 16px;">
+        <div class="stat-card" style="border-left: 3px solid var(--gold);">
+          <div class="stat-card-header">
+            <span class="stat-label">Super Administrator</span>
+            <div class="stat-icon stat-icon--gold"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" style="font-size:1.15rem;">Full Governance</div>
+            <div class="stat-subtext">Unrestricted system, DB, financial & security control</div>
+          </div>
+        </div>
+        <div class="stat-card" style="border-left: 3px solid var(--blue);">
+          <div class="stat-card-header">
+            <span class="stat-label">Administrator</span>
+            <div class="stat-icon stat-icon--blue"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" style="font-size:1.15rem;">Operational Mgmt</div>
+            <div class="stat-subtext">Users, subscriptions, KYC review, signals & content</div>
+          </div>
+        </div>
+        <div class="stat-card" style="border-left: 3px solid var(--coral);">
+          <div class="stat-card-header">
+            <span class="stat-label">Compliance / AML Officer</span>
+            <div class="stat-icon stat-icon--coral"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" style="font-size:1.15rem;">Verification & Risk</div>
+            <div class="stat-subtext">KYC document verification, sanctions & audit trail</div>
+          </div>
+        </div>
+        <div class="stat-card" style="border-left: 3px solid var(--teal);">
+          <div class="stat-card-header">
+            <span class="stat-label">Trader / Client</span>
+            <div class="stat-icon stat-icon--teal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" style="font-size:1.15rem;">Platform Access</div>
+            <div class="stat-subtext">Dashboard, MT5 terminal bridge, signals & analytics</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Permission Matrix Table -->
+      <div style="margin-top: 24px;">
+        <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-bottom: 12px;">System Capabilities & Entitlements Matrix</h4>
+        <div class="table-wrap table-responsive">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Module / Functional Domain</th>
+                <th>Super Administrator</th>
+                <th>Administrator</th>
+                <th>Compliance Officer</th>
+                <th>Support Specialist</th>
+                <th>Trader Client</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Module"><strong>User Lifecycle (Create, Suspend, Ban, Delete)</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Full Access</span></td>
+                <td data-label="Admin"><span class="badge badge-success">Suspend / Reinstate</span></td>
+                <td data-label="Compliance"><span class="badge badge-warning">Flag Only</span></td>
+                <td data-label="Support"><span class="badge badge-secondary">Read-Only</span></td>
+                <td data-label="Trader"><span class="badge badge-danger">Restricted</span></td>
+              </tr>
+              <tr>
+                <td data-label="Module"><strong>Financial & Payment Reconciliations</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Full Access</span></td>
+                <td data-label="Admin"><span class="badge badge-success">View & Reconcile</span></td>
+                <td data-label="Compliance"><span class="badge badge-secondary">Audit View</span></td>
+                <td data-label="Support"><span class="badge badge-secondary">Receipt Lookup</span></td>
+                <td data-label="Trader"><span class="badge badge-secondary">Personal Invoices</span></td>
+              </tr>
+              <tr>
+                <td data-label="Module"><strong>Subscriptions & Elite Grants</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Full Access</span></td>
+                <td data-label="Admin"><span class="badge badge-success">Grant & Revoke</span></td>
+                <td data-label="Compliance"><span class="badge badge-secondary">Read-Only</span></td>
+                <td data-label="Support"><span class="badge badge-secondary">Read-Only</span></td>
+                <td data-label="Trader"><span class="badge badge-secondary">Subscribe / Renew</span></td>
+              </tr>
+              <tr>
+                <td data-label="Module"><strong>KYC Document Approvals & Rejections</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Full Override</span></td>
+                <td data-label="Admin"><span class="badge badge-success">Review & Decide</span></td>
+                <td data-label="Compliance"><span class="badge badge-success">Primary Authority</span></td>
+                <td data-label="Support"><span class="badge badge-danger">Restricted</span></td>
+                <td data-label="Trader"><span class="badge badge-secondary">Upload Own Docs</span></td>
+              </tr>
+              <tr>
+                <td data-label="Module"><strong>Content, Articles & Market Signals</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Full Access</span></td>
+                <td data-label="Admin"><span class="badge badge-success">Publish & Edit</span></td>
+                <td data-label="Compliance"><span class="badge badge-secondary">Read-Only</span></td>
+                <td data-label="Support"><span class="badge badge-secondary">Read-Only</span></td>
+                <td data-label="Trader"><span class="badge badge-secondary">Read-Only Feed</span></td>
+              </tr>
+              <tr>
+                <td data-label="Module"><strong>AI Bot Engine & Knowledge Base</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Full Tuning</span></td>
+                <td data-label="Admin"><span class="badge badge-success">Update KB</span></td>
+                <td data-label="Compliance"><span class="badge badge-secondary">Audit Logs</span></td>
+                <td data-label="Support"><span class="badge badge-secondary">View Sessions</span></td>
+                <td data-label="Trader"><span class="badge badge-secondary">Interact with AI</span></td>
+              </tr>
+              <tr>
+                <td data-label="Module"><strong>Administrator Governance & Role Assignment</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Sole Authority</span></td>
+                <td data-label="Admin"><span class="badge badge-danger">Restricted</span></td>
+                <td data-label="Compliance"><span class="badge badge-danger">Restricted</span></td>
+                <td data-label="Support"><span class="badge badge-danger">Restricted</span></td>
+                <td data-label="Trader"><span class="badge badge-danger">Restricted</span></td>
+              </tr>
+              <tr>
+                <td data-label="Module"><strong>Security Policies & System Audit Logs</strong></td>
+                <td data-label="Super Admin"><span class="badge badge-success">Full Access</span></td>
+                <td data-label="Admin"><span class="badge badge-secondary">Read-Only</span></td>
+                <td data-label="Compliance"><span class="badge badge-success">Audit Inspection</span></td>
+                <td data-label="Support"><span class="badge badge-danger">Restricted</span></td>
+                <td data-label="Trader"><span class="badge badge-danger">Restricted</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Audit Logs Section -->
+  <section class="section" id="sectionAuditLogs" style="display:none">
+    <div class="users-panel">
+      <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h3 class="panel-title" style="display:flex;align-items:center;gap:8px;">
+            <span>System & Administrative Audit Logs</span>
+            <span class="live-pill" style="font-size:0.7rem;"><span class="live-dot animate-pulse"></span>IMMUTABLE</span>
+          </h3>
+          <p style="font-size:0.8rem;color:var(--ink-dim);margin-top:4px;">Immutable event records capturing administrator interventions, device pairings, and security transitions</p>
+        </div>
+        <div class="panel-tools" style="flex-wrap: wrap; gap: 8px;">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="auditSearchInput" placeholder="Filter by action, user, IP...">
+          </div>
+          <select id="auditCategoryFilter" class="filter-select" style="height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel-raised);color:var(--ink);font-size:0.85rem;">
+            <option value="all">All Categories</option>
+            <option value="admin">Administrator Actions</option>
+            <option value="bridge">MT5 Bridge & Devices</option>
+            <option value="auth">Authentication & Access</option>
+            <option value="financial">Payments & Subscriptions</option>
+          </select>
+          <button class="btn-primary-sm" id="btnRefreshAuditLogs" style="display:flex;align-items:center;gap:6px;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap table-responsive" style="margin-top: 14px;">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Category</th>
+              <th>Action Event</th>
+              <th>Actor</th>
+              <th>Target Entity</th>
+              <th>IP Address</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogsMasterBody">
+            <tr><td colspan="7" class="table-empty">Loading audit trail entries...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="auditMasterPagination" style="margin-top: 16px;"></div>
+    </div>
+  </section>
+
+  <!-- Admin Settings Section -->
+  <section class="section" id="sectionAdminSettings" style="display:none">
+    <div class="users-panel">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title" style="display:flex;align-items:center;gap:8px;">
+            <span>Admin Security & Platform Settings</span>
+            <span class="live-pill" style="font-size:0.7rem;"><span class="live-dot animate-pulse"></span>SECURITY</span>
+          </h3>
+          <p style="font-size:0.8rem;color:var(--ink-dim);margin-top:4px;">Global operational parameters, session timeouts, compliance flags, and security controls</p>
+        </div>
+        <button class="btn-primary-sm" id="btnSaveAdminSettings" style="display:flex;align-items:center;gap:6px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          <span>Save Configuration</span>
+        </button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;margin-top:20px;">
+        <!-- Card 1: Security & Session Controls -->
+        <div class="stat-card" style="display:block;padding:20px;">
+          <h4 style="font-size:0.95rem;font-weight:600;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span>Authentication & Session Policy</span>
+          </h4>
+          <div style="margin-bottom:14px;">
+            <label style="display:block;font-size:0.8rem;color:var(--ink-dim);margin-bottom:6px;">Admin Inactivity Session Timeout</label>
+            <select id="cfgSessionTimeout" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel-raised);color:var(--ink);font-size:0.85rem;">
+              <option value="15">15 Minutes (High Security)</option>
+              <option value="30">30 Minutes</option>
+              <option value="60" selected>60 Minutes (Standard)</option>
+              <option value="120">2 Hours</option>
+              <option value="480">8 Hours</option>
+            </select>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.85rem;color:var(--ink);">
+              <input type="checkbox" id="cfgEnforce2fa" checked style="accent-color:var(--blue);width:16px;height:16px;">
+              <span>Enforce Two-Factor Authentication for Super Admins</span>
+            </label>
+            <p style="font-size:0.75rem;color:var(--ink-dim);margin-left:26px;margin-top:2px;">Requires verified email OTP verification on unrecognized devices</p>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.8rem;color:var(--ink-dim);margin-bottom:6px;">Max Failed Login Attempts Before Lockout</label>
+            <select id="cfgMaxLoginAttempts" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel-raised);color:var(--ink);font-size:0.85rem;">
+              <option value="3">3 Attempts (Aggressive)</option>
+              <option value="5" selected>5 Attempts (Recommended)</option>
+              <option value="10">10 Attempts</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Card 2: Compliance & Risk Controls -->
+        <div class="stat-card" style="display:block;padding:20px;">
+          <h4 style="font-size:0.95rem;font-weight:600;color:var(--teal);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>KYC & Risk Guardian Rules</span>
+          </h4>
+          <div style="margin-bottom:14px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.85rem;color:var(--ink);">
+              <input type="checkbox" id="cfgRequireKycForBridge" checked style="accent-color:var(--teal);width:16px;height:16px;">
+              <span>Require Approved KYC for MT5 Bridge Pairing</span>
+            </label>
+            <p style="font-size:0.75rem;color:var(--ink-dim);margin-left:26px;margin-top:2px;">Traders must complete identity verification before automated execution</p>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.85rem;color:var(--ink);">
+              <input type="checkbox" id="cfgAutoExpireKyc" checked style="accent-color:var(--teal);width:16px;height:16px;">
+              <span>Auto-Expire Stale Incomplete KYC after 30 Days</span>
+            </label>
+            <p style="font-size:0.75rem;color:var(--ink-dim);margin-left:26px;margin-top:2px;">Flags abandoned identity sessions to prevent pending queue backlog</p>
+          </div>
+          <div>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.85rem;color:var(--ink);">
+              <input type="checkbox" id="cfgStrictAmlGeo" checked style="accent-color:var(--teal);width:16px;height:16px;">
+              <span>Strict AML Country Sanction Cross-Check</span>
+            </label>
+            <p style="font-size:0.75rem;color:var(--ink-dim);margin-left:26px;margin-top:2px;">Blocks signups originating from FATF restricted jurisdictions</p>
+          </div>
+        </div>
+
+        <!-- Card 3: Platform Operations & Maintenance Mode -->
+        <div class="stat-card" style="display:block;padding:20px;">
+          <h4 style="font-size:0.95rem;font-weight:600;color:var(--coral);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+            <span>Platform Maintenance Mode</span>
+          </h4>
+          <div style="margin-bottom:14px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.85rem;color:var(--ink);font-weight:600;">
+              <input type="checkbox" id="cfgMaintenanceMode" style="accent-color:var(--coral);width:16px;height:16px;">
+              <span>Activate Platform Maintenance Mode</span>
+            </label>
+            <p style="font-size:0.75rem;color:var(--coral);margin-left:26px;margin-top:2px;">When active, public portal shows maintenance notice while admin portal remains accessible</p>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.8rem;color:var(--ink-dim);margin-bottom:6px;">Broadcast Emergency Banner Message</label>
+            <textarea id="cfgBroadcastNotice" rows="2" placeholder="Optional system notification displayed across user dashboard header..." style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel-raised);color:var(--ink);font-size:0.85rem;resize:vertical;"></textarea>
+          </div>
+        </div>
+
+        <!-- Card 4: Database & Infrastructure Diagnostics -->
+        <div class="stat-card" style="display:block;padding:20px;">
+          <h4 style="font-size:0.95rem;font-weight:600;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+            <span>Environment & Supabase Diagnostics</span>
+          </h4>
+          <div style="font-size:0.82rem;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--hairline);padding-bottom:6px;">
+              <span style="color:var(--ink-dim);">Supabase Project URL:</span>
+              <span style="color:var(--ink);font-family:var(--font-mono);font-size:0.75rem;">rmnudqejyrrklltodiaf.supabase.co</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--hairline);padding-bottom:6px;">
+              <span style="color:var(--ink-dim);">Database Connection:</span>
+              <span style="color:var(--teal);font-weight:600;display:flex;align-items:center;gap:4px;"><span class="live-dot animate-pulse"></span> ONLINE (REST v1)</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--hairline);padding-bottom:6px;">
+              <span style="color:var(--ink-dim);">Active Super Admins:</span>
+              <span style="color:var(--gold);font-weight:600;">bonfacewana3072@gmail.com, gackstoneb@gmail.com</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--ink-dim);">App Version:</span>
+              <span style="color:var(--ink);font-family:var(--font-mono);">BM Forex Hub Admin v2.0.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grant / Assign Admin Role Modal -->
+  <div class="modal-overlay" id="modalGrantAdmin">
+    <div class="modal" style="max-width:500px;">
+      <button class="modal-close" id="modalGrantAdminClose">&times;</button>
+      <h3 class="modal-title" style="color:var(--gold);display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span>Grant Administrator Access</span>
+      </h3>
+      <p style="font-size:0.8rem;color:var(--ink-dim);margin-top:6px;">Assign administrator or super administrator governance privileges to an existing registered user account.</p>
+      <form id="formGrantAdmin" style="margin-top:16px;">
+        <div class="form-group-admin">
+          <label>Target User Email or UUID</label>
+          <input type="text" id="grantAdminEmail" placeholder="e.g. trader@bmforexhub.exchange" required style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel-raised);color:var(--ink);">
+        </div>
+        <div class="form-group-admin" style="margin-top:14px;">
+          <label>Administrator Role Tier</label>
+          <select id="grantAdminRole" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel-raised);color:var(--ink);">
+            <option value="admin">Administrator (User, Subscription & Content Management)</option>
+            <option value="super_admin">Super Administrator (Full System & Security Governance)</option>
+          </select>
+        </div>
+        <div class="form-group-admin" style="margin-top:14px;">
+          <label>Mandatory Audit Trail Reason</label>
+          <input type="text" id="grantAdminReason" placeholder="e.g. Appointed as Operations Lead" required style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel-raised);color:var(--ink);">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
+          <button type="button" class="btn-primary-sm" id="btnCancelGrantAdmin" style="background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink);">Cancel</button>
+          <button type="submit" class="btn-primary-sm" id="btnSubmitGrantAdmin">Confirm & Grant Access</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Add/Edit Knowledge Base Modal -->
   <div class="modal-overlay" id="aiKbModal">
