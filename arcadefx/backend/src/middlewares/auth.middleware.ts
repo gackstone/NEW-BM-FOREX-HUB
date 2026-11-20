@@ -98,7 +98,7 @@ export async function requireAdmin(req: AuthenticatedRequest, res: Response, nex
   }
 
   const role = (req.user.role || '').toUpperCase();
-  if (role !== 'ADMIN') {
+  if (role !== 'ADMIN' && role !== 'SUPER_ADMIN' && role !== 'SUPERADMIN') {
     const reqId = req.requestId || uuidv4();
     console.warn(`[ADMIN 403] reqId=${reqId} user=${req.user.userId} role=${req.user.role} attempted admin endpoint ${req.originalUrl}`);
     res.status(403).json({

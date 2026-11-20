@@ -13,7 +13,7 @@
     {
       "item": "3. Profiles table count (migrated users)",
       "status": "PASS",
-      "details": "HTTP 206, count: 1957"
+      "details": "HTTP 206, count: 1961"
     },
     {
       "item": "4. Subscriptions table count",

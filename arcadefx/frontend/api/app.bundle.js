@@ -53998,7 +53998,7 @@ async function requireAdmin(req, res, next) {
     return;
   }
   const role = (req.user.role || "").toUpperCase();
-  if (role !== "ADMIN") {
+  if (role !== "ADMIN" && role !== "SUPER_ADMIN" && role !== "SUPERADMIN") {
     const reqId = req.requestId || v4_default();
     console.warn(`[ADMIN 403] reqId=${reqId} user=${req.user.userId} role=${req.user.role} attempted admin endpoint ${req.originalUrl}`);
     res.status(403).json({
@@ -89521,8 +89521,8 @@ var SyncService = class {
 // src/buildInfo.ts
 var BUILD_INFO = {
   version: "1.0.6",
-  gitCommit: "69aa02b616233fbc022fc44b0f7cc6bbc0061e01",
-  buildTimestamp: "2026-11-20T17:52:58.100Z",
+  gitCommit: "15f464ffb37934a632943580cbd14c1fd7e3ea60",
+  buildTimestamp: "2026-11-20T18:05:21.924Z",
   environment: process.env.NODE_ENV || "production",
   sourceOrigin: "backend/src"
 };
