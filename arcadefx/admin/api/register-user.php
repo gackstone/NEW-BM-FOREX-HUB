@@ -32,7 +32,8 @@ if (!defined('SUPABASE_SERVICE')) {
     define('SUPABASE_SERVICE', getenv('SUPABASE_SERVICE_ROLE_KEY') ?: getenv('SUPABASE_SERVICE') ?: '');
 }
 
-require_once __DIR__ . '/../../app/Services/OtpService.php';
+$otpSvc = file_exists(__DIR__ . '/../app/Services/OtpService.php') ? __DIR__ . '/../app/Services/OtpService.php' : __DIR__ . '/../../app/Services/OtpService.php';
+require_once $otpSvc;
 
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) { send_json(['error' => 'Invalid JSON'], 400); }

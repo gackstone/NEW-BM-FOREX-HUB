@@ -26,9 +26,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../../engine_config.php';
-require_once __DIR__ . '/../../api/didit-config.php';
-require_once __DIR__ . '/../../app/Services/DiditService.php';
+
+$engineCfg = file_exists(__DIR__ . '/../engine_config.php') ? __DIR__ . '/../engine_config.php' : (file_exists(__DIR__ . '/../../engine_config.php') ? __DIR__ . '/../../engine_config.php' : null);
+if ($engineCfg) require_once $engineCfg;
+
+$diditCfg = file_exists(__DIR__ . '/../didit-config.php') ? __DIR__ . '/../didit-config.php' : (file_exists(__DIR__ . '/../../api/didit-config.php') ? __DIR__ . '/../../api/didit-config.php' : null);
+if ($diditCfg) require_once $diditCfg;
+
+$diditSvc = file_exists(__DIR__ . '/../app/Services/DiditService.php') ? __DIR__ . '/../app/Services/DiditService.php' : (file_exists(__DIR__ . '/../../app/Services/DiditService.php') ? __DIR__ . '/../../app/Services/DiditService.php' : null);
+if ($diditSvc) require_once $diditSvc;
 
 use App\Services\DiditService;
 

@@ -6,12 +6,13 @@ sb_admin_required();
 <html lang="en">
 <head>
 <script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
-<link rel="stylesheet" href="../css/theme-light.css?v=1">
-<script src="../js/theme.js" defer></script>
+<link rel="stylesheet" href="css/theme-light.css?v=1">
+<script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <title>Crypto Management | BM Forex Hub Admin</title>
+<link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="../css/motion.css?v=<?= filemtime('../css/motion.css') ?>">
+<link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 <style>
   body{background:var(--bg);color:var(--ink);font-family:var(--font-main,'Inter',sans-serif);margin:0;padding:24px}
@@ -64,7 +65,7 @@ function badgeClass(status){
 }
 
 async function loadAssets(){
-  const res = await fetch('../api/crypto.php?action=asset_config');
+  const res = await fetch('api/crypto.php?action=asset_config');
   const data = await res.json();
   const tbody = document.querySelector('#assetTable tbody');
   tbody.innerHTML = '';
@@ -78,14 +79,14 @@ async function loadAssets(){
   });
   tbody.querySelectorAll('input[type=checkbox]').forEach(cb=>{
     cb.addEventListener('change', async ()=>{
-      await fetch('../api/crypto.php', {method:'POST', headers:{'Content-Type':'application/json'},
+      await fetch('api/crypto.php', {method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({action:'update_asset', symbol:cb.dataset.symbol, [cb.dataset.field]: cb.checked})});
     });
   });
 }
 
 async function loadTransactions(){
-  const res = await fetch('../api/crypto.php?action=transactions&limit=50');
+  const res = await fetch('api/crypto.php?action=transactions&limit=50');
   const data = await res.json();
   const tbody = document.querySelector('#txnTable tbody');
   tbody.innerHTML = '';
@@ -103,7 +104,7 @@ async function loadTransactions(){
 }
 
 async function loadCapability(){
-  const res = await fetch('../api/crypto-capability.php');
+  const res = await fetch('api/crypto-capability.php');
   const data = await res.json();
   document.querySelector('#capabilitySummary').textContent = data.summary || 'Unknown';
   const tbody = document.querySelector('#capabilityTable tbody');
@@ -123,6 +124,6 @@ loadCapability();
 loadAssets();
 loadTransactions();
 </script>
-<script src="../js/motion.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

@@ -7,16 +7,16 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <html lang="en">
 <head>
 <script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
-<link rel="stylesheet" href="../css/theme-light.css?v=1">
-<script src="../js/theme.js" defer></script>
+<link rel="stylesheet" href="css/theme-light.css?v=1">
+<script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | BM Forex Hub</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/png" href="../BM-ForexHub-Logo-Circle.png">
+<link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../css/motion.css?v=<?= filemtime('../css/motion.css') ?>">
+<link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-email.css?v=<?= filemtime('css/admin-email.css') ?>">
 <link rel="stylesheet" href="css/admin-contacts.css?v=<?= filemtime('css/admin-contacts.css') ?>">
@@ -32,7 +32,7 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <img src="../BM-ForexHub-Logo-Circle.png" alt="Logo" class="sidebar-logo">
+    <img src="BM-ForexHub-Logo-Circle.png" alt="Logo" class="sidebar-logo">
     <div class="sidebar-brand-info">
       <span class="sidebar-title">BM Forex Hub</span>
       <span class="sidebar-subtitle">Admin Panel</span>
@@ -1678,6 +1678,6 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 <script src="js/admin-contacts.js?v=<?= filemtime('js/admin-contacts.js') ?>"></script>
 <script src="js/admin-ai.js?v=<?= filemtime('js/admin-ai.js') ?>"></script>
 <script src="js/admin-kyc.js?v=<?= filemtime('js/admin-kyc.js') ?>"></script>
-<script src="../js/motion.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

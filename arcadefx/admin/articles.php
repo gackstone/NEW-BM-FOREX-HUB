@@ -3,14 +3,14 @@
 <html lang="en">
 <head>
 <script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
-<link rel="stylesheet" href="../css/theme-light.css?v=1">
-<script src="../js/theme.js" defer></script>
+<link rel="stylesheet" href="css/theme-light.css?v=1">
+<script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Educational Articles | BM Forex Hub Admin</title>
-<link rel="icon" type="image/png" href="../BM-ForexHub-Logo-Circle.png">
+<link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../css/motion.css?v=<?= filemtime('../css/motion.css') ?>">
+<link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 <style>
@@ -83,7 +83,7 @@ tr:hover td{background:var(--bg-hover)}
 </div>
 
 <script>
-var API = '../api/articles.php';
+var API = 'api/articles.php';
 var editingId = null;
 function loadData() {
   var s = document.getElementById('searchInput').value;
@@ -149,6 +149,6 @@ function delArticle(id) {
 loadData();
 document.getElementById('modal').addEventListener('click', function(e){if(e.target===this)closeModal();});
 </script>
-<script src="../js/motion.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

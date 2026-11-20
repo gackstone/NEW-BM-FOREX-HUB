@@ -62,7 +62,8 @@ if (!defined('SUPABASE_SERVICE')) {
     define('SUPABASE_SERVICE', getenv('SUPABASE_SERVICE_ROLE_KEY') ?: getenv('SUPABASE_SERVICE') ?: '');
 }
 
-require_once __DIR__ . '/../../app/Services/OtpService.php';
+$otpSvc = file_exists(__DIR__ . '/../app/Services/OtpService.php') ? __DIR__ . '/../app/Services/OtpService.php' : __DIR__ . '/../../app/Services/OtpService.php';
+require_once $otpSvc;
 
 // ── Helper: Supabase Admin API request ──────────────────────────
 function supabase_admin_get($endpoint) {

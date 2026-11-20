@@ -150,15 +150,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 <head>
 <script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
-<link rel="stylesheet" href="../css/theme-light.css?v=1">
-<script src="../js/theme.js" defer></script>
+<link rel="stylesheet" href="css/theme-light.css?v=1">
+<script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Login | BM Forex Hub</title>
-<link rel="icon" type="image/png" href="../BM-ForexHub-Logo-Circle.png">
+<link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap">
-<link rel="stylesheet" href="../css/motion.css?v=<?= filemtime('../css/motion.css') ?>">
+<link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 <style>
 :root {
@@ -243,6 +243,6 @@ body{background:var(--void);color:var(--ink);font-family:'Inter',sans-serif;disp
     <a href="https://bmforexhub.exchange/">&larr; Back to site</a>
   </div>
 </div>
-<script src="../js/motion.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

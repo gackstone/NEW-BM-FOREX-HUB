@@ -155,7 +155,9 @@ function sb_admin_delete($endpoint) {
 }
 
 // ── Market Overview & Local Fail-safe SQLite DB ─────────────────
-define('DATABASE_PATH', realpath(__DIR__ . '/../storage/database.sqlite') ?: __DIR__ . '/../storage/database.sqlite');
+$dbLocal = __DIR__ . '/storage/database.sqlite';
+$dbParent = __DIR__ . '/../storage/database.sqlite';
+define('DATABASE_PATH', file_exists($dbLocal) ? $dbLocal : (file_exists($dbParent) ? $dbParent : $dbLocal));
 define('PDF_MAX_SIZE', 10 * 1024 * 1024); // 10 MB
 
 function getMarketPDO() {

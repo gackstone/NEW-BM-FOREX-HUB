@@ -2078,7 +2078,7 @@
       var payload = { title: title, description: desc, video_url: url, thumbnail: thumb, status: status };
       if (id) payload.id = id;
 
-      fetch('../api/videos.php', {
+      fetch('api/videos.php', {
         method: id ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -2099,7 +2099,7 @@
   }
 
   window.editVideo = function(id) {
-    fetch('../api/videos.php?id=' + encodeURIComponent(id))
+    fetch('api/videos.php?id=' + encodeURIComponent(id))
       .then(function(r){ return r.json(); })
       .then(function(res) {
         var item = (res.data && res.data[0]) ? res.data[0] : null;
@@ -2117,7 +2117,7 @@
 
   window.deleteVideo = function(id) {
     if (!confirm('Are you sure you want to permanently delete this video?')) return;
-    fetch('../api/videos.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
+    fetch('api/videos.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
       .then(function(r){ return r.json(); })
       .then(function(res) {
         if (res && res.success) {
@@ -2160,7 +2160,7 @@
       };
       if (id) payload.id = id;
 
-      fetch('../api/promotions.php', {
+      fetch('api/promotions.php', {
         method: id ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -2181,7 +2181,7 @@
   }
 
   window.editPromo = function(id) {
-    fetch('../api/promotions.php?id=' + encodeURIComponent(id))
+    fetch('api/promotions.php?id=' + encodeURIComponent(id))
       .then(function(r){ return r.json(); })
       .then(function(res) {
         var item = (res.data && res.data[0]) ? res.data[0] : null;
@@ -2202,7 +2202,7 @@
 
   window.deletePromo = function(id) {
     if (!confirm('Are you sure you want to permanently delete this promotion?')) return;
-    fetch('../api/promotions.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
+    fetch('api/promotions.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
       .then(function(r){ return r.json(); })
       .then(function(res) {
         if (res && res.success) {

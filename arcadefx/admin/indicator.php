@@ -20,15 +20,15 @@ $csrfToken = $_SESSION['admin_csrf'];
 <html lang="en">
 <head>
 <script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
-<link rel="stylesheet" href="../css/theme-light.css?v=1">
-<script src="../js/theme.js" defer></script>
+<link rel="stylesheet" href="css/theme-light.css?v=1">
+<script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Indicator Subscribers | BM Forex Hub Admin</title>
-<link rel="icon" type="image/png" href="../BM-ForexHub-Logo-Circle.png">
+<link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../css/motion.css?v=<?= filemtime('../css/motion.css') ?>">
+<link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 
@@ -157,7 +157,7 @@ tr:hover td{background:var(--bg-hover)}
     <p style="font-size:0.78rem; color:#7f8b99; margin:4px 0 0;">Manage TradingView access grants and monitor subscriber levels.</p>
   </div>
   
-  <a href="../api/admin/indicator-management.php?action=export_csv" class="export-btn" id="exportBtn">
+  <a href="api/indicator-management.php?action=export_csv" class="export-btn" id="exportBtn">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
     Export CSV
   </a>
@@ -264,7 +264,7 @@ tr:hover td{background:var(--bg-hover)}
 
 <script>
 var CSRF = '<?= $csrfToken ?>';
-var API_URL = '../api/admin/indicator-management.php';
+var API_URL = 'api/indicator-management.php';
 var state = { page: 1, limit: 25 };
 
 async function loadAnalytics() {

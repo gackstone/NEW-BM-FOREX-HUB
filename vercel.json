@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "cd arcadefx && npm run build",
-  "installCommand": "cd arcadefx && npm ci --include=dev && (cd backend && npm ci) && (cd frontend && npm ci --include=dev)",
+  "buildCommand": "node -e \"const fs = require('fs'); const { execSync } = require('child_process'); if (fs.existsSync('arcadefx')) { execSync('cd arcadefx && npm run build', { stdio: 'inherit' }); } else { execSync('npm run build', { stdio: 'inherit' }); }\"",
+  "installCommand": "node -e \"const fs = require('fs'); const { execSync } = require('child_process'); if (fs.existsSync('arcadefx')) { execSync('cd arcadefx && npm ci --include=dev && (cd backend && npm ci) && (cd frontend && npm ci --include=dev)', { stdio: 'inherit' }); } else { execSync('npm ci || npm install', { stdio: 'inherit' }); }\"",
   "outputDirectory": "arcadefx/frontend/dist",
   "rewrites": [
     {

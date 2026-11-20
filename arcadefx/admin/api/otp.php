@@ -55,9 +55,12 @@ if (!in_array($type, ['signup', 'recovery', 'reset'], true)) {
 }
 
 try {
-    require_once __DIR__ . '/../../app/Services/MailService.php';
-    require_once __DIR__ . '/../../app/Services/EmailTemplateService.php';
-    require_once __DIR__ . '/../../app/Services/OtpService.php';
+    $mailSvc = file_exists(__DIR__ . '/../app/Services/MailService.php') ? __DIR__ . '/../app/Services/MailService.php' : __DIR__ . '/../../app/Services/MailService.php';
+    $tmplSvc = file_exists(__DIR__ . '/../app/Services/EmailTemplateService.php') ? __DIR__ . '/../app/Services/EmailTemplateService.php' : __DIR__ . '/../../app/Services/EmailTemplateService.php';
+    $otpSvc = file_exists(__DIR__ . '/../app/Services/OtpService.php') ? __DIR__ . '/../app/Services/OtpService.php' : __DIR__ . '/../../app/Services/OtpService.php';
+    require_once $mailSvc;
+    require_once $tmplSvc;
+    require_once $otpSvc;
 
     $result = OtpService::generateAndSend($email, $type);
 

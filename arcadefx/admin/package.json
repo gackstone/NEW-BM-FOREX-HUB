@@ -1,0 +1,13 @@
+{
+  "name": "bm-forex-hub-admin",
+  "version": "2.0.0",
+  "description": "BM Forex Hub Admin Operations Dashboard",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0 <25.0.0"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js --test"
+  }
+}

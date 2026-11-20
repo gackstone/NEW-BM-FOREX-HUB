@@ -8,9 +8,11 @@
   },
   "scripts": {
     "build": "cd arcadefx && npm run build",
+    "build:admin": "npm --prefix arcadefx/admin run build",
     "build:api": "cd arcadefx && npm run build:api",
     "build:frontend": "cd arcadefx && npm run build:frontend",
     "build:backend": "cd arcadefx && npm run build:backend",
-    "test": "cd arcadefx && npm test"
+    "test": "cd arcadefx && npm test",
+    "test:admin": "npm --prefix arcadefx/admin test"
   }
 }

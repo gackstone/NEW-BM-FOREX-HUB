@@ -1,0 +1,52 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "framework": null,
+  "buildCommand": "npm run build",
+  "installCommand": "npm ci --prefer-offline || npm install --production",
+  "outputDirectory": ".",
+  "functions": {
+    "api/**/*.php": {
+      "runtime": "vercel-php@0.7.3"
+    },
+    "*.php": {
+      "runtime": "vercel-php@0.7.3"
+    },
+    "views/*.php": {
+      "runtime": "vercel-php@0.7.3"
+    },
+    "market_overview/*.php": {
+      "runtime": "vercel-php@0.7.3"
+    }
+  },
+  "routes": [
+    {
+      "src": "^/css/(.*)$",
+      "dest": "/css/$1"
+    },
+    {
+      "src": "^/js/(.*)$",
+      "dest": "/js/$1"
+    },
+    {
+      "src": "^/BM-ForexHub-Logo-Circle.png$",
+      "dest": "/BM-ForexHub-Logo-Circle.png"
+    },
+    {
+      "src": "^/login/?$",
+      "dest": "/login.php"
+    },
+    {
+      "src": "^/logout/?$",
+      "dest": "/logout.php"
+    },
+    {
+      "src": "^/$",
+      "dest": "/index.php"
+    },
+    {
+      "src": "^/(.*)$",
+      "dest": "/$1"
+    }
+  ]
+}
