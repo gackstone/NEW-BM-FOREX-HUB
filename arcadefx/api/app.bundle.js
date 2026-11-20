@@ -89521,8 +89521,8 @@ var SyncService = class {
 // arcadefx/backend/src/buildInfo.ts
 var BUILD_INFO = {
   version: "1.0.6",
-  gitCommit: "e8fee5d12bc5a3c83474cc5d4c438d5e7f3f1c74",
-  buildTimestamp: "2026-11-20T08:10:53.110Z",
+  gitCommit: "1c93178bd93ee97f5de6e07295b737ebfde17a00",
+  buildTimestamp: "2026-11-20T08:51:18.140Z",
   environment: process.env.NODE_ENV || "production",
   sourceOrigin: "backend/src"
 };

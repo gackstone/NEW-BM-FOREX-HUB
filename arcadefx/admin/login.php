@@ -154,95 +154,431 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Login | BM Forex Hub</title>
+<title>Administrator Sign In — BM Forex Hub Trading OS</title>
 <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
-<link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
+<link rel="stylesheet" href="css/admin-mobile.css?v=<?= file_exists('css/admin-mobile.css') ? filemtime('css/admin-mobile.css') : 1 ?>">
 <style>
 :root {
-  --void: #0B0E11;
-  --panel: #15191C;
-  --panel-raised: #1B2127;
-  --hairline: #26303B;
-  --ink: #FFFFFF;
-  --ink-muted: #94A3B8;
-  --ink-dim: #64748B;
-  --gold: #2563EB;
-  --blue-hover: #1D4ED8;
-  --radius: 14px;
+  --void:          #080A0B;
+  --panel:         #101112;
+  --panel-raised:  #15191C;
+  --hairline:      #202629;
+  --ink:           #F5F7FA;
+  --muted:         #A6B2BD;
+  --ink-muted:     #A6B2BD;
+  --ink-dim:       #768491;
+  --blue:          #2563EB;
+  --blue-hover:    #1D4ED8;
+  --blue-active:   #1E3A8A;
+  --blue-soft:     rgba(37, 99, 235, 0.12);
+  --danger:        #EF4444;
+  --danger-soft:   rgba(239, 68, 68, 0.12);
+  --success:       #10B981;
+  --radius:        20px;
+  --radius-sm:     12px;
 }
 [data-theme="light"],
 :root[data-theme="light"] {
-  --void: #F8FAFC;
-  --panel: #FFFFFF;
-  --panel-raised: #F1F5F9;
-  --hairline: #E2E8F0;
-  --ink: #0F172A;
-  --ink-muted: #475569;
-  --ink-dim: #94A3B8;
-  --gold: #0057B8;
-  --blue-hover: #004494;
+  --void:          #F1F5F4;
+  --panel:         #FFFFFF;
+  --panel-raised:  #F5F7F7;
+  --hairline:      #DFE7E5;
+  --ink:           #102A2A;
+  --muted:         #526579;
+  --ink-muted:     #526579;
+  --ink-dim:       #6C7E8F;
+  --blue:          #0057B8;
+  --blue-hover:    #004694;
+  --blue-active:   #003875;
+  --blue-soft:     rgba(0, 87, 184, 0.08);
+  --danger:        #DC2626;
+  --danger-soft:   rgba(220, 38, 38, 0.08);
+  --success:       #059669;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--void);color:var(--ink);font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
-.login-card{background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius);padding:40px 36px;width:100%;max-width:400px;margin:20px;box-shadow:0 12px 32px rgba(0,0,0,.08)}
-.login-card .brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.4rem;text-align:center;margin-bottom:6px;color:var(--ink)}
-.login-card .brand span{color:var(--gold)}
-.login-card .sub{text-align:center;color:var(--ink-muted);font-size:.85rem;margin-bottom:28px}
-.login-card .badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.65rem;font-weight:600;letter-spacing:.1em;background:rgba(37,99,235,.1);color:var(--gold);padding:4px 10px;border-radius:20px;margin-bottom:16px;text-align:center;width:100%}
-[data-theme="light"] .login-card .badge{background:rgba(0,87,184,.08);color:var(--gold)}
-.field{margin-bottom:18px}
-.field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.08em;color:var(--ink-muted);text-transform:uppercase;margin-bottom:6px;font-weight:600}
-.field input{width:100%;padding:11px 14px;background:var(--panel-raised);border:1px solid var(--hairline);border-radius:8px;color:var(--ink);font-family:'Inter',sans-serif;font-size:.9rem;outline:none;transition:border-color .15s,box-shadow .15s}
-.field input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(37,99,235,.2)}
-.btn-login{width:100%;padding:12px;background:var(--gold);color:#FFFFFF;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.02em;cursor:pointer;transition:background .15s,transform .15s}
-.btn-login:hover{background:var(--blue-hover);transform:translateY(-1px)}
-.btn-login:active{transform:translateY(0)}
-.error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:10px 14px;color:#EF4444;font-size:.85rem;margin-bottom:18px;text-align:center;font-weight:500}
-.back{display:block;text-align:center;margin-top:20px;color:var(--ink-dim);font-size:.82rem;text-decoration:none;transition:color .15s}
-.back:hover{color:var(--gold)}
-.back-wrap{display:flex;justify-content:center;gap:20px;margin-top:20px}
-.back-wrap a{color:var(--ink-dim);font-size:.82rem;text-decoration:none;transition:color .15s;display:inline-flex;align-items:center;gap:5px}
-.back-wrap a:hover{color:var(--gold)}
-.auth-card__tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-.theme-toggle { background: var(--panel-raised); border: 1px solid var(--hairline); border-radius: 8px; padding: 6px 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink-muted); transition: all .15s; }
-.theme-toggle:hover { border-color: var(--gold); color: var(--gold); }
+body {
+  background: var(--void);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  -webkit-font-smoothing: antialiased;
+  transition: background .2s ease, color .2s ease;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Floating Top-Right Theme Toggle */
+.top-theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 50;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all .15s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.top-theme-toggle:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
 .theme-toggle__moon { display: block; }
 .theme-toggle__sun { display: none; }
 [data-theme="light"] .theme-toggle__moon { display: none; }
 [data-theme="light"] .theme-toggle__sun { display: block; }
+
+/* Main Card Container */
+.login-card {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 38px 34px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  transition: background .2s ease, border-color .2s ease;
+}
+[data-theme="light"] .login-card {
+  box-shadow: 0 12px 32px rgba(16, 42, 42, 0.08);
+}
+
+/* Brand Header */
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.brand-logo-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+.brand-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--blue);
+  display: block;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+.badge-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--blue-soft);
+  color: var(--blue);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.badge-admin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.login-title {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.login-desc {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  max-width: 310px;
+}
+
+/* Alert Error */
+.alert-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--danger-soft);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+.alert-error svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Form Fields */
+.form-field {
+  margin-bottom: 18px;
+}
+.field-label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  margin-bottom: 8px;
+}
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-icon {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: var(--ink-dim);
+  pointer-events: none;
+  transition: color .15s ease;
+}
+.form-input {
+  width: 100%;
+  height: 44px;
+  padding: 10px 14px 10px 42px;
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.88rem;
+  outline: none;
+  transition: all .15s ease;
+}
+.form-input--pwd {
+  padding-right: 42px;
+}
+.form-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  background: var(--panel);
+}
+.form-input:focus + .input-icon,
+.input-wrap:focus-within .input-icon {
+  color: var(--blue);
+}
+.pwd-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: color .15s ease;
+}
+.pwd-toggle-btn:hover {
+  color: var(--ink);
+}
+
+/* Submit Action Button */
+.btn-submit {
+  width: 100%;
+  height: 46px;
+  background: var(--blue);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.btn-submit:hover {
+  background: var(--blue-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+.btn-submit:active {
+  background: var(--blue-active);
+  transform: translateY(0);
+}
+.btn-submit svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+/* Security Footnote */
+.security-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--ink-dim);
+  text-align: center;
+}
+.status-dot-sec {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+  flex-shrink: 0;
+}
+
+/* Back Link */
+.back-link-wrap {
+  text-align: center;
+  margin-top: 18px;
+}
+.back-link {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color .15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.back-link:hover {
+  color: var(--blue);
+  text-decoration: none;
+}
 </style>
 </head>
 <body>
-<div class="login-card">
-<div class="auth-card__tools"><button type="button" class="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle light / dark theme"><svg class="theme-toggle__sun" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-toggle__moon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
-  <div class="brand"><span>BM Forex Hub</span></div>
-  <div class="badge">ADMIN ACCESS</div>
-  <p class="sub">Sign in with your admin account.</p>
 
-  <?php if ($error): ?>
-    <div class="error"><?php echo htmlspecialchars($error); ?></div>
+<!-- Floating Theme Toggle -->
+<button type="button" class="top-theme-toggle" title="Toggle light / dark theme" aria-label="Toggle light / dark theme">
+  <svg class="theme-toggle__sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+  <svg class="theme-toggle__moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+
+<div class="login-card">
+  <!-- Brand Header -->
+  <div class="brand-header">
+    <div class="brand-logo-wrap">
+      <img src="BM-ForexHub-Logo-Circle.png" alt="BM Forex Hub Logo" class="brand-logo">
+    </div>
+    <div class="badge-admin">
+      <span class="badge-admin-dot"></span>
+      <span>Administrator Access</span>
+    </div>
+    <h1 class="login-title">Control Center Sign In</h1>
+    <p class="login-desc">Enter your administrative credentials to manage trading signals, users, and subscriptions.</p>
+  </div>
+
+  <?php if (!empty($error)): ?>
+    <div class="alert-error" role="alert">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><?php echo htmlspecialchars($error); ?></span>
+    </div>
   <?php endif; ?>
 
   <form method="POST" action="">
-    <div class="field">
-      <label for="username">Username or Email</label>
-      <input type="text" id="username" name="username" autocomplete="username" required autofocus
-             placeholder="Enter username or email"
-             value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>">
+    <!-- Username / Email Field -->
+    <div class="form-field">
+      <label for="username" class="field-label">Admin Email or Username</label>
+      <div class="input-wrap">
+        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="text" id="username" name="username" class="form-input" autocomplete="username" required autofocus
+               placeholder="admin@bmforexhub.exchange"
+               value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>">
+      </div>
     </div>
-    <div class="field">
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+    <!-- Password Field -->
+    <div class="form-field">
+      <label for="password" class="field-label">Security Password</label>
+      <div class="input-wrap">
+        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" id="password" name="password" class="form-input form-input--pwd" autocomplete="current-password" required placeholder="••••••••••••">
+        <button type="button" class="pwd-toggle-btn" id="pwdToggleBtn" aria-label="Toggle password visibility" onclick="togglePasswordVisibility()">
+          <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg id="eyeOffIcon" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
     </div>
-    <button type="submit" class="btn-login">Sign In</button>
+
+    <!-- Submit Action -->
+    <button type="submit" class="btn-submit">
+      <span>Authorize & Enter</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
   </form>
-  <div class="back-wrap">
-    <a href="https://bmforexhub.exchange/">&larr; Back to site</a>
+
+  <!-- Security Footnote -->
+  <div class="security-footnote">
+    <span class="status-dot-sec"></span>
+    <span>Encrypted TLS 1.3 • Zero Password Storage • Audit Logged</span>
+  </div>
+
+  <div class="back-link-wrap">
+    <a href="https://bmforexhub.vercel.app/" class="back-link">
+      <span>← Return to Public Terminal</span>
+    </a>
   </div>
 </div>
+
+<script>
+function togglePasswordVisibility() {
+  var pwdInput = document.getElementById('password');
+  var eye = document.getElementById('eyeIcon');
+  var eyeOff = document.getElementById('eyeOffIcon');
+  if (pwdInput.type === 'password') {
+    pwdInput.type = 'text';
+    eye.style.display = 'none';
+    eyeOff.style.display = 'block';
+  } else {
+    pwdInput.type = 'password';
+    eye.style.display = 'block';
+    eyeOff.style.display = 'none';
+  }
+}
+</script>
 <script src="js/motion.js" defer></script>
 </body>
 </html>

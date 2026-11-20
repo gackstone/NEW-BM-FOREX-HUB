@@ -318,7 +318,7 @@ export const AdminPage: React.FC = () => {
               </div>
               <div className="p-4 rounded-xl border border-border bg-surface">
                 <span className="text-[10px] text-content-muted uppercase tracking-wider block">Bot Fleet Instances</span>
-                <span className="text-xl font-mono font-bold text-brand-400 mt-1 block">
+                <span className="text-xl font-mono font-bold text-primary mt-1 block">
                   {adminData.metrics?.botInstancesCount || 0}
                 </span>
                 <span className="text-[10px] text-profit font-medium">Outbound HTTPS Telemetry</span>
@@ -341,7 +341,7 @@ export const AdminPage: React.FC = () => {
           {/* Health Diagnostics Panel */}
           <div className="rounded-xl border border-border bg-surface p-5 space-y-3">
             <h3 className="text-sm font-bold text-content-primary flex items-center space-x-2">
-              <Server className="w-4 h-4 text-brand-400" />
+              <Server className="w-4 h-4 text-primary" />
               <span>Fleet Telemetry & Queue Diagnostics</span>
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
@@ -476,7 +476,7 @@ export const AdminPage: React.FC = () => {
                     <td className="py-2 px-3 text-content-muted whitespace-nowrap">
                       {new Date(log.created_at).toLocaleString()}
                     </td>
-                    <td className="py-2 px-3 font-bold text-brand-400">{log.action}</td>
+                    <td className="py-2 px-3 font-bold text-primary">{log.action}</td>
                     <td className="py-2 px-3 uppercase text-content-secondary">{log.entity_type}</td>
                     <td className="py-2 px-3 text-content-muted">{log.ip_address || 'Internal'}</td>
                     <td className="py-2 px-3 text-content-secondary truncate max-w-md">{log.details_json}</td>
@@ -512,7 +512,7 @@ export const AdminPage: React.FC = () => {
                   userEvents.map(ev => (
                     <div key={ev.id} className="p-2.5 rounded-lg bg-surface-secondary/60 border border-border-subtle flex items-start justify-between">
                       <div>
-                        <span className="text-brand-400 font-bold block">{ev.action}</span>
+                        <span className="text-primary font-bold block">{ev.action}</span>
                         <span className="text-[11px] text-content-secondary">{ev.details_json}</span>
                       </div>
                       <span className="text-[10px] text-content-muted">{new Date(ev.created_at).toLocaleTimeString()}</span>
