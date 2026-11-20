@@ -5,22 +5,25 @@ sb_admin_required();
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
+<script>try{var t=localStorage.getItem('bmTheme')||localStorage.getItem('bm_theme')||localStorage.getItem('theme');if(t==='light'||(!t&&document.cookie.indexOf('bm_theme=light')!==-1)){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
 <link rel="stylesheet" href="css/theme-light.css?v=1">
 <script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <title>Crypto Management | BM Forex Hub Admin</title>
 <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 <style>
   body{background:var(--void);color:var(--ink);font-family:var(--font-main,'Inter',sans-serif);margin:0;padding:28px 32px;min-height:100vh}
-  h1{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.45rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:6px;color:var(--ink)}
+  h1{font-family:var(--font-heading,'Plus Jakarta Sans',sans-serif);font-size:1.45rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:6px;color:var(--ink)}
   p.sub{color:var(--ink-muted);font-size:0.85rem;margin-top:0;margin-bottom:24px}
   .card{background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius,20px);padding:26px;margin-bottom:24px;box-shadow:var(--card-shadow)}
-  h3{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.15rem;font-weight:700;color:var(--ink);margin:0 0 8px 0}
+  h3{font-family:var(--font-heading,'Plus Jakarta Sans',sans-serif);font-size:1.15rem;font-weight:700;color:var(--ink);margin:0 0 8px 0}
   table{width:100%;border-collapse:collapse;font-size:0.85rem;margin-top:14px}
   th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hairline);vertical-align:middle}
   th{color:var(--ink-dim);font-weight:600;text-transform:uppercase;font-size:0.7rem;font-family:var(--font-mono);letter-spacing:0.08em;background:var(--panel-raised)}

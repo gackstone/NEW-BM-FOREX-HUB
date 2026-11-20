@@ -19,7 +19,7 @@ $csrfToken = $_SESSION['admin_csrf'];
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
+<script>try{var t=localStorage.getItem('bmTheme')||localStorage.getItem('bm_theme')||localStorage.getItem('theme');if(t==='light'||(!t&&document.cookie.indexOf('bm_theme=light')!==-1)){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
 <link rel="stylesheet" href="css/theme-light.css?v=1">
 <script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
@@ -27,14 +27,15 @@ $csrfToken = $_SESSION['admin_csrf'];
 <title>Indicator Subscribers | BM Forex Hub Admin</title>
 <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 
 <style>
 body{font-family:var(--font-main,'Inter',sans-serif);background:var(--void);color:var(--ink);margin:0;padding:28px 32px;min-height:100vh}
-h1{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.45rem;font-weight:800;margin:0;color:var(--ink);letter-spacing:-0.01em}
+h1{font-family:var(--font-heading,'Plus Jakarta Sans',sans-serif);font-size:1.45rem;font-weight:800;margin:0;color:var(--ink);letter-spacing:-0.01em}
 .back-link{color:var(--blue);text-decoration:none;font-family:var(--font-mono);font-size:0.8rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:20px;transition:color .15s ease}
 .back-link:hover{color:var(--blue-hover);text-decoration:underline}
 .header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:14px;}
@@ -63,7 +64,7 @@ h1{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.45rem;
   box-shadow: 0 8px 24px rgba(0,0,0,.25);
 }
 .anal-card__title { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-dim); text-transform: uppercase; font-weight: 600; letter-spacing: 0.08em; }
-.anal-card__val { font-size: 1.65rem; font-weight: 800; color: var(--ink); font-family: var(--font-heading,'Space Grotesk',sans-serif); margin-top: 5px; line-height: 1.1; letter-spacing: -0.01em; }
+.anal-card__val { font-size: 1.65rem; font-weight: 800; color: var(--ink); font-family: var(--font-heading,'Plus Jakarta Sans',sans-serif); margin-top: 5px; line-height: 1.1; letter-spacing: -0.01em; }
 .anal-card__subtitle { font-family: var(--font-mono); font-size: 0.7rem; color: var(--success); margin-top: 4px; font-weight: 600; }
 
 /* Filter Bar */
@@ -123,7 +124,7 @@ tr:hover td{background:rgba(255,255,255,0.02)}
 
 .user-cell { display: flex; flex-direction: column; gap: 3px; }
 .user-cell__name { font-weight: 600; color: var(--ink); font-size: 0.88rem; }
-.user-cell__email { font-size: 0.72rem; color: var(--ink-dim); font-family: var(--font-mono,'IBM Plex Mono',monospace); }
+.user-cell__email { font-size: 0.72rem; color: var(--ink-dim); font-family: var(--font-mono,ui-monospace,monospace); }
 
 .plan-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid; }
 .plan-badge.silver { color: var(--ink-muted); border-color: var(--hairline); background: var(--panel-raised); }
@@ -136,7 +137,7 @@ tr:hover td{background:rgba(255,255,255,0.02)}
 .status-badge.pending { background: var(--warning-soft); border: 1px solid rgba(245,158,11,0.25); color: var(--warning); }
 .status-badge.cancelled { background: var(--panel-raised); border: 1px solid var(--hairline); color: var(--ink-dim); }
 
-.tv-username-cell { font-family: var(--font-mono,'IBM Plex Mono',monospace); font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+.tv-username-cell { font-family: var(--font-mono,ui-monospace,monospace); font-size: 0.82rem; font-weight: 600; color: var(--ink); }
 .tv-username-cell.empty { color: var(--ink-dim); font-style: italic; }
 
 .action-btn{background:var(--panel-raised);border:1px solid var(--hairline);border-radius:var(--radius-xs,8px);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:0.75rem;font-weight:600;margin-right:6px;transition:all .15s ease;}
@@ -151,7 +152,7 @@ tr:hover td{background:rgba(255,255,255,0.02)}
 .modal-overlay.open{display:flex}
 .modal{background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius,20px);padding:32px;width:100%;max-width:480px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
-.modal-header h2{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.25rem;font-weight:700;margin:0;color:var(--ink)}
+.modal-header h2{font-family:var(--font-heading,'Plus Jakarta Sans',sans-serif);font-size:1.25rem;font-weight:700;margin:0;color:var(--ink)}
 .modal-close{background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink-dim);width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem;cursor:pointer;line-height:1;transition:all .15s ease}
 .modal-close:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
 .form-group { margin-bottom: 18px; }

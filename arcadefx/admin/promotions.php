@@ -2,20 +2,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
+<script>try{var t=localStorage.getItem('bmTheme')||localStorage.getItem('bm_theme')||localStorage.getItem('theme');if(t==='light'||(!t&&document.cookie.indexOf('bm_theme=light')!==-1)){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
 <link rel="stylesheet" href="css/theme-light.css?v=1">
 <script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Promotions | BM Forex Hub Admin</title>
 <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
 <link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 <style>
 body{font-family:var(--font-main,'Inter',sans-serif);background:var(--void);color:var(--ink);margin:0;padding:28px 32px;min-height:100vh}
-h1{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.45rem;font-weight:800;color:var(--ink);margin:0;letter-spacing:-0.01em}
+h1{font-family:var(--font-heading,'Plus Jakarta Sans',sans-serif);font-size:1.45rem;font-weight:800;color:var(--ink);margin:0;letter-spacing:-0.01em}
 .back-link{color:var(--blue);text-decoration:none;font-family:var(--font-mono);font-size:0.8rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:20px;transition:color .15s ease}
 .back-link:hover{color:var(--blue-hover);text-decoration:underline}
 .header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:14px}
@@ -41,7 +43,7 @@ tr:hover td{background:rgba(255,255,255,0.02)}
 .modal-overlay.open{display:flex}
 .modal{background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius,20px);padding:32px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.5)}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
-.modal-header h2{font-family:var(--font-heading,'Space Grotesk',sans-serif);font-size:1.25rem;font-weight:700;margin:0;color:var(--ink)}
+.modal-header h2{font-family:var(--font-heading,'Plus Jakarta Sans',sans-serif);font-size:1.25rem;font-weight:700;margin:0;color:var(--ink)}
 .modal-close{background:var(--panel-raised);border:1px solid var(--hairline);color:var(--ink-dim);width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem;cursor:pointer;line-height:1;transition:all .15s ease}
 .modal-close:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
 .form-group{margin-bottom:18px}

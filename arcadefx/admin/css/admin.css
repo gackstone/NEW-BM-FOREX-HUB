@@ -56,9 +56,33 @@
   --radius-pill:     9999px;
   --card-shadow:     0 8px 30px rgba(0, 0, 0, 0.35);
 
-  --font-main:       'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading:    'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-mono:       'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-main:       'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading:    'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:       ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+/* Hidden Scrollbars across entire UI while preserving full smooth scrollability */
+html,
+body,
+.main,
+.sidebar,
+.sidebar-nav,
+.page-container,
+.table-responsive {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.main::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar,
+.sidebar-nav::-webkit-scrollbar,
+.page-container::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 
 [data-theme="light"],
@@ -230,9 +254,8 @@ a:hover { text-decoration: none; }
     white-space: nowrap;
     overflow: hidden;
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding-left: 6px;
+    align-items: center;
+    padding-left: 8px;
   }
 
   .sidebar:hover .sidebar-brand-info,
@@ -244,24 +267,23 @@ a:hover { text-decoration: none; }
 
   .sidebar-title {
     font-family: var(--font-heading);
-    font-weight: 700;
+    font-weight: 800;
     font-size: 0.95rem;
     color: var(--ink);
     line-height: 1.2;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sidebar-title .brand-hub-accent {
+    color: var(--blue);
+    font-weight: 900;
   }
 
   .sidebar-subtitle {
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    color: var(--blue);
-    background: var(--blue-soft);
-    border: 1px solid rgba(50, 132, 255, 0.25);
-    padding: 1px 6px;
-    border-radius: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 600;
-    width: fit-content;
+    display: none !important;
   }
 
   .sidebar-close-mobile,
@@ -589,23 +611,24 @@ a:hover { text-decoration: none; }
 
   .sidebar-brand-info {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
     padding-left: 10px;
     flex: 1;
   }
 
   .sidebar-title {
     font-family: var(--font-heading);
-    font-weight: 700;
+    font-weight: 800;
     font-size: 0.95rem;
     color: var(--ink);
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
 
   .sidebar-subtitle {
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    color: var(--blue);
+    display: none !important;
   }
 
   .sidebar-close-mobile {
@@ -813,41 +836,14 @@ a:hover { text-decoration: none; }
   gap: 12px;
 }
 
-.topbar-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--success-soft);
-  border: 1px solid rgba(52, 211, 153, 0.25);
-  color: var(--success);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-[data-theme="light"] .topbar-status-pill {
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.25);
-  color: #059669;
-}
-
+.topbar-status-pill,
 .topbar-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 8px var(--success);
-  animation: pulse-dot 2s infinite ease-in-out;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
 .topbar-admin-chip {
@@ -886,7 +882,7 @@ a:hover { text-decoration: none; }
   background: none;
   border: none;
   cursor: pointer;
-  padding: 6px;
+  padding: 8px;
   border-radius: var(--radius-xs);
   flex-direction: column;
   gap: 4px;
@@ -905,38 +901,63 @@ a:hover { text-decoration: none; }
     display: flex;
   }
 }
-}
-.hamburger span {
-  display: block;
-  width: 22px; height: 2px;
-  background: var(--ink);
-  margin: 4px 0;
-  border-radius: 2px;
-}
 
-/* ── Theme Toggle ── */
+/* ── Theme Toggle (Matching bmforexhub.vercel.app: 40x40px, rounded-xl 12px, hairline border, stroke 1.85) ── */
 .theme-toggle {
   background: var(--panel-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   width: 40px;
   height: 40px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--ink-muted);
-  transition: all .15s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
 }
+
 .theme-toggle:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--hairline-strong);
+  color: var(--ink);
   background: var(--panel);
 }
-.theme-toggle__moon { display: block; }
-.theme-toggle__sun { display: none; }
-[data-theme="light"] .theme-toggle__moon { display: none; }
-[data-theme="light"] .theme-toggle__sun { display: block; }
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  fill: none;
+  transition: transform 0.25s ease, color 0.2s ease;
+}
+
+.theme-toggle:hover .theme-icon-moon,
+.theme-toggle:hover .theme-toggle__moon {
+  transform: rotate(-12deg);
+  color: var(--blue);
+}
+
+.theme-toggle:hover .theme-icon-sun,
+.theme-toggle:hover .theme-toggle__sun {
+  transform: rotate(45deg);
+  color: var(--amber);
+}
+
+.theme-toggle__moon,
+.theme-icon-moon { display: block; }
+
+.theme-toggle__sun,
+.theme-icon-sun { display: none; }
+
+[data-theme="light"] .theme-toggle__moon,
+[data-theme="light"] .theme-icon-moon { display: none; }
+
+[data-theme="light"] .theme-toggle__sun,
+[data-theme="light"] .theme-icon-sun { display: block; }
 
 /* ── Sections ── */
 .section {

@@ -10,77 +10,21 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-  // Initialize Custom Interactive Motion Cursor & Scroll Aura
+  // Custom Interactive Motion Cursor completely removed (Standard native cursor restored)
   function initCustomMotionCursor() {
-    if (prefersReducedMotion || isTouchDevice) return;
-    if (document.querySelector('.bm-cursor-dot')) return;
-
-    const dot = document.createElement('div');
-    dot.className = 'bm-cursor-dot';
-
-    const ring = document.createElement('div');
-    ring.className = 'bm-cursor-ring';
-
-    document.body.appendChild(dot);
-    document.body.appendChild(ring);
-
-    let mouseX = -100, mouseY = -100;
-    let ringX = -100, ringY = -100;
-    let scrollTimeout = null;
-
-    window.addEventListener('mousemove', function (e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate3d(-50%, -50%, 0)`;
-    }, { passive: true });
-
-    function renderCursor() {
-      // Smooth ring lerp tracking
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate3d(-50%, -50%, 0)`;
-      requestAnimationFrame(renderCursor);
-    }
-    requestAnimationFrame(renderCursor);
-
-    // Scroll active pulse handler
-    window.addEventListener('scroll', function () {
-      document.body.classList.add('bm-cursor-scrolling');
-      if (scrollTimeout) clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        document.body.classList.remove('bm-cursor-scrolling');
-      }, 400);
-    }, { passive: true });
-
-    // Interactive element hover detection
-    document.addEventListener('mouseover', function (e) {
-      if (e.target.closest('a, button, input, select, textarea, .btn, .sp-card, .action-btn, .sp-elite-tier, .trial-banner__btn, .offer, .stat-card')) {
-        document.body.classList.add('bm-cursor-hover');
-      }
-    });
-
-    document.addEventListener('mouseout', function (e) {
-      if (e.target.closest('a, button, input, select, textarea, .btn, .sp-card, .action-btn, .sp-elite-tier, .trial-banner__btn, .offer, .stat-card')) {
-        document.body.classList.remove('bm-cursor-hover');
-      }
-    });
+    // Explicitly removed per brand alignment & clean UX guidelines
+    const dot = document.querySelector('.bm-cursor-dot');
+    const ring = document.querySelector('.bm-cursor-ring');
+    if (dot) dot.remove();
+    if (ring) ring.remove();
+    document.body.classList.remove('bm-cursor-scrolling', 'bm-cursor-hover');
   }
 
-  // Initialize Top Scroll Progress Indicator Bar
+  // Top Scroll Progress Indicator completely removed
   function initScrollProgressBar() {
-    if (document.querySelector('.bm-scroll-progress-bar')) return;
-
-    const progressBar = document.createElement('div');
-    progressBar.className = 'bm-scroll-progress-bar';
-    document.body.appendChild(progressBar);
-
-    window.addEventListener('scroll', function () {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      progressBar.style.width = `${scrollPercent}%`;
-    }, { passive: true });
+    // Explicitly removed per brand alignment & clean UX guidelines
+    const bar = document.querySelector('.bm-scroll-progress-bar');
+    if (bar) bar.remove();
   }
 
   // Initialize Floating Scroll-To-Top Button
@@ -278,8 +222,6 @@
 
   // DOM Content Loaded Initializer
   document.addEventListener('DOMContentLoaded', function () {
-    initCustomMotionCursor();
-    initScrollProgressBar();
     initScrollToTopBtn();
     autoTagRevealsAndFloats();
     initScrollReveals();

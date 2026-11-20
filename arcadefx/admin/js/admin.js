@@ -511,14 +511,23 @@
     }
   });
 
-  /* ── Theme Toggle ── */
-  document.querySelectorAll('.theme-toggle').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      document.documentElement.setAttribute('data-theme', isLight ? '' : 'light');
-      try { localStorage.setItem('bmTheme', isLight ? 'dark' : 'light'); } catch(e){}
+  /* ── Theme Toggle (handled by js/theme.js, synchronized fallback) ── */
+  if (!window._bmThemeInitialized) {
+    window._bmThemeInitialized = true;
+    document.querySelectorAll('.theme-toggle').forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        // Only run fallback if theme.js didn't handle it
+        if (e.defaultPrevented) return;
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var next = isLight ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next === 'light' ? 'light' : '');
+        try {
+          ['bmTheme', 'bm_theme', 'theme', 'arcadefx_theme'].forEach(function(k){ localStorage.setItem(k, next); });
+          document.cookie = 'bm_theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
+        } catch(e){}
+      });
     });
-  });
+  }
 
   /* ── Modal Helpers ── */
   window.openModal = function(id){ var m = document.getElementById(id); if(m) m.classList.add('show'); };

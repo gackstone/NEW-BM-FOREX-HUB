@@ -1,12 +1,13 @@
 /* ==========================================================================
    BM Forex Hub — Theme toggle (js/theme.js)
    Reads/writes <html data-theme="light"> and persists the choice in
-   localStorage under the key 'bmTheme'. Loaded with defer on every page.
+   localStorage under 'bmTheme' & 'bm_theme' and cookie matching bmforexhub.vercel.app.
+   Loaded with defer on every page.
    The no-FOUC inline script in <head> applies the saved theme before CSS.
    ========================================================================== */
 (function () {
   'use strict';
-  var STORAGE_KEY = 'bmTheme';
+  var STORAGE_KEYS = ['bmTheme', 'bm_theme', 'theme', 'arcadefx_theme'];
 
   function currentTheme() {
     return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -19,7 +20,10 @@
       document.documentElement.removeAttribute('data-theme');
     }
     try {
-      localStorage.setItem(STORAGE_KEY, theme);
+      STORAGE_KEYS.forEach(function (key) {
+        localStorage.setItem(key, theme);
+      });
+      document.cookie = 'bm_theme=' + theme + '; Path=/; Max-Age=31536000; SameSite=Lax';
     } catch (e) { /* private mode — ignore */ }
   }
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(localStorage.getItem('bmTheme')==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
+<script>try{var t=localStorage.getItem('bmTheme')||localStorage.getItem('bm_theme')||localStorage.getItem('theme');if(t==='light'||(!t&&document.cookie.indexOf('bm_theme=light')!==-1)){document.documentElement.setAttribute('data-theme','light')}}catch(e){}</script>
 <link rel="stylesheet" href="css/theme-light.css?v=1">
 <script src="js/theme.js" defer></script>
 <meta charset="UTF-8">
@@ -10,7 +10,8 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/motion.css?v=1">
 <link rel="stylesheet" href="css/admin.css?v=1">
 <link rel="stylesheet" href="css/admin-email.css?v=1">
@@ -32,8 +33,7 @@
       <img src="BM-ForexHub-Logo-Circle.png" alt="Logo" class="sidebar-logo">
     </div>
     <div class="sidebar-brand-info">
-      <span class="sidebar-title">BM Forex Hub</span>
-      <span class="sidebar-subtitle">Trading OS Control</span>
+      <span class="sidebar-title">BM FOREX <span class="brand-hub-accent">HUB</span></span>
     </div>
     <button type="button" class="sidebar-close-mobile" id="sidebarMobileClose" aria-label="Close sidebar">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -188,13 +188,9 @@
       <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </div>
     <div class="topbar-actions">
-      <span class="topbar-status-pill">
-        <span class="topbar-status-dot"></span>
-        <span>System Live</span>
-      </span>
       <button class="theme-toggle top-theme-toggle" id="themeToggleBtn" aria-label="Toggle theme">
-        <svg class="theme-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        <svg class="theme-icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <svg class="theme-icon-sun theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="theme-icon-moon theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
       </button>
       <div class="topbar-admin-chip">
         <span class="topbar-admin-avatar">A</span>
@@ -1482,7 +1478,7 @@
         </select>
       </div>
 
-      <label style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--ink-dim);text-transform:uppercase;">Included Fields</label>
+      <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-dim);text-transform:uppercase;">Included Fields</label>
       <div class="export-fields-grid">
         <label class="export-field-item"><input type="checkbox" class="export-field-chk user-chk" value="full_name" checked> Full Name</label>
         <label class="export-field-item"><input type="checkbox" class="export-field-chk user-chk" value="phone" checked> Phone Number</label>
