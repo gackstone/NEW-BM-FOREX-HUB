@@ -293,7 +293,7 @@ export const AdminPage: React.FC = () => {
               onClick={() => setActiveTab(t.id as any)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1.5 whitespace-nowrap transition-colors ${
                 active
-                  ? 'bg-brand-500 text-white font-bold'
+                  ? 'bg-primary text-white font-bold'
                   : 'bg-surface-secondary text-content-secondary hover:text-content-primary'
               }`}
             >
@@ -395,7 +395,7 @@ export const AdminPage: React.FC = () => {
                     </td>
                     <td className="py-2.5 px-3 uppercase font-semibold text-content-secondary">{u.role}</td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-primary/10 text-primary border border-primary/20 font-semibold">
                         {u.plan_name || 'Trial (Starter)'}
                       </span>
                     </td>
@@ -428,7 +428,7 @@ export const AdminPage: React.FC = () => {
                             setActiveTab('support');
                             handleInspectUser(u.id);
                           }}
-                          className="px-2 py-1 rounded bg-brand-500/10 text-brand-400 text-[10px] hover:bg-brand-500/20"
+                          className="px-2 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 text-[10px] font-semibold"
                         >
                           Inspect
                         </button>
@@ -667,7 +667,7 @@ export const AdminPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSendingEmail}
-              className="px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold flex items-center space-x-1.5 transition-colors disabled:opacity-50"
+              className="btn-primary text-xs font-bold px-4 py-2 rounded-lg flex items-center space-x-1.5 transition-colors disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isSendingEmail ? 'Dispatching Campaign...' : 'Dispatch Email Campaign'}</span>
