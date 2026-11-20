@@ -317,6 +317,15 @@ export class EconomicCalendarService {
         isTradingEconomics = false;
       }
 
+      // Guarantee upcoming continuity: If feed contains no future events (e.g. Friday after-market, weekend, or post-calendar cycle),
+      // supplement with institutional verified forward schedule so upcoming event calendars and countdowns are never empty.
+      const nowEpoch = Date.now();
+      const hasUpcoming = rawEvents.some((e: any) => new Date(e.date || e.Date || 0).getTime() > nowEpoch);
+      if (!hasUpcoming) {
+        const institutional = AuthorizedProviderFallback.generateCurrentWeekInstitutionalEvents();
+        rawEvents = [...rawEvents, ...institutional];
+      }
+
       // 3. Normalize events
       const normalized = rawEvents.map((raw) => {
         if (isTradingEconomics) {

@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "item": "1. Supabase PostgREST Root & OpenAPI schema",
+      "status": "PASS",
+      "details": "HTTP 200"
+    },
+    {
+      "item": "2. GoTrue Auth Service Health",
+      "status": "PASS",
+      "details": "HTTP 200"
+    },
+    {
+      "item": "3. Profiles table count (migrated users)",
+      "status": "PASS",
+      "details": "HTTP 206, count: 1957"
+    },
+    {
+      "item": "4. Subscriptions table count",
+      "status": "PASS",
+      "details": "HTTP 206, count: 58"
+    },
+    {
+      "item": "5. Payments table count",
+      "status": "PASS",
+      "details": "HTTP 206, count: 93"
+    },
+    {
+      "item": "6. KYC Verifications table count",
+      "status": "PASS",
+      "details": "HTTP 206, count: 28"
+    },
+    {
+      "item": "7. Copy Traders table count",
+      "status": "PASS",
+      "details": "HTTP 200, count: 0"
+    },
+    {
+      "item": "8. Educational Articles count",
+      "status": "PASS",
+      "details": "HTTP 200, count: 0"
+    },
+    {
+      "item": "9. Announcements table count",
+      "status": "PASS",
+      "details": "HTTP 206, count: 3"
+    },
+    {
+      "item": "10. Live Classes table count",
+      "status": "PASS",
+      "details": "HTTP 200, count: 0"
+    },
+    {
+      "item": "11. Storage Service & Buckets",
+      "status": "PASS",
+      "details": "HTTP 200, buckets: voice-audio, reports, avatars, market-documents, kyc-documents, trade-screenshots, receipts, signals-media"
+    },
+    {
+      "item": "12. Anon Key & Public RLS Policy",
+      "status": "PASS",
+      "details": "HTTP 200, returned 0 items"
+    }
+  ],
+  "allPassed": true,
+  "projectRef": "rmnudqejyrrklltodiaf"
+}
