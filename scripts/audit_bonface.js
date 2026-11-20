@@ -74,6 +74,20 @@ async function check() {
     const { data, error } = await supabase.from(t).select('*').limit(1);
     console.log('Table ' + t + ' check:', error ? error.message : 'EXISTS (count sample: ' + (data ? data.length : 0) + ')');
   }
+
+  // 6. Check public.users table columns and row for bonfacewana
+  const { data: usersSample, error: usersSampleErr } = await supabase
+    .from('users')
+    .select('*')
+    .limit(1);
+  if (usersSample && usersSample.length > 0) {
+    console.log('public.users columns:', Object.keys(usersSample[0]));
+  }
+  const { data: usersBonface, error: usersBonfaceErr } = await supabase
+    .from('users')
+    .select('*')
+    .eq('id', targetId);
+  console.log('Bonface in public.users:', usersBonface, 'Error:', usersBonfaceErr);
 }
 
 check().catch(console.error);
