@@ -246,7 +246,7 @@ export const LandingPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Column: Brand & Hero CTA */}
               <div className="lg:col-span-7 space-y-6 text-left">
-                {/* Large Transparent ArcadeFX Logo */}
+                {/* Official BM Forex Hub Logo */}
                 <div className="flex justify-start">
                   <Logo size={135} className="w-auto h-28 sm:h-32 lg:h-36 object-contain drop-shadow-xs" />
                 </div>

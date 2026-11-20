@@ -701,8 +701,10 @@ a:hover { text-decoration: none; }
   }
 
   .drawer-close-btn {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     border-radius: 8px;
     background: var(--panel-raised);
     border: 1px solid var(--hairline);
@@ -714,6 +716,7 @@ a:hover { text-decoration: none; }
     transition: all 0.15s ease;
     flex-shrink: 0;
     padding: 0;
+    touch-action: manipulation;
   }
 
   .drawer-close-btn:hover {
@@ -1754,9 +1757,12 @@ a:hover { text-decoration: none; }
 }
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
 }
 .user-table {
   width: 100%;
+  min-width: 620px;
   border-collapse: collapse;
   font-size: .84rem;
 }
@@ -2137,7 +2143,7 @@ a:hover { text-decoration: none; }
   background: rgba(8, 10, 11, 0.85);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  z-index: 999;
+  z-index: 1100;
   align-items: center;
   justify-content: center;
   padding: 20px;

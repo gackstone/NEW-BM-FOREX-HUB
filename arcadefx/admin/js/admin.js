@@ -356,7 +356,8 @@
     var sec = secId ? document.getElementById(secId) : null;
     if (sec) {
       sec.style.display = '';
-      document.getElementById('pageTitle').textContent = titleMap[name] || name;
+      var pageTitleEl = document.getElementById('pageTitle');
+      if (pageTitleEl) pageTitleEl.textContent = titleMap[name] || name;
       // Activate sidebar link
       var link = document.querySelector('.sidebar-link[data-section="'+name+'"]');
       if (link) link.classList.add('active');
@@ -2805,24 +2806,43 @@
   if (liveClassForm) {
     liveClassForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      var id = document.getElementById('liveClassFormId').value;
-      var title = (document.getElementById('liveClassFormTitle').value || '').trim();
-      var instructor = (document.getElementById('liveClassFormInstructor').value || '').trim();
-      var photo = (document.getElementById('liveClassFormInstructorPhoto').value || '').trim();
-      var desc = (document.getElementById('liveClassFormDesc').value || '').trim();
-      var category = document.getElementById('liveClassFormCategory').value;
-      var date = document.getElementById('liveClassFormDate').value;
-      var time = document.getElementById('liveClassFormTime').value;
-      var duration = parseInt(document.getElementById('liveClassFormDuration').value, 10) || 60;
-      var isLive = document.getElementById('liveClassFormIsLive').checked;
-      var meetingUrl = (document.getElementById('liveClassFormMeetingUrl').value || '').trim();
+      var id = (document.getElementById('liveClassFormId') || {}).value || '';
+      var titleEl = document.getElementById('liveClassFormTitle');
+      var title = (titleEl ? titleEl.value : '').trim();
+      var instructorEl = document.getElementById('liveClassFormInstructor');
+      var instructor = (instructorEl ? instructorEl.value : '').trim();
+      var photoEl = document.getElementById('liveClassFormInstructorPhoto');
+      var photo = (photoEl ? photoEl.value : '').trim();
+      var descEl = document.getElementById('liveClassFormDescription') || document.getElementById('liveClassFormDesc');
+      var desc = (descEl ? descEl.value : '').trim();
+      var catEl = document.getElementById('liveClassFormCategory');
+      var category = catEl ? catEl.value : 'Trading Strategy';
+      var dateEl = document.getElementById('liveClassFormDate');
+      var timeEl = document.getElementById('liveClassFormTime');
+      var startDtEl = document.getElementById('liveClassFormStartDatetime');
+      var date = dateEl ? dateEl.value : '';
+      var time = timeEl ? timeEl.value : '';
+      var durEl = document.getElementById('liveClassFormDuration');
+      var duration = durEl ? (parseInt(durEl.value, 10) || 60) : 60;
+      var isLiveEl = document.getElementById('liveClassFormIsLive');
+      var isLive = isLiveEl ? isLiveEl.checked : false;
+      var meetingUrlEl = document.getElementById('liveClassFormLink') || document.getElementById('liveClassFormMeetingUrl');
+      var meetingUrl = (meetingUrlEl ? meetingUrlEl.value : '').trim();
 
-      if (!title || !instructor || !date || !time) {
-        alert('Please fill in required fields (Title, Instructor, Date, Time).');
+      if (!title || !instructor) {
+        alert('Please fill in required fields (Title, Instructor).');
         return;
       }
 
-      var scheduledAt = new Date(date + 'T' + time + ':00').toISOString();
+      var scheduledAt = '';
+      if (startDtEl && startDtEl.value) {
+        scheduledAt = new Date(startDtEl.value).toISOString();
+      } else if (date && time) {
+        scheduledAt = new Date(date + 'T' + time + ':00').toISOString();
+      } else {
+        scheduledAt = new Date().toISOString();
+      }
+
       var payload = {
         title: title, instructor: instructor, instructor_photo: photo,
         description: desc, category: category, scheduled_at: scheduledAt,
@@ -2845,21 +2865,30 @@
     sbGet('live_classes', 'id=eq.' + encodeURIComponent(id)).then(function(data) {
       var item = (Array.isArray(data) && data[0]) ? data[0] : null;
       if (!item) return;
-      document.getElementById('liveClassFormId').value = item.id;
-      document.getElementById('liveClassFormTitle').value = item.title || '';
-      document.getElementById('liveClassFormInstructor').value = item.instructor || '';
-      document.getElementById('liveClassFormInstructorPhoto').value = item.instructor_photo || '';
-      document.getElementById('liveClassFormDesc').value = item.description || '';
-      document.getElementById('liveClassFormCategory').value = item.category || 'Trading Strategy';
+      var setVal = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.value = (val !== null && val !== undefined) ? val : '';
+      };
+      setVal('liveClassFormId', item.id);
+      setVal('liveClassFormTitle', item.title || '');
+      setVal('liveClassFormInstructor', item.instructor || '');
+      setVal('liveClassFormInstructorPhoto', item.instructor_photo || '');
+      setVal('liveClassFormDescription', item.description || '');
+      setVal('liveClassFormDesc', item.description || '');
+      setVal('liveClassFormCategory', item.category || 'Trading Strategy');
       if (item.scheduled_at) {
         var d = new Date(item.scheduled_at);
-        document.getElementById('liveClassFormDate').value = d.toISOString().substring(0,10);
-        document.getElementById('liveClassFormTime').value = d.toTimeString().substring(0,5);
+        setVal('liveClassFormDate', d.toISOString().substring(0,10));
+        setVal('liveClassFormTime', d.toTimeString().substring(0,5));
+        setVal('liveClassFormStartDatetime', d.toISOString().substring(0,16));
       }
-      document.getElementById('liveClassFormDuration').value = item.duration || 60;
-      document.getElementById('liveClassFormIsLive').checked = !!item.is_live;
-      document.getElementById('liveClassFormMeetingUrl').value = item.meeting_url || '';
-      document.getElementById('liveClassModalTitle').textContent = 'Edit Live Class';
+      setVal('liveClassFormDuration', item.duration || 60);
+      var isLiveEl = document.getElementById('liveClassFormIsLive');
+      if (isLiveEl) isLiveEl.checked = !!item.is_live;
+      setVal('liveClassFormLink', item.meeting_url || '');
+      setVal('liveClassFormMeetingUrl', item.meeting_url || '');
+      var modalTitle = document.getElementById('liveClassModalTitle');
+      if (modalTitle) modalTitle.textContent = 'Edit Live Class';
       openModal('liveClassModal');
     });
   };
@@ -2884,12 +2913,17 @@
   if (articleForm) {
     articleForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      var id = document.getElementById('articleFormId').value;
-      var title = (document.getElementById('articleFormTitle').value || '').trim();
-      var desc = (document.getElementById('articleFormDesc').value || '').trim();
-      var content = (document.getElementById('articleFormContent').value || '').trim();
-      var cat = document.getElementById('articleFormCategory').value;
-      var status = document.getElementById('articleFormStatus').value;
+      var id = (document.getElementById('articleFormId') || {}).value || '';
+      var titleEl = document.getElementById('articleFormTitle');
+      var title = (titleEl ? titleEl.value : '').trim();
+      var descEl = document.getElementById('articleFormDesc');
+      var desc = (descEl ? descEl.value : '').trim();
+      var contentEl = document.getElementById('articleFormContent');
+      var content = (contentEl ? contentEl.value : '').trim();
+      var catEl = document.getElementById('articleFormCat') || document.getElementById('articleFormCategory');
+      var cat = catEl ? catEl.value : 'General';
+      var statusEl = document.getElementById('articleFormStatus');
+      var status = statusEl ? statusEl.value : 'published';
 
       if (!title || !content) { alert('Please enter article title and content.'); return; }
 
@@ -2911,13 +2945,19 @@
     sbGet('educational_articles', 'id=eq.' + encodeURIComponent(id)).then(function(data) {
       var item = (Array.isArray(data) && data[0]) ? data[0] : null;
       if (!item) return;
-      document.getElementById('articleFormId').value = item.id;
-      document.getElementById('articleFormTitle').value = item.title || '';
-      document.getElementById('articleFormDesc').value = item.description || '';
-      document.getElementById('articleFormContent').value = item.content || '';
-      document.getElementById('articleFormCategory').value = item.category || 'Forex Basics';
-      document.getElementById('articleFormStatus').value = item.status || 'published';
-      document.getElementById('articleModalTitle').textContent = 'Edit Article';
+      var setVal = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.value = (val !== null && val !== undefined) ? val : '';
+      };
+      setVal('articleFormId', item.id);
+      setVal('articleFormTitle', item.title || '');
+      setVal('articleFormDesc', item.description || '');
+      setVal('articleFormContent', item.content || '');
+      setVal('articleFormCat', item.category || 'Forex Basics');
+      setVal('articleFormCategory', item.category || 'Forex Basics');
+      setVal('articleFormStatus', item.status || 'published');
+      var modalTitle = document.getElementById('articleModalTitle');
+      if (modalTitle) modalTitle.textContent = 'Edit Article';
       openModal('articleModal');
     });
   };
@@ -2933,18 +2973,23 @@
   // 6. Announcements CRUD
   wireModalTrigger('addAnnounceBtn', 'announceModal', function() {
     if (document.getElementById('announceForm')) document.getElementById('announceForm').reset();
-    if (document.getElementById('announceFormId')) document.getElementById('announceFormId').value = '';
+    var annIdEl = document.getElementById('announceFormId') || document.getElementById('annFormId');
+    if (annIdEl) annIdEl.value = '';
   });
   wireModalClose('announceModalClose', 'announceModal');
+  wireModalClose('annModalClose', 'announceModal');
 
   var announceForm = document.getElementById('announceForm');
   if (announceForm) {
     announceForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      var id = document.getElementById('announceFormId').value;
-      var title = (document.getElementById('announceFormTitle').value || '').trim();
-      var msg = (document.getElementById('announceFormMsg').value || '').trim();
-      var active = document.getElementById('announceFormActive').checked;
+      var id = (document.getElementById('announceFormId') || document.getElementById('annFormId') || {}).value || '';
+      var titleEl = document.getElementById('announceFormTitle') || document.getElementById('annFormTitle');
+      var title = (titleEl ? titleEl.value : '').trim();
+      var msgEl = document.getElementById('announceFormMsg') || document.getElementById('annFormMessage');
+      var msg = (msgEl ? msgEl.value : '').trim();
+      var activeEl = document.getElementById('announceFormActive') || document.getElementById('annFormActive');
+      var active = activeEl ? activeEl.checked : true;
 
       if (!title || !msg) { alert('Please enter announcement title and message.'); return; }
 
@@ -2966,10 +3011,18 @@
     sbGet('announcements', 'id=eq.' + encodeURIComponent(id)).then(function(data) {
       var item = (Array.isArray(data) && data[0]) ? data[0] : null;
       if (!item) return;
-      document.getElementById('announceFormId').value = item.id;
-      document.getElementById('announceFormTitle').value = item.title || '';
-      document.getElementById('announceFormMsg').value = item.message || '';
-      document.getElementById('announceFormActive').checked = !!item.is_active;
+      var setVal = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.value = (val !== null && val !== undefined) ? val : '';
+      };
+      setVal('announceFormId', item.id);
+      setVal('annFormId', item.id);
+      setVal('announceFormTitle', item.title || '');
+      setVal('annFormTitle', item.title || '');
+      setVal('announceFormMsg', item.message || '');
+      setVal('annFormMessage', item.message || '');
+      var activeEl = document.getElementById('announceFormActive') || document.getElementById('annFormActive');
+      if (activeEl) activeEl.checked = !!item.is_active;
       openModal('announceModal');
     });
   };

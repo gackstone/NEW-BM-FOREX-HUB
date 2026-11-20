@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="css/admin.css?v=1">
 <link rel="stylesheet" href="css/admin-email.css?v=1">
 <link rel="stylesheet" href="css/admin-contacts.css?v=1">
+<link rel="stylesheet" href="css/admin-mobile.css?v=1">
 <script>if(!sessionStorage.getItem("bm_admin_auth") && !localStorage.getItem("bm_admin_session")){ window.location.href="login.html"; }</script>
 </head>
 <body>
@@ -237,6 +238,7 @@
   <!-- Admin Header (Exact Replica of Image 1) -->
   <header class="topbar-admin">
     <div class="topbar-left">
+      <span id="pageTitle" class="sr-only" aria-live="polite">Dashboard</span>
       <!-- 1. Hamburger menu button -->
       <button class="topbar-icon-btn hamburger-btn" id="sidebarToggle" aria-label="Toggle navigation drawer" title="Menu">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1711,7 +1713,7 @@
       <button class="modal-close" id="auditModalClose">&times;</button>
       <h3 class="modal-title">Export Audit Trail History</h3>
       <p style="font-size:.82rem;color:var(--ink-muted);margin-bottom:16px;">Log of all contact data exports performed by administrators.</p>
-      <div style="max-height:380px;overflow-y:auto;">
+      <div class="table-wrap" style="max-height:380px;overflow:auto;">
         <table class="user-table">
           <thead>
             <tr>

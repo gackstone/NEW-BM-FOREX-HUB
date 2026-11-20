@@ -195,10 +195,13 @@
 
     document.body.appendChild(modal);
 
-    document.getElementById('bmCloseIosModal').addEventListener('click', function() {
-      setDismissed();
-      modal.remove();
-    });
+    var closeIosBtn = document.getElementById('bmCloseIosModal');
+    if (closeIosBtn) {
+      closeIosBtn.addEventListener('click', function() {
+        setDismissed();
+        modal.remove();
+      });
+    }
   }
 
   // 4. Listen for Chrome, Edge, Android PWA Install Event
