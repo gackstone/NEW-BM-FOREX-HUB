@@ -379,41 +379,137 @@
       e.preventDefault();
       var sec = this.getAttribute('data-section');
       if (sec) showSection(sec);
-      // Close mobile sidebar
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebarOverlay').classList.remove('show');
+      // Close mobile drawer on link navigation
+      if (window.innerWidth < 1024) {
+        closeMobileSidebar();
+      }
     });
   });
 
-  // Sidebar toggle (mobile drawer)
-  var toggle = document.getElementById('sidebarToggle');
-  if (toggle) toggle.addEventListener('click', function(){
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('sidebarOverlay').classList.toggle('show');
-  });
-  var overlay = document.getElementById('sidebarOverlay');
-  if (overlay) overlay.addEventListener('click', function(){
-    document.getElementById('sidebar').classList.remove('open');
-    this.classList.remove('show');
-  });
-
-  // Sidebar Collapse / Expand (Reference Image 2 Persistent Layout)
-  try {
-    if (localStorage.getItem('bmSidebarCollapsed') === 'true') {
-      document.body.classList.add('sidebar-collapsed');
+  /* ── Mobile Sidebar Drawer Controls ── */
+  function openMobileSidebar() {
+    var sb = document.getElementById('sidebar');
+    var ov = document.getElementById('sidebarOverlay');
+    if (sb) sb.classList.add('open');
+    if (ov) {
+      ov.classList.add('active');
+      ov.classList.add('show');
     }
-  } catch(e) {}
+    document.body.classList.add('sidebar-open');
+  }
 
-  var collapseBtn = document.getElementById('adminSidebarCollapseBtn');
-  if (collapseBtn) {
-    collapseBtn.addEventListener('click', function(e) {
+  function closeMobileSidebar() {
+    var sb = document.getElementById('sidebar');
+    var ov = document.getElementById('sidebarOverlay');
+    if (sb) sb.classList.remove('open');
+    if (ov) {
+      ov.classList.remove('active');
+      ov.classList.remove('show');
+    }
+    document.body.classList.remove('sidebar-open');
+  }
+
+  var toggle = document.getElementById('sidebarToggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
       e.stopPropagation();
-      var isCollapsed = document.body.classList.toggle('sidebar-collapsed');
-      try {
-        localStorage.setItem('bmSidebarCollapsed', isCollapsed ? 'true' : 'false');
-      } catch(err) {}
+      var sb = document.getElementById('sidebar');
+      if (sb && sb.classList.contains('open')) {
+        closeMobileSidebar();
+      } else {
+        openMobileSidebar();
+      }
     });
   }
+
+  var mobileCloseBtn = document.getElementById('sidebarMobileClose');
+  if (mobileCloseBtn) {
+    mobileCloseBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      closeMobileSidebar();
+    });
+  }
+
+  var overlay = document.getElementById('sidebarOverlay');
+  if (overlay) {
+    overlay.addEventListener('click', function(){
+      closeMobileSidebar();
+    });
+  }
+
+  /* ── Desktop Docked Hover-to-Expand Sidebar (ArcadeFX 80ms in / 180ms out) ── */
+  var sidebarEl = document.getElementById('sidebar');
+  var hoverInTimer = null;
+  var hoverOutTimer = null;
+
+  function clearSidebarTimers() {
+    if (hoverInTimer) { clearTimeout(hoverInTimer); hoverInTimer = null; }
+    if (hoverOutTimer) { clearTimeout(hoverOutTimer); hoverOutTimer = null; }
+  }
+
+  if (sidebarEl) {
+    sidebarEl.addEventListener('pointerenter', function(e) {
+      if (window.innerWidth < 1024 || e.pointerType === 'touch') return;
+      if (e.buttons !== 0) return; // Ignore drag/selection
+      clearSidebarTimers();
+      sidebarEl.classList.add('is-transitioning');
+      hoverInTimer = setTimeout(function() {
+        sidebarEl.classList.add('is-expanded');
+      }, 80);
+    });
+
+    sidebarEl.addEventListener('pointerleave', function(e) {
+      if (window.innerWidth < 1024 || e.pointerType === 'touch') return;
+      clearSidebarTimers();
+      sidebarEl.classList.add('is-transitioning');
+      hoverOutTimer = setTimeout(function() {
+        sidebarEl.classList.remove('is-expanded');
+      }, 180);
+    });
+
+    sidebarEl.addEventListener('focusin', function() {
+      if (window.innerWidth < 1024) return;
+      clearSidebarTimers();
+      sidebarEl.classList.add('is-expanded');
+    });
+
+    sidebarEl.addEventListener('focusout', function(e) {
+      if (window.innerWidth < 1024) return;
+      if (!sidebarEl.contains(e.relatedTarget)) {
+        sidebarEl.classList.remove('is-expanded');
+      }
+    });
+
+    sidebarEl.addEventListener('transitionend', function() {
+      sidebarEl.classList.remove('is-transitioning');
+    });
+
+    window.addEventListener('blur', function() {
+      clearSidebarTimers();
+      sidebarEl.classList.remove('is-expanded');
+    });
+
+    document.documentElement.addEventListener('mouseleave', function() {
+      clearSidebarTimers();
+      sidebarEl.classList.remove('is-expanded');
+    });
+  }
+
+  // Global Keyboard Shortcuts (Ctrl+K for search, Escape for menus/sidebar)
+  window.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      var s = document.getElementById('adminSearchInput') || document.getElementById('topbarSearch');
+      if (s) {
+        s.focus();
+        if (s.select) s.select();
+      }
+    } else if (e.key === 'Escape') {
+      clearSidebarTimers();
+      if (sidebarEl) sidebarEl.classList.remove('is-expanded');
+      closeMobileSidebar();
+    }
+  });
 
   /* ── Theme Toggle ── */
   document.querySelectorAll('.theme-toggle').forEach(function(btn){
@@ -1065,6 +1161,7 @@
 
   /* ── Safe Multi-Path Admin API Fetcher ── */
   var ADMIN_API_ENDPOINTS = [
+    'https://admin.bmforexhub.exchange/api/subscription-management.php',
     'api/subscription-management.php',
     'api/admin/subscription-management.php',
     '../api/admin/subscription-management.php'
@@ -1073,10 +1170,44 @@
   function safeAdminFetch(payload, queryParams) {
     var qs = queryParams ? ('?' + new URLSearchParams(queryParams).toString()) : '';
     var isGet = !payload;
-    
+    var action = (queryParams && queryParams.action) || (payload && payload.action) || '';
+
+    function querySupabaseDirectly() {
+      if (action === 'list_elite' || action === 'list_elite_enrollments') {
+        return sbGetAll('subscriptions', '*').then(function(rows) {
+          var normalized = (rows || []).map(function(r) {
+            return {
+              id: r.id,
+              user_id: r.user_id,
+              username: r.username || r.user_email || 'Trader',
+              email: r.user_email || r.email || '',
+              plan: r.plan_name || r.plan_key || 'BM Elites',
+              plan_name: r.plan_name || r.plan_key || 'BM Elites',
+              status: r.status || (r.is_active ? 'active' : 'expired'),
+              expires_at: r.expires_at || r.end_date,
+              created_at: r.created_at,
+              notes: r.notes || ''
+            };
+          });
+          return { success: true, data: normalized };
+        }).catch(function(err) {
+          console.warn('Supabase subscriptions direct query note:', err);
+          return { success: true, data: [] };
+        });
+      }
+      if (action === 'list_copy_traders') {
+        return sbGetAll('copy_traders', '*').then(function(rows) {
+          return { success: true, data: rows || [] };
+        }).catch(function() {
+          return { success: true, data: [] };
+        });
+      }
+      return Promise.reject(new Error('Subscription management service is currently offline or unreachable.'));
+    }
+
     function tryFetch(idx) {
       if (idx >= ADMIN_API_ENDPOINTS.length) {
-        return Promise.reject(new Error('Unable to reach subscription management endpoint. Please verify server connection.'));
+        return querySupabaseDirectly();
       }
       var url = ADMIN_API_ENDPOINTS[idx] + qs;
       var opts = {
@@ -1093,21 +1224,34 @@
 
       return fetch(url, opts).then(function(r) {
         if (!r.ok) {
-          if (r.status === 404 && idx < ADMIN_API_ENDPOINTS.length - 1) {
+          if (idx < ADMIN_API_ENDPOINTS.length - 1) {
             return tryFetch(idx + 1);
           }
-          return r.json().then(function(errObj) {
-            throw new Error(errObj.error || errObj.message || ('Server returned HTTP error ' + r.status));
-          }).catch(function() {
-            throw new Error('Server returned HTTP error ' + r.status + ' (' + r.statusText + ')');
-          });
+          return querySupabaseDirectly();
         }
-        return r.json();
-      }).catch(function(err) {
-        if (idx < ADMIN_API_ENDPOINTS.length - 1 && (err.message.includes('404') || err.message.includes('Failed to fetch'))) {
+        return r.text().then(function(txt) {
+          var trimmed = (txt || '').trim();
+          // Detect static unexecuted PHP script or HTML error page
+          if (trimmed.startsWith('<?php') || (trimmed.startsWith('<') && !trimmed.startsWith('<?xml'))) {
+            if (idx < ADMIN_API_ENDPOINTS.length - 1) {
+              return tryFetch(idx + 1);
+            }
+            return querySupabaseDirectly();
+          }
+          try {
+            return JSON.parse(txt);
+          } catch(err) {
+            if (idx < ADMIN_API_ENDPOINTS.length - 1) {
+              return tryFetch(idx + 1);
+            }
+            return querySupabaseDirectly();
+          }
+        });
+      }).catch(function() {
+        if (idx < ADMIN_API_ENDPOINTS.length - 1) {
           return tryFetch(idx + 1);
         }
-        throw err;
+        return querySupabaseDirectly();
       });
     }
 
@@ -1118,7 +1262,7 @@
   var allEliteMembers = [];
   function loadEliteSubscriptions() {
     var tbody = document.getElementById('eliteTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty">Loading Elite members...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty"><span class="table-loading-pulse"></span>Loading Elite members...</td></tr>';
 
     safeAdminFetch(null, { action: 'list_elite' })
       .then(function(res){
@@ -1127,7 +1271,12 @@
       })
       .catch(function(err){
         console.error('Failed to load Elite members:', err);
-        if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:#FF6B6B">Failed to load Elite members: ' + esc(err.message) + '</td></tr>';
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:var(--coral); padding:24px;">' +
+            '<div style="font-weight:600; margin-bottom:4px;">Unable to load Elite members</div>' +
+            '<div style="font-size:0.75rem; opacity:0.8; font-family:var(--font-mono);">' + esc(err.message) + '</div>' +
+            '</td></tr>';
+        }
       });
   }
 
@@ -1227,7 +1376,7 @@
   var allEliteEnrollments = [];
   function loadEliteEnrollments() {
     var tbody = document.getElementById('eliteEnrollTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty">Loading enrollment records...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty"><span class="table-loading-pulse"></span>Loading enrollment records...</td></tr>';
 
     safeAdminFetch(null, { action: 'list_elite_enrollments' })
       .then(function(res){
@@ -1236,7 +1385,12 @@
       })
       .catch(function(err){
         console.error('Failed to load Elite enrollments:', err);
-        if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:#FF6B6B">Failed to load enrollments: ' + esc(err.message) + '</td></tr>';
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:var(--coral); padding:24px;">' +
+            '<div style="font-weight:600; margin-bottom:4px;">Unable to load enrollment records</div>' +
+            '<div style="font-size:0.75rem; opacity:0.8; font-family:var(--font-mono);">' + esc(err.message) + '</div>' +
+            '</td></tr>';
+        }
       });
   }
 

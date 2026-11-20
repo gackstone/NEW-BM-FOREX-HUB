@@ -13,6 +13,7 @@ sb_admin_required();
 <link rel="icon" type="image/png" href="BM-ForexHub-Logo-Circle.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="css/motion.css?v=<?= file_exists('css/motion.css') ? filemtime('css/motion.css') : 1 ?>">
+<link rel="stylesheet" href="css/admin.css?v=<?= filemtime('css/admin.css') ?>">
 <link rel="stylesheet" href="css/admin-mobile.css?v=<?= filemtime('css/admin-mobile.css') ?>">
 <style>
   body{background:var(--void);color:var(--ink);font-family:var(--font-main,'Inter',sans-serif);margin:0;padding:28px 32px;min-height:100vh}
