@@ -68,14 +68,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <button
                 onClick={this.handleReset}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-bold text-xs transition shadow-lg shadow-sky-500/20"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl btn-primary font-bold text-xs transition"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reload Application</span>
               </button>
               <button
                 onClick={this.handleGoHome}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-surface-secondary hover:bg-surface border border-border-subtle text-content-secondary hover:text-content-primary font-bold text-xs transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl btn-secondary font-bold text-xs transition"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Return to Home</span>

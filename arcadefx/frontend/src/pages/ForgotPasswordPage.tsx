@@ -62,14 +62,14 @@ export const ForgotPasswordPage: React.FC = () => {
                 setIsSubmitted(false);
                 setEmail('');
               }}
-              className="w-full h-11 rounded-xl bg-surface-secondary hover:bg-surface border border-border text-content-primary text-xs font-semibold transition cursor-pointer"
+              className="btn-secondary w-full h-11 rounded-xl text-xs font-semibold shadow-none cursor-pointer"
             >
               Send to another email
             </button>
 
             <Link
               to="/login"
-              className="flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition shadow-xs cursor-pointer"
+              className="btn-primary w-full h-11 rounded-xl text-xs font-bold shadow-none flex items-center justify-center gap-2 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Log In</span>
@@ -114,7 +114,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 sm:h-12 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider shadow-sm disabled:opacity-50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-center gap-2 cursor-pointer"
+                className="btn-primary w-full h-11 sm:h-12 rounded-xl text-white font-extrabold text-xs uppercase tracking-wider shadow-none disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isLoading ? (
                   <>

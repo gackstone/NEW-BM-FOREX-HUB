@@ -123,14 +123,14 @@ export const UnifiedCheckoutModal: React.FC<UnifiedCheckoutModalProps> = ({
 
               {/* 1. Mobile Money */}
               <label
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${
+                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors shadow-none ${
                   paymentMethod === 'mpesa'
-                    ? 'border-primary bg-primary/10 shadow-xs'
-                    : 'border-border bg-surface-secondary/40 hover:bg-surface-secondary'
+                    ? 'border-primary bg-surface-secondary'
+                    : 'border-border bg-surface hover:bg-surface-secondary'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
+                  <div className="p-2 rounded-lg bg-emerald-600 text-white shadow-none">
                     <Smartphone className="w-4 h-4" />
                   </div>
                   <div>
@@ -150,14 +150,14 @@ export const UnifiedCheckoutModal: React.FC<UnifiedCheckoutModalProps> = ({
 
               {/* 2. Credit / Debit Card */}
               <label
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${
+                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors shadow-none ${
                   paymentMethod === 'card'
-                    ? 'border-primary bg-primary/10 shadow-xs'
-                    : 'border-border bg-surface-secondary/40 hover:bg-surface-secondary'
+                    ? 'border-primary bg-surface-secondary'
+                    : 'border-border bg-surface hover:bg-surface-secondary'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-blue-500/15 text-blue-400">
+                  <div className="p-2 rounded-lg bg-blue-600 text-white shadow-none">
                     <CreditCard className="w-4 h-4" />
                   </div>
                   <div>
@@ -177,14 +177,14 @@ export const UnifiedCheckoutModal: React.FC<UnifiedCheckoutModalProps> = ({
 
               {/* 3. Binance USDT (TRC20) */}
               <label
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${
+                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors shadow-none ${
                   paymentMethod === 'crypto'
-                    ? 'border-primary bg-primary/10 shadow-xs'
-                    : 'border-border bg-surface-secondary/40 hover:bg-surface-secondary'
+                    ? 'border-primary bg-surface-secondary'
+                    : 'border-border bg-surface hover:bg-surface-secondary'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-amber-500/15 text-amber-400">
+                  <div className="p-2 rounded-lg bg-amber-600 text-white shadow-none">
                     <Wallet className="w-4 h-4" />
                   </div>
                   <div>
@@ -240,7 +240,7 @@ export const UnifiedCheckoutModal: React.FC<UnifiedCheckoutModalProps> = ({
               <button
                 type="submit"
                 disabled={isInitiating}
-                className="w-full py-3.5 px-4 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                className="btn-primary w-full py-3.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-none cursor-pointer"
               >
                 {isInitiating ? (
                   <>

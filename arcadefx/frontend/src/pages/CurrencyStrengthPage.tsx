@@ -52,10 +52,10 @@ export const CurrencyStrengthPage: React.FC = () => {
               <button
                 key={lb}
                 onClick={() => setLookback(lb)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors select-none shadow-none cursor-pointer ${
                   lookback === lb
-                    ? 'bg-accent-primary text-white font-bold shadow-sm'
-                    : 'text-content-muted hover:text-content-primary'
+                    ? 'bg-primary text-white'
+                    : 'text-content-secondary hover:text-content-primary'
                 }`}
               >
                 {lb}

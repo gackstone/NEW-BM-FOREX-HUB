@@ -620,7 +620,7 @@ export const JournalPage: React.FC = () => {
             <button
               disabled={pagination.page <= 1}
               onClick={() => loadTrades(pagination.page - 1)}
-              className="framer-btn-secondary py-1 px-3 disabled:opacity-40"
+              className="btn-secondary py-1.5 px-3 rounded-lg text-xs font-semibold shadow-none disabled:opacity-40"
             >
               <ChevronLeft className="w-3.5 h-3.5 inline mr-1" />
               Previous
@@ -628,7 +628,7 @@ export const JournalPage: React.FC = () => {
             <button
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => loadTrades(pagination.page + 1)}
-              className="framer-btn-secondary py-1 px-3 disabled:opacity-40"
+              className="btn-secondary py-1.5 px-3 rounded-lg text-xs font-semibold shadow-none disabled:opacity-40"
             >
               Next
               <ChevronRight className="w-3.5 h-3.5 inline ml-1" />
@@ -1035,7 +1035,7 @@ export const JournalPage: React.FC = () => {
               <button
                 onClick={handleSaveReview}
                 disabled={isSavingReview}
-                className="framer-btn-primary w-full py-3"
+                className="btn-primary w-full py-3 text-xs font-bold rounded-xl shadow-none"
               >
                 {isSavingReview ? 'Saving...' : 'Save Trade Review (+25 XP)'}
               </button>
@@ -1078,7 +1078,7 @@ export const JournalPage: React.FC = () => {
             <button
               onClick={handleVoiceParse}
               disabled={isParsingVoice || !voiceText.trim()}
-              className="framer-btn-primary w-full py-2.5 flex items-center justify-center space-x-2"
+              className="btn-primary w-full py-2.5 text-xs font-bold rounded-xl flex items-center justify-center space-x-2 shadow-none"
             >
               <Zap className="w-4 h-4" />
               <span>{isParsingVoice ? 'Extracting...' : 'Extract Suggested Fields'}</span>
@@ -1093,7 +1093,7 @@ export const JournalPage: React.FC = () => {
                 <div className="text-content-secondary"><strong>Emotion:</strong> {voiceSuggestions.emotionState}</div>
                 <button
                   onClick={applyVoiceSuggestions}
-                  className="w-full mt-2 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition shadow-md shadow-emerald-500/20"
+                  className="btn-success w-full mt-2 py-2.5 text-xs font-bold rounded-xl shadow-none"
                 >
                   Confirm & Apply Suggestions
                 </button>

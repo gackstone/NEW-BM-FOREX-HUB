@@ -36,14 +36,14 @@ export const PrimaryAction: React.FC<PrimaryActionProps> = ({
     inline-flex items-center justify-center gap-2 font-bold text-xs sm:text-sm
     bg-primary hover:bg-primary-hover active:bg-primary-active
     text-primary-foreground
-    px-4 py-2.5 rounded-xl shadow-md shadow-primary/25
+    px-4 py-2.5 rounded-xl border border-primary shadow-none
     transition-all duration-150 active:scale-[0.98] select-none
     disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100
     cursor-pointer
   `;
 
   const dockClasses = slot === 'dock'
-    ? 'fixed bottom-20 left-4 right-4 z-30 sm:relative sm:bottom-auto sm:left-auto sm:right-auto sm:z-auto sm:w-auto shadow-xl'
+    ? 'fixed bottom-20 left-4 right-4 z-30 sm:relative sm:bottom-auto sm:left-auto sm:right-auto sm:z-auto sm:w-auto shadow-md'
     : '';
 
   return (

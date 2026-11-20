@@ -323,10 +323,10 @@ export const MacroCalendarPage: React.FC = () => {
         <div className="flex items-center gap-1.5 p-1 bg-surface-secondary border border-border-subtle rounded-xl w-fit">
           <button
             onClick={() => setActiveTab('calendar')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors select-none shadow-none cursor-pointer ${
               activeTab === 'calendar'
-                ? 'bg-accent-primary text-white shadow-xs'
-                : 'text-content-muted hover:text-content-primary'
+                ? 'bg-primary text-white'
+                : 'text-content-secondary hover:text-content-primary hover:bg-surface'
             }`}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -334,10 +334,10 @@ export const MacroCalendarPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('news')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors select-none shadow-none cursor-pointer ${
               activeTab === 'news'
-                ? 'bg-accent-primary text-white shadow-xs'
-                : 'text-content-muted hover:text-content-primary'
+                ? 'bg-primary text-white'
+                : 'text-content-secondary hover:text-content-primary hover:bg-surface'
             }`}
           >
             <Newspaper className="w-3.5 h-3.5" />
@@ -345,10 +345,10 @@ export const MacroCalendarPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('macro')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors select-none shadow-none cursor-pointer ${
               activeTab === 'macro'
-                ? 'bg-accent-primary text-white shadow-xs'
-                : 'text-content-muted hover:text-content-primary'
+                ? 'bg-primary text-white'
+                : 'text-content-secondary hover:text-content-primary hover:bg-surface'
             }`}
           >
             <Globe className="w-3.5 h-3.5" />
@@ -440,10 +440,10 @@ export const MacroCalendarPage: React.FC = () => {
                 <button
                   key={tf.id}
                   onClick={() => setTimeframe(tf.id as TimeframeTab)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors select-none shadow-none cursor-pointer ${
                     timeframe === tf.id
-                      ? 'bg-accent-primary text-white shadow-xs'
-                      : 'text-content-muted hover:text-content-primary hover:bg-surface-secondary'
+                      ? 'bg-primary text-white'
+                      : 'text-content-secondary hover:text-content-primary hover:bg-surface-secondary'
                   }`}
                 >
                   {tf.label}

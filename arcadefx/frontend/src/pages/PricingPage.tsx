@@ -107,9 +107,9 @@ export const PricingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCurrencyMode('USD')}
-                className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors select-none shadow-none cursor-pointer ${
                   currencyMode === 'USD'
-                    ? 'bg-primary text-white shadow-xs'
+                    ? 'bg-primary text-white'
                     : 'text-content-secondary hover:text-content-primary'
                 }`}
               >
@@ -118,9 +118,9 @@ export const PricingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCurrencyMode('KES')}
-                className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors select-none shadow-none cursor-pointer ${
                   currencyMode === 'KES'
-                    ? 'bg-primary text-white shadow-xs'
+                    ? 'bg-primary text-white'
                     : 'text-content-secondary hover:text-content-primary'
                 }`}
               >
@@ -145,10 +145,10 @@ export const PricingPage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveCategory(tab.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border select-none cursor-pointer shadow-none ${
                   activeCategory === tab.id
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'bg-surface border border-border text-content-secondary hover:text-content-primary hover:bg-surface-secondary'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-surface-secondary text-content-secondary hover:text-content-primary hover:bg-surface border-border'
                 }`}
               >
                 {tab.label}
@@ -184,7 +184,7 @@ export const PricingPage: React.FC = () => {
                   >
                     {isPopular && (
                       <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                        <span className="px-3 py-0.5 rounded-full bg-primary text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                        <span className="px-3 py-0.5 rounded-md bg-primary text-white text-[10px] font-bold uppercase tracking-wider shadow-none border border-primary">
                           Popular Choice
                         </span>
                       </div>
@@ -241,10 +241,10 @@ export const PricingPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedPlanForCheckout(plan)}
-                        className={`w-full py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all ${
+                        className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors select-none shadow-none cursor-pointer ${
                           isPopular
-                            ? 'bg-primary hover:bg-primary-hover text-white shadow-xs'
-                            : 'bg-surface-secondary hover:bg-surface border border-border text-content-primary'
+                            ? 'btn-primary'
+                            : 'btn-secondary'
                         }`}
                       >
                         <span>Select {plan.name}</span>

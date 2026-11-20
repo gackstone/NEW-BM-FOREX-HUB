@@ -367,7 +367,7 @@ export const RegisterPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider shadow-sm disabled:opacity-50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-center gap-2 cursor-pointer"
+                className="btn-primary w-full h-11 rounded-xl text-white font-extrabold text-xs uppercase tracking-wider shadow-none disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isLoading ? (
                   <>
@@ -392,7 +392,7 @@ export const RegisterPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleOAuth('google')}
-                className="w-full h-11 rounded-xl bg-surface-secondary border border-border shadow-xs hover:bg-surface flex items-center justify-center gap-2.5 text-content-primary text-xs font-semibold hover:border-primary/40 active:scale-[0.99] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="btn-secondary w-full h-11 rounded-xl shadow-none flex items-center justify-center gap-2.5 text-content-primary text-xs font-semibold active:scale-[0.99] transition-colors cursor-pointer"
                 aria-label="Continue with Google"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">

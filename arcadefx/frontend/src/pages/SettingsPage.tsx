@@ -443,14 +443,14 @@ export const SettingsPage: React.FC = () => {
                 <button
                   key={s.id}
                   onClick={() => setActiveSection(s.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-medium transition-all ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold transition-colors select-none shadow-none cursor-pointer border ${
                     isActive
-                      ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold border border-brand-500/20 shadow-sm'
-                      : 'text-content-secondary hover:text-content-primary hover:bg-surface-secondary'
+                      ? 'bg-primary text-white border-primary'
+                      : 'text-content-secondary hover:text-content-primary hover:bg-surface-secondary border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-brand-500' : 'text-content-muted'}`} />
+                    <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-content-muted'}`} />
                     <span className="truncate">{s.label}</span>
                   </div>
                   {s.badge && (

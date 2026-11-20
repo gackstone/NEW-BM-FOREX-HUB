@@ -182,7 +182,7 @@ export const BridgeAccountsPage: React.FC = () => {
           <button
             onClick={handleTriggerFullSync}
             disabled={isFullSyncing}
-            className="framer-btn-primary flex items-center space-x-1.5 px-4 py-2 text-xs self-start sm:self-auto"
+            className="btn-primary flex items-center space-x-1.5 px-4 py-2 text-xs font-bold self-start sm:self-auto shadow-none"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isFullSyncing ? 'animate-spin' : ''}`} />
             <span>{isFullSyncing ? 'Syncing Full History...' : 'Sync Full MT5 History'}</span>
@@ -191,7 +191,7 @@ export const BridgeAccountsPage: React.FC = () => {
           <button
             onClick={handleRefreshAll}
             disabled={isRefreshing}
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-surface-secondary hover:bg-surface border border-border text-xs font-semibold text-content-primary transition self-start sm:self-auto"
+            className="btn-secondary flex items-center space-x-1.5 px-4 py-2 text-xs font-semibold self-start sm:self-auto shadow-none"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>Refresh Status</span>
@@ -357,15 +357,15 @@ export const BridgeAccountsPage: React.FC = () => {
                 setSelectedAppId('bridge');
                 setOpenTroubleshootingIndex(null);
               }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors select-none shadow-none cursor-pointer border ${
                 selectedAppId === 'bridge'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'text-content-secondary hover:text-content-primary hover:bg-surface/50'
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-surface-secondary text-content-secondary hover:text-content-primary hover:bg-surface border-border'
               }`}
             >
               <Laptop className="w-3.5 h-3.5" />
               <span>MT5 Bridge</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${
                 selectedAppId === 'bridge' ? 'bg-white/20 text-white' : 'bg-surface border border-border text-content-muted'
               }`}>
                 v{BRIDGE_DOWNLOAD_CONFIG.version}
@@ -377,15 +377,15 @@ export const BridgeAccountsPage: React.FC = () => {
                 setSelectedAppId('companion');
                 setOpenTroubleshootingIndex(null);
               }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors select-none shadow-none cursor-pointer border ${
                 selectedAppId === 'companion'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'text-content-secondary hover:text-content-primary hover:bg-surface/50'
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-surface-secondary text-content-secondary hover:text-content-primary hover:bg-surface border-border'
               }`}
             >
               <Bot className="w-3.5 h-3.5" />
               <span>BM Forex Hub Companion App</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${
                 selectedAppId === 'companion' ? 'bg-white/20 text-white' : 'bg-surface border border-border text-content-muted'
               }`}>
                 v{COMPANION_DOWNLOAD_CONFIG.version}
@@ -398,7 +398,7 @@ export const BridgeAccountsPage: React.FC = () => {
             <a
               href={activeAppConfig.primaryDownloadUrl}
               download={activeAppConfig.installerFilename}
-              className="framer-btn-primary px-5 py-2.5 flex items-center gap-2 text-xs shadow-md"
+              className="btn-primary px-5 py-2.5 flex items-center gap-2 text-xs font-bold shadow-none"
             >
               <Download className="w-4 h-4" />
               <span>Download {activeAppConfig.appName}</span>

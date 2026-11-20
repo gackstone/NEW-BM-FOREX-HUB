@@ -68,7 +68,7 @@ export const ResetPasswordPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/login', { replace: true })}
-            className="flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition shadow-xs cursor-pointer"
+            className="btn-primary w-full h-11 rounded-xl text-white text-xs font-bold shadow-none flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Proceed to Log In</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -147,7 +147,7 @@ export const ResetPasswordPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 sm:h-12 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider shadow-sm disabled:opacity-50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-center gap-2 cursor-pointer"
+                className="btn-primary w-full h-11 sm:h-12 rounded-xl text-white font-extrabold text-xs uppercase tracking-wider shadow-none disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isLoading ? (
                   <>

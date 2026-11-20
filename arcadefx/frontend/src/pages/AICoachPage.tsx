@@ -162,7 +162,7 @@ export const AICoachPage: React.FC<AICoachPageProps> = ({ compact = false }) => 
             type="button"
             onClick={() => clearConversation()}
             disabled={isLoading}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border border-border-subtle bg-surface hover:bg-surface-secondary text-xs font-bold text-content-primary transition shadow-xs disabled:opacity-50"
+            className="btn-secondary flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-none disabled:opacity-50"
           >
             <Plus className="w-4 h-4 text-primary" />
             <span>New Chat</span>
@@ -174,7 +174,7 @@ export const AICoachPage: React.FC<AICoachPageProps> = ({ compact = false }) => 
               onClick={() => setShowClearConfirm(true)}
               aria-label="Clear chat history"
               title="Clear chat history"
-              className="p-2.5 rounded-2xl border border-border-subtle bg-surface hover:bg-loss-tint text-content-muted hover:text-loss transition shadow-xs"
+              className="btn-secondary p-2.5 rounded-xl text-content-muted hover:text-loss transition shadow-none"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -188,14 +188,14 @@ export const AICoachPage: React.FC<AICoachPageProps> = ({ compact = false }) => 
               <button
                 type="button"
                 onClick={handleConfirmClear}
-                className="px-2.5 py-1 rounded-md bg-rose-500 hover:bg-rose-600 text-white font-bold text-[11px]"
+                className="btn-danger px-3 py-1 rounded-md text-white font-bold text-[11px] shadow-none"
               >
                 Clear
               </button>
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(false)}
-                className="px-2.5 py-1 rounded-md border border-border text-content-muted hover:text-content-primary text-[11px]"
+                className="btn-secondary px-3 py-1 rounded-md text-content-muted hover:text-content-primary text-[11px] shadow-none"
               >
                 Cancel
               </button>

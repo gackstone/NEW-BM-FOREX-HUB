@@ -124,7 +124,7 @@ export const KYCPage: React.FC = () => {
               <button
                 onClick={handleStartVerification}
                 disabled={isStartingSession}
-                className="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center space-x-2 transition-colors shadow-md disabled:opacity-50"
+                className="btn-primary px-5 py-2.5 rounded-xl font-bold text-xs flex items-center space-x-2 transition-colors shadow-none disabled:opacity-50 cursor-pointer"
               >
                 <span>{isStartingSession ? 'Launching Didit Verification...' : status === 'DECLINED' ? 'Resubmit KYC Verification' : 'Start KYC Verification'}</span>
                 <ArrowRight className="w-4 h-4" />

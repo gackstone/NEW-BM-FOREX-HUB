@@ -240,14 +240,14 @@ export const AdminPage: React.FC = () => {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setShowGlobalKillModal(true)}
-            className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow-sm transition-colors"
+            className="btn-danger text-xs font-bold px-3.5 py-2 rounded-xl flex items-center space-x-1.5 shadow-none"
           >
             <AlertTriangle className="w-4 h-4" />
             <span>GLOBAL KILL SWITCH</span>
           </button>
           <button
             onClick={loadData}
-            className="p-2 rounded-xl bg-surface-secondary border border-border text-content-muted hover:text-content-primary"
+            className="btn-secondary p-2 rounded-xl text-content-muted hover:text-content-primary shadow-none"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -756,18 +756,19 @@ export const AdminPage: React.FC = () => {
 
             <div className="flex justify-end space-x-2 pt-2">
               <button
+                type="button"
                 onClick={() => {
                   setShowGlobalKillModal(false);
                   setGlobalKillConfirmText('');
                 }}
-                className="px-4 py-2 rounded-xl border border-border text-xs text-content-muted hover:text-content-primary"
+                className="btn-secondary text-xs px-4 py-2 rounded-xl shadow-none"
               >
                 Cancel
               </button>
               <button
                 disabled={globalKillConfirmText !== 'GLOBAL KILL SWITCH' || isDispatchingKill}
                 onClick={handleGlobalKillSwitch}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors shadow-md"
+                className="btn-danger text-xs font-bold px-4 py-2 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed shadow-none"
               >
                 {isDispatchingKill ? 'Broadcasting Lockdown...' : 'EXECUTE GLOBAL LOCKDOWN'}
               </button>

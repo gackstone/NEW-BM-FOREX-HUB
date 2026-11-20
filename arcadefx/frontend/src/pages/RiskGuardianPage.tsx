@@ -669,9 +669,9 @@ export const RiskGuardianPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setCalcDirection('BUY')}
-                    className={`py-1.5 rounded-lg font-bold text-xs transition ${
+                    className={`py-1.5 rounded-lg font-bold text-xs transition-colors select-none shadow-none cursor-pointer ${
                       calcDirection === 'BUY'
-                        ? 'bg-blue-600 text-white shadow-sm'
+                        ? 'bg-emerald-600 text-white'
                         : 'text-content-muted hover:text-content-primary'
                     }`}
                   >
@@ -680,9 +680,9 @@ export const RiskGuardianPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setCalcDirection('SELL')}
-                    className={`py-1.5 rounded-lg font-bold text-xs transition ${
+                    className={`py-1.5 rounded-lg font-bold text-xs transition-colors select-none shadow-none cursor-pointer ${
                       calcDirection === 'SELL'
-                        ? 'bg-purple-600 text-white shadow-sm'
+                        ? 'bg-rose-600 text-white'
                         : 'text-content-muted hover:text-content-primary'
                     }`}
                   >
@@ -1014,7 +1014,7 @@ export const RiskGuardianPage: React.FC = () => {
           <button
             type="submit"
             disabled={isSaving}
-            className="framer-btn-primary w-full py-2.5 flex items-center justify-center space-x-2"
+            className="btn-primary w-full py-2.5 flex items-center justify-center space-x-2 shadow-none font-bold"
           >
             <Save className="w-4 h-4" />
             <span>{isSaving ? 'Updating Rules...' : 'Save Risk Guardian Parameters'}</span>

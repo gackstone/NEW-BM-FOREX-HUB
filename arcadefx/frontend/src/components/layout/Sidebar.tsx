@@ -287,7 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             title={item.name}
             className={`group relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] active:scale-95 ${
               active
-                ? 'bg-[var(--primary)] text-white ring-2 ring-[var(--primary)] scale-105 shadow-[0_0_12px_var(--accent-glow)]'
+                ? 'bg-[var(--primary)] text-white ring-2 ring-[var(--primary)] shadow-none'
                 : 'bg-transparent hover:bg-[var(--sidebar-item-hover-bg)] text-[var(--sidebar-icon)] hover:text-[var(--sidebar-icon-hover)]'
             }`}
           >
@@ -326,7 +326,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         >
           {active && (
             <span
-              className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[var(--primary)] shadow-[0_0_8px_var(--accent-glow)]"
+              className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[var(--primary)]"
               aria-hidden="true"
             />
           )}

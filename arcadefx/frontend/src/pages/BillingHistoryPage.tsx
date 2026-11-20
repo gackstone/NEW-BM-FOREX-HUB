@@ -174,7 +174,7 @@ export const BillingHistoryPage: React.FC = () => {
           </button>
           <Link
             to="/pricing"
-            className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+            className="btn-primary text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-none"
           >
             <span>Browse All Plans</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -241,9 +241,9 @@ export const BillingHistoryPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0">
               <Link
                 to="/pricing"
-                className="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs font-bold transition text-center shadow-md flex items-center justify-center gap-2 group"
+                className="btn-primary text-xs font-bold px-5 py-3 rounded-xl flex items-center justify-center gap-2 group shadow-none"
               >
-                <Sparkles className="w-4 h-4 text-amber-300 group-hover:scale-110 transition-transform" />
+                <Sparkles className="w-4 h-4 text-white group-hover:scale-105 transition-transform" />
                 <span>Upgrade to Pro / Bot License</span>
               </Link>
               <p className="text-[10px] text-content-muted text-center lg:text-right">
@@ -258,8 +258,8 @@ export const BillingHistoryPage: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-2.5">
-                <span className="text-xs font-mono uppercase tracking-wider text-content-muted">Current Plan</span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
+                <span className="text-xs font-mono uppercase tracking-wider text-content-muted font-semibold">Current Plan</span>
+                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white border border-emerald-600 shadow-none">
                   ACTIVE
                 </span>
               </div>
@@ -298,14 +298,14 @@ export const BillingHistoryPage: React.FC = () => {
               <div className="flex gap-2">
                 <Link
                   to="/pricing"
-                  className="px-4 py-2.5 rounded-xl bg-surface-secondary border border-border hover:bg-surface text-content-primary text-xs font-semibold transition text-center"
+                  className="btn-secondary text-xs px-4 py-2.5 rounded-xl font-semibold transition text-center shadow-none"
                 >
                   Change Plan
                 </Link>
                 {activeSubInfo.plan && (
                   <button
                     onClick={() => setSelectedPlanForCheckout(activeSubInfo.plan)}
-                    className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition text-center shadow-sm"
+                    className="btn-primary text-xs font-bold px-4 py-2.5 rounded-xl transition text-center shadow-none"
                   >
                     Renew Early
                   </button>

@@ -250,10 +250,10 @@ export const OrderBookPage: React.FC = () => {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id as any)}
-              className={`px-4 py-2.5 rounded-t-xl text-xs font-bold flex items-center gap-2 border-b-2 transition-all ${
+              className={`px-4 py-2.5 rounded-t-xl text-xs font-bold flex items-center gap-2 border-b-2 transition-colors select-none cursor-pointer ${
                 active
-                  ? 'border-primary text-primary bg-primary/5'
-                  : 'border-transparent text-content-muted hover:text-content-primary'
+                  ? 'border-primary text-primary bg-surface-secondary'
+                  : 'border-transparent text-content-secondary hover:text-content-primary'
               }`}
             >
               <Icon className="w-4 h-4" />

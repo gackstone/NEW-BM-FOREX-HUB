@@ -59,7 +59,7 @@ export const ContactCommunityPage: React.FC<ContactCommunityPageProps> = ({ isPu
             href={COMPANY_DETAILS.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]"
+            className="btn-success text-xs font-bold px-5 py-2.5 rounded-xl shadow-none"
           >
             <WhatsAppIcon className="w-4 h-4" />
             <span>WhatsApp Us</span>
@@ -69,7 +69,7 @@ export const ContactCommunityPage: React.FC<ContactCommunityPageProps> = ({ isPu
             href={COMPANY_DETAILS.telegramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition shadow-sm hover:scale-[1.02] active:scale-[0.98]"
+            className="btn-primary text-xs font-bold px-5 py-2.5 rounded-xl shadow-none"
           >
             <TelegramIcon className="w-4 h-4" />
             <span>Join Telegram</span>
@@ -77,7 +77,7 @@ export const ContactCommunityPage: React.FC<ContactCommunityPageProps> = ({ isPu
 
           <a
             href={COMPANY_DETAILS.phoneTel}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-secondary border border-border hover:bg-surface text-content-primary text-xs font-semibold transition"
+            className="btn-secondary text-xs font-semibold px-4 py-2.5 rounded-xl shadow-none"
           >
             <Phone className="w-3.5 h-3.5 text-brand-400" />
             <span>Call {COMPANY_DETAILS.phone}</span>
@@ -311,7 +311,7 @@ export const ContactCommunityPage: React.FC<ContactCommunityPageProps> = ({ isPu
               href={COMPANY_DETAILS.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm"
+              className="btn-success text-xs font-bold px-5 py-2.5 rounded-xl shadow-none"
             >
               <WhatsAppIcon className="w-4 h-4" />
               <span>WhatsApp Us</span>
@@ -321,7 +321,7 @@ export const ContactCommunityPage: React.FC<ContactCommunityPageProps> = ({ isPu
               href={COMPANY_DETAILS.telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition shadow-sm"
+              className="btn-primary text-xs font-bold px-5 py-2.5 rounded-xl shadow-none"
             >
               <TelegramIcon className="w-4 h-4" />
               <span>Join Telegram</span>
@@ -329,7 +329,7 @@ export const ContactCommunityPage: React.FC<ContactCommunityPageProps> = ({ isPu
 
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-border hover:bg-surface-secondary text-content-primary text-xs font-semibold transition"
+              className="btn-secondary text-xs font-semibold px-4 py-2.5 rounded-xl shadow-none"
             >
               <span>Explore Plans</span>
               <ArrowUpRight className="w-3.5 h-3.5" />

@@ -158,7 +158,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-11 sm:h-12 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider shadow-sm disabled:opacity-50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-11 sm:h-12 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider shadow-none border border-primary disabled:opacity-50 transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer"
           >
             {isLoading ? (
               <>
@@ -184,7 +184,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOAuth('facebook')}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] flex items-center justify-center text-white text-base font-bold shadow-xs hover:scale-105 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] flex items-center justify-center text-white text-base font-bold shadow-none active:scale-95 transition-colors cursor-pointer"
             aria-label="Continue with Facebook"
           >
             f
@@ -193,7 +193,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOAuth('google')}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-secondary border border-border shadow-xs hover:bg-surface flex items-center justify-center hover:scale-105 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-secondary border border-border hover:bg-surface flex items-center justify-center shadow-none active:scale-95 transition-colors cursor-pointer"
             aria-label="Continue with Google"
           >
             <svg className="w-4.5 h-4.5" viewBox="0 0 24 24">
@@ -207,7 +207,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOAuth('twitter')}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-secondary border border-border text-content-primary shadow-xs hover:bg-surface hover:scale-105 active:scale-95 flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-surface-secondary border border-border text-content-primary shadow-none hover:bg-surface active:scale-95 flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Continue with Twitter"
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">

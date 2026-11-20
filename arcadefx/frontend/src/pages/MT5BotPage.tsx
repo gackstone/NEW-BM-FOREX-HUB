@@ -441,7 +441,7 @@ export const MT5BotPage: React.FC = () => {
 
             <button
               onClick={handleOpenPairModal}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="btn-primary text-xs px-3.5 py-1.5 rounded-lg font-bold shadow-none flex items-center space-x-1.5"
             >
               <Cpu className="w-3.5 h-3.5" />
               <span>Pair MT5 Machine</span>
@@ -450,10 +450,10 @@ export const MT5BotPage: React.FC = () => {
             <button
               onClick={handleAutoTrade}
               disabled={isLaunchingApp}
-              className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-bold shadow-xs border border-emerald-500/30 transition-all cursor-pointer disabled:opacity-50"
+              className="btn-success text-xs px-3.5 py-1.5 rounded-lg font-bold shadow-none flex items-center space-x-1.5"
               title="Launch MT5-001 Companion Cockpit"
             >
-              <Zap className="w-3.5 h-3.5 fill-current text-emerald-200" />
+              <Zap className="w-3.5 h-3.5 fill-current text-white" />
               <span>{isLaunchingApp ? 'Opening...' : 'Auto Trade'}</span>
             </button>
           </div>
@@ -533,10 +533,10 @@ export const MT5BotPage: React.FC = () => {
                 type="button"
                 onClick={handleAutoTrade}
                 disabled={isLaunchingApp}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950/20 border border-emerald-400/30 transition-all cursor-pointer group disabled:opacity-50"
+                className="btn-success text-xs font-bold px-6 py-2.5 rounded-xl flex items-center justify-center space-x-2 shadow-none cursor-pointer group disabled:opacity-50"
                 title="Launch MT5-001 Companion App to manage positions and automated trading"
               >
-                <Zap className="w-4 h-4 fill-current text-emerald-200 group-hover:scale-110 transition-transform" />
+                <Zap className="w-4 h-4 fill-current text-white group-hover:scale-105 transition-transform" />
                 <span className="tracking-wide uppercase font-extrabold">
                   {isLaunchingApp ? 'Opening Cockpit...' : 'Auto Trade'}
                 </span>
@@ -546,7 +546,7 @@ export const MT5BotPage: React.FC = () => {
                 type="button"
                 onClick={handleDownloadInstaller}
                 disabled={isDownloading}
-                className="px-4 py-2.5 rounded-xl bg-surface-secondary hover:bg-surface border border-border text-content-primary font-semibold text-xs flex items-center justify-center space-x-2 transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
+                className="btn-secondary text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center space-x-2 transition-colors cursor-pointer disabled:opacity-60 shadow-none"
                 title={`Download ${releaseInfo?.installerFilename || COMPANION_DOWNLOAD_CONFIG.installerFilename}`}
               >
                 {isDownloading ? (
