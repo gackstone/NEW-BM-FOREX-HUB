@@ -58,7 +58,7 @@
 </div>
 
 <!-- Sidebar -->
-<aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar" aria-label="Main Navigation">
   <!-- Desktop Sidebar Brand Header (min-width: 1024px) -->
   <div class="sidebar-brand sidebar-brand-desktop">
     <div class="sidebar-logo-container">
@@ -66,6 +66,12 @@
     </div>
     <div class="sidebar-brand-info">
       <span class="sidebar-title">BM FOREX <span class="brand-hub-accent">HUB</span></span>
+      <button type="button" class="sidebar-pin-btn" id="sidebarPinBtn" aria-label="Pin sidebar expanded" title="Pin sidebar (keep expanded)" aria-pressed="false">
+        <svg class="pin-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="17" x2="12" y2="22"></line>
+          <path d="M5 17h14v-2l-2-2V5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v8l-2 2v2z"></path>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -240,7 +246,7 @@
     <div class="topbar-left">
       <span id="pageTitle" class="sr-only" aria-live="polite">Dashboard</span>
       <!-- 1. Hamburger menu button -->
-      <button class="topbar-icon-btn hamburger-btn" id="sidebarToggle" aria-label="Toggle navigation drawer" title="Menu">
+      <button class="topbar-icon-btn hamburger-btn" id="sidebarToggle" aria-label="Toggle navigation" title="Menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="3" y1="12" x2="21" y2="12"></line>
           <line x1="3" y1="6" x2="21" y2="6"></line>

@@ -1,7 +1,7 @@
 {
   "buildVersion": "1.0.6",
-  "gitCommit": "378b510fc48af4c0eac802f46641327fd33a77bd",
-  "buildTimestamp": "2026-11-20T16:11:14.030Z",
+  "gitCommit": "aa7a6c7642ec5680519a7a5af3e1bde1da356d58",
+  "buildTimestamp": "2026-11-20T16:35:49.528Z",
   "backendSource": "backend/src",
   "target": "node18",
   "generatedBy": "scripts/build-api-bundle.js"
