@@ -89521,8 +89521,8 @@ var SyncService = class {
 // src/buildInfo.ts
 var BUILD_INFO = {
   version: "1.0.6",
-  gitCommit: "aa7a6c7642ec5680519a7a5af3e1bde1da356d58",
-  buildTimestamp: "2026-11-20T16:35:49.528Z",
+  gitCommit: "712915de33a2183b3ae45233cc97feca2686b91d",
+  buildTimestamp: "2026-11-20T17:04:08.765Z",
   environment: process.env.NODE_ENV || "production",
   sourceOrigin: "backend/src"
 };
