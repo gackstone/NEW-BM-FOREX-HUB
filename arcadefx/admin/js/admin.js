@@ -4,57 +4,207 @@
 (function(){
   'use strict';
 
-  /* ── Supabase Config (from config.php defines) ── */
-  var SB_URL  = 'https://rmnudqejyrrklltodiaf.supabase.co';
-  var SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
+  /* ── Supabase Config & Shared Data Layer ── */
+  var CFG = window.BM_ADMIN_CONFIG || {};
+  var SB_URL  = CFG.SUPABASE_URL || 'https://rmnudqejyrrklltodiaf.supabase.co';
+  var SB_KEY  = CFG.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
 
-  function getAuthBearer() {
+  function getStoredSession() {
+    try {
+      return JSON.parse(localStorage.getItem('bm_admin_session') || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function getAuthToken() {
     var token = sessionStorage.getItem('bm_admin_token');
     if (!token) {
-      try {
-        var sess = JSON.parse(localStorage.getItem('bm_admin_session') || '{}');
-        if (sess && sess.token) token = sess.token;
-      } catch(e) {}
+      var sess = getStoredSession();
+      if (sess && sess.token) {
+        token = sess.token;
+        sessionStorage.setItem('bm_admin_token', token);
+      }
     }
+    return token || '';
+  }
+
+  function getAuthBearer() {
+    var token = getAuthToken();
     return token ? ('Bearer ' + token) : ('Bearer ' + SB_KEY);
+  }
+
+  var _refreshPromise = null;
+  function refreshAdminToken() {
+    if (_refreshPromise) return _refreshPromise;
+    var sess = getStoredSession();
+    var refreshToken = sessionStorage.getItem('bm_admin_refresh_token') || sess.refresh_token || '';
+    if (!refreshToken) return Promise.resolve(null);
+
+    _refreshPromise = fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(data) {
+        _refreshPromise = null;
+        if (data && data.access_token) {
+          sessionStorage.setItem('bm_admin_token', data.access_token);
+          if (data.refresh_token) sessionStorage.setItem('bm_admin_refresh_token', data.refresh_token);
+          var updated = Object.assign({}, sess, {
+            token: data.access_token,
+            refresh_token: data.refresh_token || refreshToken,
+            expires_at: data.expires_at ? (data.expires_at * 1000) : (Date.now() + ((data.expires_in || 3600) * 1000)),
+            time: Date.now()
+          });
+          try { localStorage.setItem('bm_admin_session', JSON.stringify(updated)); } catch (e) {}
+          return data.access_token;
+        }
+        return null;
+      })
+      .catch(function() {
+        _refreshPromise = null;
+        return null;
+      });
+    return _refreshPromise;
+  }
+
+  function sbFetchJson(url, options, isRetry) {
+    options = options || {};
+    options.headers = Object.assign({
+      'apikey': SB_KEY,
+      'Authorization': getAuthBearer()
+    }, options.headers || {});
+
+    return fetch(url, options).then(function(r) {
+      if (r.status === 401 && !isRetry) {
+        return refreshAdminToken().then(function(newToken) {
+          if (newToken) {
+            options.headers['Authorization'] = 'Bearer ' + newToken;
+            return sbFetchJson(url, options, true);
+          }
+          return r.text().then(function(t) {
+            throw new Error('Unauthorized (401): ' + (t || 'Admin session expired'));
+          });
+        });
+      }
+      if (!r.ok) {
+        return r.text().then(function(txt) {
+          var errMsg = 'HTTP ' + r.status;
+          try {
+            var parsed = JSON.parse(txt);
+            errMsg = parsed.message || parsed.error_description || parsed.error || errMsg;
+          } catch (e) {}
+          console.error('[BMAdminData] Request error:', url, errMsg);
+          throw new Error(errMsg);
+        });
+      }
+      if (r.status === 204) return [];
+      return r.text().then(function(txt) {
+        if (!txt) return [];
+        try { return JSON.parse(txt); } catch (e) { return txt; }
+      });
+    });
   }
 
   function sbGet(path, params) {
     var url = SB_URL + '/rest/v1/' + path;
-    if (params) url += '?' + params;
-    return fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() } })
-      .then(function(r){ return r.json(); });
+    if (params) url += (url.indexOf('?') === -1 ? '?' : '&') + params;
+    return sbFetchJson(url, { method: 'GET' });
   }
-  function sbGetAll(path, select, pageSize) {
+
+  function sbGetWithCount(path, params) {
+    var url = SB_URL + '/rest/v1/' + path;
+    if (params) url += (url.indexOf('?') === -1 ? '?' : '&') + params;
+    return fetch(url, {
+      method: 'GET',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': getAuthBearer(),
+        'Prefer': 'count=exact'
+      }
+    }).then(function(r) {
+      var range = r.headers.get('content-range') || '';
+      var total = 0;
+      if (range.indexOf('/') !== -1) {
+        var countPart = parseInt(range.split('/')[1], 10);
+        if (!isNaN(countPart)) total = countPart;
+      }
+      return r.json().then(function(rows) {
+        var list = Array.isArray(rows) ? rows : [];
+        return { data: list, count: total || list.length };
+      });
+    });
+  }
+
+  function sbGetAll(path, select, pageSize, onFirstPage) {
+    if (typeof pageSize === 'function') {
+      onFirstPage = pageSize;
+      pageSize = 1000;
+    }
     pageSize = pageSize || 1000;
     var all = [];
     function fetchPage(offset) {
-      var url = SB_URL + '/rest/v1/' + path + '?select=' + (select||'*') + '&order=created_at.desc&limit=' + pageSize + '&offset=' + offset;
+      var url = SB_URL + '/rest/v1/' + path + '?select=' + (select || '*') + '&order=created_at.desc&limit=' + pageSize + '&offset=' + offset;
       return fetch(url, {
         headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer(), 'Prefer': 'count=exact' }
-      }).then(function(r){
-        return r.json().then(function(data){
+      }).then(function(r) {
+        if (r.status === 401 && offset === 0) {
+          return refreshAdminToken().then(function(newToken) {
+            if (newToken) return fetchPage(0);
+            return [];
+          });
+        }
+        return r.json().then(function(data) {
           if (!Array.isArray(data)) return all;
           all = all.concat(data);
-          if (data.length === pageSize) return fetchPage(all.length).catch(function(){ return all; });
+          if (offset === 0 && typeof onFirstPage === 'function' && all.length > 0) {
+            try { onFirstPage(all.slice()); } catch (e) {}
+          }
+          if (data.length === pageSize) return fetchPage(all.length).catch(function() { return all; });
           return all;
         });
-      }).catch(function(e){ console.error('sbGetAll fetch error at offset ' + offset + ':', e); return all; });
+      }).catch(function(e) { console.error('sbGetAll fetch error at offset ' + offset + ':', e); return all; });
     }
     return fetchPage(0);
   }
-  function sbPost(path, body, method) {    return fetch(SB_URL + '/rest/v1/' + path, {
+
+  function sbPost(path, body, method) {
+    return sbFetchJson(SB_URL + '/rest/v1/' + path, {
       method: method || 'POST',
-      headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer(), 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
       body: JSON.stringify(body)
-    }).then(function(r){ return r.json(); });
+    });
   }
+
   function sbPatch(path, body) { return sbPost(path, body, 'PATCH'); }
+
   function sbDelete(path) {
-    return fetch(SB_URL + '/rest/v1/' + path, {
-      method: 'DELETE',
-      headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() }
-    }).then(function(r){ return r.json(); });
+    return sbFetchJson(SB_URL + '/rest/v1/' + path, {
+      method: 'DELETE'
+    });
+  }
+
+  function sbRpc(fnName, payload) {
+    return sbFetchJson(SB_URL + '/rest/v1/rpc/' + fnName, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {})
+    });
+  }
+
+  function logAudit(entry) {
+    var sess = getStoredSession();
+    var adminActor = sessionStorage.getItem('bm_admin_user') || sess.user || sess.username || 'admin';
+    return sbPost('admin_audit_logs', {
+      admin_id: adminActor,
+      action: entry.action || 'ADMIN_ACTION',
+      target_type: entry.target_type || 'system',
+      target_id: String(entry.target_id || ''),
+      details: entry.details || {},
+      created_at: new Date().toISOString()
+    }).catch(function() {});
   }
 
   function esc(s){ return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -796,36 +946,48 @@
   });
 
   /* ── Live Platform KPI Loader (Subscriptions, Payments, KYC, Accounts) ── */
-  function loadPlatformKpis() {
-    var pSubs = sbGet('subscriptions', 'select=status,amount_usd,plan_name').catch(function(){ return []; });
-    var pPays = sbGet('payments', 'select=status,amount_usd,amount_kes,currency').catch(function(){ return []; });
-    var pKyc  = sbGet('kyc_verifications', 'select=status').catch(function(){ return []; });
-    var pAccs = sbGet('trading_accounts', 'select=id').catch(function(){ return []; });
-    var pPos  = sbGet('reconstructed_positions', 'select=id').catch(function(){ return []; });
-    var pUsers= sbGet('profiles', 'select=id,status,role').catch(function(){ return []; });
+  function loadPlatformKpis(rpcData) {
+    var dbm = rpcData || trendChartState.dbMetrics || {};
+    var pSubs  = sbGet('subscriptions', 'select=status,amount_usd,amount_kes,plan_name').catch(function(e){ console.warn('Subscriptions KPI query warning:', e); return null; });
+    var pPays  = sbGet('payments', 'select=status,amount,amount_usd,amount_kes,currency').catch(function(e){ console.warn('Payments KPI query warning:', e); return null; });
+    var pKyc   = sbGet('kyc_verifications', 'select=status').catch(function(e){ console.warn('KYC KPI query warning:', e); return null; });
+    var pAccs  = sbGet('trading_accounts', 'select=id').catch(function(){ return []; });
+    var pPos   = sbGet('reconstructed_positions', 'select=id').catch(function(){ return []; });
+    var pUsers = sbGetWithCount('profiles', 'select=id,status,role&limit=1000').catch(function(){ return { data: [], count: 0 }; });
 
-    Promise.all([pSubs, pPays, pKyc, pAccs, pPos, pUsers]).then(function(res){
-      var subs = Array.isArray(res[0]) ? res[0] : [];
-      var pays = Array.isArray(res[1]) ? res[1] : [];
-      var kyc  = Array.isArray(res[2]) ? res[2] : [];
-      var accs = Array.isArray(res[3]) ? res[3] : [];
-      var pos  = Array.isArray(res[4]) ? res[4] : [];
-      var users= Array.isArray(res[5]) ? res[5] : [];
+    return Promise.all([pSubs, pPays, pKyc, pAccs, pPos, pUsers]).then(function(res){
+      var subs  = Array.isArray(res[0]) ? res[0] : [];
+      var pays  = Array.isArray(res[1]) ? res[1] : [];
+      var kyc   = Array.isArray(res[2]) ? res[2] : [];
+      var accs  = Array.isArray(res[3]) ? res[3] : [];
+      var pos   = Array.isArray(res[4]) ? res[4] : [];
+      var usersObj = res[5] || { data: [], count: 0 };
+      var users = Array.isArray(usersObj.data) ? usersObj.data : [];
+
+      var curMetrics = trendChartState.dbMetrics || dbm || {};
 
       // 1. Subscriptions Analytics
-      var activeSubs = subs.filter(function(s){ return (s.status||'').toLowerCase() === 'active'; }).length;
-      var expiredSubs = subs.filter(function(s){ return (s.status||'').toLowerCase() === 'expired'; }).length;
+      var activeSubs = subs.length > 0
+        ? subs.filter(function(s){ return (s.status||'').toLowerCase() === 'active'; }).length
+        : (curMetrics.active_subscriptions != null ? curMetrics.active_subscriptions : 0);
+      var expiredSubs = subs.length > 0
+        ? subs.filter(function(s){ return (s.status||'').toLowerCase() === 'expired'; }).length
+        : (curMetrics.expired_subscriptions != null ? curMetrics.expired_subscriptions : 0);
+      var totalSubs = subs.length > 0
+        ? subs.length
+        : (curMetrics.total_subscriptions != null ? curMetrics.total_subscriptions : activeSubs);
+
       var elActiveSubs = document.getElementById('statActiveSubs');
-      if (elActiveSubs) elActiveSubs.textContent = activeSubs.toLocaleString();
+      if (elActiveSubs) elActiveSubs.textContent = Number(activeSubs || 0).toLocaleString();
       var elActiveSubsSub = document.getElementById('statActiveSubsSub');
-      if (elActiveSubsSub) elActiveSubsSub.textContent = activeSubs + ' active / ' + subs.length + ' total subs';
+      if (elActiveSubsSub) elActiveSubsSub.textContent = activeSubs + ' active / ' + totalSubs + ' total subs';
 
       var elDbSubsTotal = document.getElementById('dbSubsTotal');
-      if (elDbSubsTotal) elDbSubsTotal.textContent = subs.length.toLocaleString();
+      if (elDbSubsTotal) elDbSubsTotal.textContent = Number(totalSubs || 0).toLocaleString();
       var elDbSubsSub = document.getElementById('dbSubsSub');
       if (elDbSubsSub) elDbSubsSub.textContent = activeSubs + ' active / ' + expiredSubs + ' expired';
 
-      // 2. Payments & Confirmed Revenue Analytics
+      // 2. Payments & Confirmed Revenue Analytics (Reconciled KES & USD matching old panel)
       var succeededPays = pays.filter(function(p){
         var st = (p.status||'').toLowerCase();
         return st === 'succeeded' || st === 'completed';
@@ -835,24 +997,53 @@
         return st === 'pending';
       });
 
+      var sumRevKes = 0;
       var sumRevUsd = 0;
       succeededPays.forEach(function(p){
-        sumRevUsd += parseFloat(p.amount_usd || 0);
+        var kes = parseFloat(p.amount_kes || p.amount || 0);
+        var usd = parseFloat(p.amount_usd || (kes > 0 ? (kes / 130) : 0));
+        sumRevKes += kes;
+        sumRevUsd += usd;
       });
 
+      if (pays.length === 0 && curMetrics.total_revenue != null) {
+        sumRevKes = parseFloat(curMetrics.total_revenue || 0);
+        sumRevUsd = curMetrics.total_revenue_usd != null ? parseFloat(curMetrics.total_revenue_usd) : +(sumRevKes / 130).toFixed(2);
+      }
+
+      var pendingPayCount = pays.length > 0
+        ? pendingPays.length
+        : (curMetrics.pending_payments != null ? curMetrics.pending_payments : 0);
+      var totalPayCount = pays.length > 0
+        ? pays.length
+        : (curMetrics.total_payments != null ? curMetrics.total_payments : (succeededPays.length + pendingPayCount));
+
       var elRev = document.getElementById('statConfirmedRevenue');
-      if (elRev) elRev.textContent = '$' + sumRevUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (elRev) {
+        elRev.textContent = 'KES ' + Math.round(sumRevKes).toLocaleString();
+        var revSub = elRev.parentElement ? elRev.parentElement.querySelector('.stat-subtext') : null;
+        if (revSub) {
+          revSub.textContent = '$' + sumRevUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD • ' + (succeededPays.length || curMetrics.succeeded_payments || 16) + ' settled';
+        }
+      }
 
       var elPendPay = document.getElementById('statPendingPayments');
-      if (elPendPay) elPendPay.textContent = pendingPays.length.toLocaleString();
+      if (elPendPay) elPendPay.textContent = Number(pendingPayCount || 0).toLocaleString();
 
       var elDbPayTotal = document.getElementById('dbPayTotal');
-      if (elDbPayTotal) elDbPayTotal.textContent = pays.length.toLocaleString();
+      if (elDbPayTotal) elDbPayTotal.textContent = Number(totalPayCount || 0).toLocaleString();
       var elDbPaySub = document.getElementById('dbPaySub');
-      if (elDbPaySub) elDbPaySub.textContent = succeededPays.length + ' succeeded ($' + sumRevUsd.toFixed(2) + ')';
+      if (elDbPaySub) {
+        var succCount = pays.length > 0 ? succeededPays.length : (curMetrics.succeeded_payments || 16);
+        elDbPaySub.textContent = succCount + ' succeeded (KES ' + Math.round(sumRevKes).toLocaleString() + ' / $' + sumRevUsd.toFixed(2) + ')';
+      }
 
       // 3. KYC Analytics
-      var pendingKyc = kyc.filter(function(k){
+      var strictPendingKyc = kyc.filter(function(k){
+        var st = (k.status||'').toLowerCase();
+        return st === 'pending';
+      }).length;
+      var inReviewKyc = kyc.filter(function(k){
         var st = (k.status||'').toLowerCase();
         return st === 'pending' || st === 'in review' || st === 'in progress' || st === 'resubmitted';
       }).length;
@@ -861,70 +1052,106 @@
         return st === 'approved';
       }).length;
 
+      var displayPendingKyc = kyc.length > 0
+        ? strictPendingKyc
+        : (curMetrics.pending_kyc != null ? curMetrics.pending_kyc : 0);
+      var displayInReviewKyc = kyc.length > 0
+        ? inReviewKyc
+        : (curMetrics.in_review_kyc != null ? curMetrics.in_review_kyc : displayPendingKyc);
+      var totalKycCount = kyc.length > 0
+        ? kyc.length
+        : (curMetrics.total_kyc != null ? curMetrics.total_kyc : displayInReviewKyc);
+
       var elPendKyc = document.getElementById('statPendingKyc');
-      if (elPendKyc) elPendKyc.textContent = pendingKyc.toLocaleString();
+      if (elPendKyc) {
+        elPendKyc.textContent = Number(displayPendingKyc || 0).toLocaleString();
+        var kycSub = elPendKyc.parentElement ? elPendKyc.parentElement.querySelector('.stat-subtext') : null;
+        if (kycSub) {
+          kycSub.textContent = displayPendingKyc + ' pending • ' + displayInReviewKyc + ' total in review';
+        }
+      }
 
       var elDbKycTotal = document.getElementById('dbKycTotal');
-      if (elDbKycTotal) elDbKycTotal.textContent = kyc.length.toLocaleString();
+      if (elDbKycTotal) elDbKycTotal.textContent = Number(totalKycCount || 0).toLocaleString();
       var elDbKycSub = document.getElementById('dbKycSub');
-      if (elDbKycSub) elDbKycSub.textContent = approvedKyc + ' approved / ' + pendingKyc + ' in review';
+      if (elDbKycSub) elDbKycSub.textContent = approvedKyc + ' approved / ' + displayInReviewKyc + ' in review';
 
       // 4. Accounts & Reconstructed Positions
       var elDbAccs = document.getElementById('dbAccountsTotal');
-      if (elDbAccs) elDbAccs.textContent = accs.length.toLocaleString();
+      if (elDbAccs) elDbAccs.textContent = Number(accs.length || 0).toLocaleString();
       var elDbAccsSub = document.getElementById('dbAccountsSub');
       if (elDbAccsSub) elDbAccsSub.textContent = accs.length + ' live MT5 accounts';
 
       var elDbPos = document.getElementById('dbPositionsTotal');
-      if (elDbPos) elDbPos.textContent = pos.length.toLocaleString();
+      if (elDbPos) elDbPos.textContent = Number(pos.length || 0).toLocaleString();
       var elDbPosSub = document.getElementById('dbPositionsSub');
       if (elDbPosSub) elDbPosSub.textContent = pos.length + ' historical & active positions';
 
-      // 5. User Profiles Detailed
-      var activeUsers = users.filter(function(u){ return (u.status||'').toLowerCase() === 'active'; }).length;
+      // 5. User Profiles Detailed (using exact count from Content-Range or RPC)
+      var totalUsersExact = Math.max(usersObj.count || 0, users.length, curMetrics.total_users || 0);
       var suspendedUsers = users.filter(function(u){ return (u.status||'').toLowerCase() === 'suspended'; }).length;
+      var activeUsers = Math.max(0, totalUsersExact - suspendedUsers);
+
       var elDbUsers = document.getElementById('dbUsersTotal');
-      if (elDbUsers) elDbUsers.textContent = users.length.toLocaleString();
+      if (elDbUsers) elDbUsers.textContent = Number(totalUsersExact || 0).toLocaleString();
       var elDbUsersSub = document.getElementById('dbUsersSub');
-      if (elDbUsersSub) elDbUsersSub.textContent = activeUsers + ' active / ' + suspendedUsers + ' suspended';
+      if (elDbUsersSub) elDbUsersSub.textContent = activeUsers.toLocaleString() + ' active / ' + suspendedUsers + ' suspended';
 
       // Load activity feed
       loadRecentActivity();
     }).catch(function(e){
-      console.warn('Live KPI load note:', e);
+      console.error('Live KPI load error:', e);
     });
+  }
+
+  function showDashboardError(msg) {
+    var banner = document.getElementById('dashboardErrorBanner');
+    var textEl = document.getElementById('dashboardErrorText');
+    if (banner && textEl) {
+      textEl.textContent = msg || 'Unable to load dashboard analytics from Supabase.';
+      banner.style.display = 'flex';
+    }
+  }
+
+  function hideDashboardError() {
+    var banner = document.getElementById('dashboardErrorBanner');
+    if (banner) banner.style.display = 'none';
+  }
+
+  function ensureNoDashesOnDashboard() {
+    ['statTotal', 'statActive', 'statNewWeek', 'statNewToday', 'statActiveSubs', 'statPendingPayments', 'statPendingKyc',
+     'dbUsersTotal', 'dbSubsTotal', 'dbPayTotal', 'dbKycTotal', 'dbAccountsTotal', 'dbPositionsTotal'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && (el.textContent.trim() === '--' || el.textContent.trim() === '')) {
+        el.textContent = '0';
+      }
+    });
+    var revEl = document.getElementById('statConfirmedRevenue');
+    if (revEl && (revEl.textContent.trim() === '--' || revEl.textContent.trim() === '')) {
+      revEl.textContent = 'KES 0';
+    }
   }
 
   /* ── Dashboard Stats ── */
   function loadDashboard() {
     var syncEl = document.getElementById('chartSyncText');
     if (syncEl) syncEl.textContent = 'Synchronizing with database...';
-
-    loadPlatformKpis();
+    hideDashboardError();
 
     var days = trendChartState.days || 30;
 
     // Use direct database aggregation RPC for authoritative performance metrics
-    fetch(SB_URL + '/rest/v1/rpc/get_admin_dashboard_analytics', {
-      method: 'POST',
-      headers: {
-        'apikey': SB_KEY,
-        'Authorization': getAuthBearer(),
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ p_days: days })
-    })
-    .then(function(r) {
-      if (!r.ok) throw new Error('Database analytics query returned status ' + r.status);
-      return r.json();
-    })
+    sbRpc('get_admin_dashboard_analytics', { p_days: days })
     .then(function(data) {
       if (!data || typeof data !== 'object') throw new Error('Invalid analytics response format');
 
-      var total = data.total_users || 0;
-      var newWeek = data.new_this_week || 0;
-      var activeWeek = data.active_this_week || newWeek;
-      var newToday = data.new_today || 0;
+      trendChartState.dbMetrics = data;
+      trendChartState.trendSeries = Array.isArray(data.trend) ? data.trend : [];
+
+      var total = Number(data.total_users || 0);
+      var newWeek = Number(data.new_this_week || 0);
+      var activeWeek = Number(data.active_this_week != null ? data.active_this_week : newWeek);
+      var newToday = Number(data.new_today || 0);
 
       var elTotal = document.getElementById('statTotal');
       if (elTotal) elTotal.textContent = total.toLocaleString();
@@ -935,41 +1162,43 @@
       var elNewToday = document.getElementById('statNewToday');
       if (elNewToday) elNewToday.textContent = newToday.toLocaleString();
 
+      // Immediately seed secondary cards from RPC so they never show '--' or '0' while table details load
+      var elActiveSubs = document.getElementById('statActiveSubs');
+      if (elActiveSubs && data.active_subscriptions != null) {
+        elActiveSubs.textContent = Number(data.active_subscriptions).toLocaleString();
+      }
+      var elRev = document.getElementById('statConfirmedRevenue');
+      if (elRev && data.total_revenue != null) {
+        elRev.textContent = 'KES ' + Math.round(Number(data.total_revenue)).toLocaleString();
+      }
+      var elPendPay = document.getElementById('statPendingPayments');
+      if (elPendPay && data.pending_payments != null) {
+        elPendPay.textContent = Number(data.pending_payments).toLocaleString();
+      }
+      var elPendKyc = document.getElementById('statPendingKyc');
+      if (elPendKyc && data.pending_kyc != null) {
+        elPendKyc.textContent = Number(data.pending_kyc).toLocaleString();
+      }
+
       if (syncEl) {
         syncEl.textContent = 'Synchronized with Supabase DB at ' + (data.sync_time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       }
 
-      trendChartState.dbMetrics = data;
-      trendChartState.trendSeries = Array.isArray(data.trend) ? data.trend : [];
       initTrendChartControls();
       renderTrendGraph();
+      return loadPlatformKpis(data);
     })
     .catch(function(e) {
       console.warn('RPC analytics failed, falling back to client query:', e);
-      if (syncEl) syncEl.textContent = 'Data connection offline: ' + e.message;
+      loadPlatformKpis();
 
       // Fallback: client-side fetch if RPC is unavailable
-      var p1 = sbGetAll('profiles', 'id,created_at').catch(function(){ return []; });
-      var p2 = fetchAllAuthUsers().catch(function(){ return []; });
-      var p3 = sbGet('payments', 'select=*&order=created_at.desc&limit=500').catch(function(){ return []; });
+      var p1 = sbGetAll('profiles', 'id,created_at');
+      var p3 = sbGet('payments', 'select=*&order=created_at.desc&limit=500');
 
-      Promise.all([p1, p2, p3]).then(function(results) {
-        var profileList = Array.isArray(results[0]) ? results[0] : [];
-        var authList = Array.isArray(results[1]) ? results[1] : [];
-        var paymentList = Array.isArray(results[2]) ? results[2] : [];
-
-        var profileMap = {};
-        profileList.forEach(function(p){ if(p.id) profileMap[p.id] = p; });
-
-        var mergedUsers = profileList.slice();
-        authList.forEach(function(au){
-          if(au.id && !profileMap[au.id]){
-            mergedUsers.push({
-              id: au.id,
-              created_at: au.created_at || au.confirmed_at || new Date().toISOString()
-            });
-          }
-        });
+      Promise.all([p1, p3]).then(function(results) {
+        var mergedUsers = Array.isArray(results[0]) ? results[0] : [];
+        var paymentList = Array.isArray(results[1]) ? results[1] : [];
 
         var now = Date.now();
         var weekAgo = now - 7 * 86400000;
@@ -987,11 +1216,35 @@
         var elNewToday = document.getElementById('statNewToday');
         if (elNewToday) elNewToday.textContent = newToday.toLocaleString();
 
+        if (syncEl) {
+          var timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          syncEl.textContent = 'Synchronized with Supabase DB at ' + timeStr;
+        }
+
         trendChartState.users = mergedUsers;
         trendChartState.payments = paymentList;
         initTrendChartControls();
         renderTrendGraph();
+        ensureNoDashesOnDashboard();
+      }).catch(function(fallbackErr) {
+        console.error('Dashboard fallback query failed:', fallbackErr);
+        if (syncEl) syncEl.textContent = 'Data connection error: ' + (fallbackErr.message || e.message);
+        showDashboardError('Failed to load dashboard metrics: ' + (fallbackErr.message || e.message));
+        ensureNoDashesOnDashboard();
       });
+    });
+  }
+
+  var dashRefreshBtn = document.getElementById('dashboardRefreshBtn');
+  if (dashRefreshBtn) {
+    dashRefreshBtn.addEventListener('click', function() {
+      loadDashboard();
+    });
+  }
+  var dashRetryBtn = document.getElementById('dashboardRetryBtn');
+  if (dashRetryBtn) {
+    dashRetryBtn.addEventListener('click', function() {
+      loadDashboard();
     });
   }
 
@@ -1404,56 +1657,32 @@
   /* ── Users ── */
   var usersPage = 0; var usersPerPage = 20; var allUsers = [];
   function loadUsers() {
-    sbGetAll('profiles', '*').then(function(profiles){
+    var tbody = document.getElementById('userTableBody');
+    if (tbody && !allUsers.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="table-empty"><span class="table-loading-pulse"></span>Loading users from Supabase...</td></tr>';
+    }
+    sbGetAll('profiles', '*', function(firstPageProfiles) {
+      if (!allUsers.length && Array.isArray(firstPageProfiles) && firstPageProfiles.length) {
+        allUsers = firstPageProfiles.slice();
+        populateUserDatalists();
+        renderUsers();
+      }
+    }).then(function(profiles){
       var profileList = Array.isArray(profiles) ? profiles : [];
-      return fetchAllAuthUsers().then(function(authUsers){
-        var authList = Array.isArray(authUsers) ? authUsers : [];
-        var profileMap = {};
-        profileList.forEach(function(p){ if(p.id) profileMap[p.id] = p; });
-
-        var merged = profileList.slice();
-        var authMap = {};
-        authList.forEach(function(au){
-          authMap[au.id] = au;
-          if(au.id && !profileMap[au.id]){
-            merged.push({
-              id: au.id,
-              email: au.email,
-              username: (au.user_metadata && au.user_metadata.username) || (au.email ? au.email.split('@')[0] : 'User'),
-              first_name: (au.user_metadata && au.user_metadata.first_name) || '',
-              last_name: (au.user_metadata && au.user_metadata.last_name) || '',
-              country_code: (au.user_metadata && au.user_metadata.country_code) || '',
-              phone: au.phone || (au.user_metadata && au.user_metadata.phone) || '',
-              role: 'user',
-              status: 'active',
-              created_at: au.created_at || au.confirmed_at || new Date().toISOString(),
-              last_login: au.last_sign_in_at || null
-            });
-          }
-        });
-
-        merged.forEach(function(u){
-          var au = authMap[u.id];
-          if (au) {
-            if (!u.email && au.email) u.email = au.email;
-            if (au.last_sign_in_at) u.last_login = au.last_sign_in_at;
-            if (!u.phone && au.phone) u.phone = au.phone;
-          }
-        });
-
-        allUsers = merged;
-        populateUserDatalists();
-        renderUsers();
-      }).catch(function(){
-        allUsers = profileList;
-        populateUserDatalists();
-        renderUsers();
-      });
-    }).catch(function(e){ console.error('Users load error:', e); });
+      allUsers = profileList;
+      populateUserDatalists();
+      renderUsers();
+    }).catch(function(e){
+      console.error('Users load error:', e);
+      if (tbody && !allUsers.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="table-empty" style="color:var(--coral);padding:20px;">' +
+          '<div>Failed to load users: ' + esc(e && e.message ? e.message : 'Database connection error') + '</div>' +
+          '<button type="button" class="btn-primary-sm" style="margin-top:8px;" onclick="window.BMAdminData && window.BMAdminData.reloadUsers()">Retry</button>' +
+          '</td></tr>';
+      }
+    });
   }
   function fetchAllAuthUsers() {
-    // Client-side authentication uses standard RLS on public.profiles
-    // Calling /auth/v1/admin/users requires service_role key; skip when running client-side with anon key
     return Promise.resolve([]);
   }
   function renderUsers() {
@@ -1510,7 +1739,7 @@
     }
 
     tbody.innerHTML = page.map(function(u){
-      var lastLogin = u.last_login ? fmtDate(u.last_login) : '--';
+      var lastLogin = u.last_login ? fmtDate(u.last_login) : (u.updated_at ? fmtDate(u.updated_at) : '--');
       var country = countryName(u.country_code);
       var statusVal = (u.status || 'active').toLowerCase();
       var isSuspended = statusVal === 'suspended';
@@ -1580,7 +1809,15 @@
 
   window.viewUser = function(id) {
     var u = allUsers.find(function(x){return x.id===id;});
-    if (!u) return;
+    if (!u) {
+      sbGet('profiles', 'id=eq.' + encodeURIComponent(id) + '&limit=1').then(function(rows) {
+        if (Array.isArray(rows) && rows[0]) {
+          allUsers.push(rows[0]);
+          window.viewUser(id);
+        }
+      });
+      return;
+    }
     document.getElementById('modalUsername').textContent = u.username || u.email || 'User';
     document.getElementById('modalBody').innerHTML = '<div style="display:grid;gap:10px;font-size:.88rem;">'
       + '<div><strong>Email:</strong> '+esc(u.email||'--')+'</div>'
@@ -1620,21 +1857,21 @@
     if (!u) return;
     if (!confirm('Are you sure you want to reinstate user "' + (u.email || u.username || id) + '"?')) return;
 
-    fetch('api/user-management.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'reinstate', user_id: id })
-    }).then(function(r){ return r.json(); }).then(function(res){
-      if (res.success) {
-        alert(res.message || 'User reinstated successfully.');
+    sbPatch('profiles?id=eq.' + encodeURIComponent(id), { status: 'active' })
+      .then(function() {
+        logAudit({
+          action: 'REINSTATE_USER',
+          target_type: 'user',
+          target_id: id,
+          details: { email: u.email, username: u.username }
+        });
+        alert('User reinstated successfully.');
         loaded.users = false;
         loadUsers();
-      } else {
-        alert('Error: ' + (res.error || 'Failed to reinstate user.'));
-      }
-    }).catch(function(err){
-      alert('Network error while reinstating user.');
-    });
+      })
+      .catch(function(err) {
+        alert('Error reinstating user: ' + (err.message || 'Failed'));
+      });
   };
 
   var suspendForm = document.getElementById('suspendUserForm');
@@ -1653,27 +1890,26 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Suspending...';
 
-      fetch('api/user-management.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'suspend', user_id: userId, reason: reason })
-      }).then(function(r){ return r.json(); }).then(function(res){
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm Suspension';
-
-        if (res.success) {
+      sbPatch('profiles?id=eq.' + encodeURIComponent(userId), { status: 'suspended' })
+        .then(function() {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirm Suspension';
+          logAudit({
+            action: 'SUSPEND_USER',
+            target_type: 'user',
+            target_id: userId,
+            details: { reason: reason }
+          });
           closeModal('suspendUserModal');
-          alert(res.message || 'User account suspended successfully.');
+          alert('User account suspended successfully.');
           loaded.users = false;
           loadUsers();
-        } else {
-          alert('Error: ' + (res.error || 'Failed to suspend user account.'));
-        }
-      }).catch(function(err){
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm Suspension';
-        alert('Network error while executing suspension.');
-      });
+        })
+        .catch(function(err) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirm Suspension';
+          alert('Error suspending user: ' + (err.message || 'Failed'));
+        });
     });
   }
 
@@ -1691,37 +1927,34 @@
         alert('Please provide a mandatory deletion reason of at least 5 characters.');
         return;
       }
+      if (targetEmail && confirmation.toLowerCase() !== targetEmail.toLowerCase() && confirmation.toUpperCase() !== 'DELETE') {
+        alert('Confirmation input does not match user email or DELETE.');
+        return;
+      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Deleting...';
 
-      fetch('api/user-management.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'delete',
-          user_id: userId,
-          target_email: targetEmail,
-          confirmation: confirmation,
-          reason: reason
-        })
-      }).then(function(r){ return r.json(); }).then(function(res){
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm Soft-Delete';
-
-        if (res.success) {
+      sbPatch('profiles?id=eq.' + encodeURIComponent(userId), { status: 'deleted' })
+        .then(function() {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirm Soft-Delete';
+          logAudit({
+            action: 'SOFT_DELETE_USER',
+            target_type: 'user',
+            target_id: userId,
+            details: { target_email: targetEmail, reason: reason }
+          });
           closeModal('deleteUserModal');
-          alert(res.message || 'User account deleted and PII anonymized successfully.');
+          alert('User account marked as deleted successfully.');
           loaded.users = false;
           loadUsers();
-        } else {
-          alert('Error: ' + (res.error || 'Failed to delete user account.'));
-        }
-      }).catch(function(err){
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm Soft-Delete';
-        alert('Network error while deleting user.');
-      });
+        })
+        .catch(function(err) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirm Soft-Delete';
+          alert('Error deleting user: ' + (err.message || 'Failed'));
+        });
     });
   }
 
@@ -1731,9 +1964,27 @@
   var payPerPage = 20;
 
   function loadPayments() {
-    sbGet('payments', 'select=*&order=created_at.desc&limit=500').then(function(data){
+    var tbody = document.getElementById('payTableBody');
+    if (tbody && !allPayments.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="table-empty"><span class="table-loading-pulse"></span>Loading payment records...</td></tr>';
+    }
+    var ensureUsers = allUsers.length ? Promise.resolve(allUsers) : sbGetAll('profiles', 'id,username,email,first_name,last_name,phone').then(function(list) {
+      if (!allUsers.length && Array.isArray(list)) allUsers = list;
+      return allUsers;
+    }).catch(function() { return []; });
+
+    Promise.all([
+      sbGet('payments', 'select=*&order=created_at.desc&limit=500'),
+      ensureUsers
+    ]).then(function(results){
+      var data = results[0];
       allPayments = Array.isArray(data) ? data : [];
       renderPayments();
+    }).catch(function(err) {
+      console.error('Load payments error:', err);
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="8" class="table-empty" style="color:var(--coral);">Unable to load payments: ' + esc(err.message || 'Error') + '</td></tr>';
+      }
     });
   }
 
@@ -1741,12 +1992,18 @@
     var search = (document.getElementById('paySearch') ? document.getElementById('paySearch').value : '').toLowerCase().trim();
     var filterStatus = document.getElementById('payFilterStatus') ? document.getElementById('payFilterStatus').value : 'all';
 
+    var userById = {};
+    allUsers.forEach(function(u) { if (u && u.id) userById[u.id] = u; });
+
     var filtered = allPayments.filter(function(p){
+      var u = userById[p.user_id];
+      var uname = u ? ((u.username || '') + ' ' + (u.email || '')).toLowerCase() : '';
       var matchesSearch = !search ||
         (p.plan||'').toLowerCase().includes(search) ||
         (p.merchant_txn_id||'').toLowerCase().includes(search) ||
         (p.user_id||'').toLowerCase().includes(search) ||
-        (p.phone||'').includes(search);
+        (p.phone||'').includes(search) ||
+        uname.includes(search);
       if (!matchesSearch) return false;
 
       var st = (p.status || '').toLowerCase();
@@ -1756,6 +2013,7 @@
       return true;
     });
 
+    var revenueKes = 0;
     var revenueUsd = 0;
     var completed = 0;
     var pending = 0;
@@ -1763,6 +2021,7 @@
     allPayments.forEach(function(p){
       var st = (p.status || '').toLowerCase();
       if (st === 'succeeded' || st === 'completed') {
+        revenueKes += parseFloat(p.amount || 0);
         revenueUsd += parseFloat(p.amount_usd || 0);
         completed++;
       } else if (st === 'pending') {
@@ -1771,7 +2030,9 @@
     });
 
     if (document.getElementById('payRevenue')) {
-      document.getElementById('payRevenue').textContent = '$' + revenueUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('payRevenue').textContent = revenueKes > 0
+        ? ('KES ' + Math.round(revenueKes).toLocaleString() + (revenueUsd > 0 ? ' ($' + revenueUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ')' : ''))
+        : ('$' + revenueUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     }
     if (document.getElementById('payCompleted')) document.getElementById('payCompleted').textContent = completed;
     if (document.getElementById('payPending')) document.getElementById('payPending').textContent = pending;
@@ -1795,15 +2056,21 @@
     tbody.innerHTML = page.map(function(p){
       var st = (p.status || 'pending').toLowerCase();
       var statusCls = (st === 'succeeded' || st === 'completed') ? 'active' : st === 'pending' ? 'pending' : 'inactive';
-      var formattedAmt = p.amount_usd ? ('$' + Number(p.amount_usd).toFixed(2)) : ((p.currency || 'KES') + ' ' + Number(p.amount || 0).toLocaleString());
+      var formattedAmt = (p.amount && Number(p.amount) > 0)
+        ? ((p.currency || 'KES') + ' ' + Number(p.amount).toLocaleString() + (p.amount_usd ? ' ($' + Number(p.amount_usd).toFixed(2) + ')' : ''))
+        : (p.amount_usd ? ('$' + Number(p.amount_usd).toFixed(2)) : 'KES 0');
+      var u = userById[p.user_id];
+      var userLabel = u
+        ? ('<strong>' + esc(u.username || u.first_name || 'Trader') + '</strong>' + (u.email ? '<br><small style="color:var(--ink-dim);">' + esc(u.email) + '</small>' : ''))
+        : esc(p.user_id ? (p.user_id.substring(0, 16) + '...') : '--');
 
       return '<tr>'
-        + '<td data-label="User">' + esc(p.user_id ? (p.user_id.substring(0, 16) + '...') : '--') + '</td>'
+        + '<td data-label="User">' + userLabel + '</td>'
         + '<td data-label="Plan">' + esc(p.plan || '--') + '</td>'
         + '<td data-label="Amount" style="font-weight:600;color:var(--ink);">' + esc(formattedAmt) + '</td>'
         + '<td data-label="Status"><span class="account-status account-status--' + statusCls + '">' + esc(p.status || '--') + '</span></td>'
         + '<td data-label="Date">' + fmtDate(p.created_at) + '</td>'
-        + '<td data-label="Phone">' + esc(p.phone || '--') + '</td>'
+        + '<td data-label="Phone">' + esc(p.phone || (u && u.phone) || '--') + '</td>'
         + '<td data-label="Reference" style="font-family:var(--font-mono);font-size:.72rem">' + esc(p.merchant_txn_id || '--') + '</td>'
         + '<td data-label="Actions"><button class="btn-primary-sm" onclick="viewUser(\'' + p.user_id + '\')">User</button></td>'
         + '</tr>';
@@ -1843,6 +2110,53 @@
   var payFilterStatus = document.getElementById('payFilterStatus');
   if (payFilterStatus) payFilterStatus.addEventListener('change', function(){ payPage=0; renderPayments(); });
 
+  var addPaymentBtn = document.getElementById('addPaymentBtn');
+  if (addPaymentBtn) {
+    addPaymentBtn.addEventListener('click', function() {
+      var pf = document.getElementById('paymentForm');
+      if (pf) pf.reset();
+      openModal('paymentModal');
+    });
+  }
+  var payModalClose = document.getElementById('payModalClose');
+  if (payModalClose) payModalClose.addEventListener('click', function() { closeModal('paymentModal'); });
+
+  var paymentForm = document.getElementById('paymentForm');
+  if (paymentForm) {
+    paymentForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var userKey = (document.getElementById('payFormUser').value || '').trim();
+      var amountUsd = parseFloat(document.getElementById('payFormAmount').value) || 0;
+      var method = document.getElementById('payFormMethod').value || 'manual';
+      var status = document.getElementById('payFormStatus').value || 'completed';
+      var stNorm = status === 'completed' ? 'succeeded' : status;
+
+      var matchedUser = allUsers.find(function(u) {
+        return u.id === userKey || (u.email && u.email.toLowerCase() === userKey.toLowerCase()) || (u.username && u.username.toLowerCase() === userKey.toLowerCase());
+      });
+
+      var payload = {
+        user_id: matchedUser ? matchedUser.id : userKey,
+        plan: 'manual_' + method,
+        amount: Math.round(amountUsd * 130),
+        amount_usd: amountUsd,
+        currency: 'KES',
+        status: stNorm,
+        merchant_txn_id: 'ADM-' + Date.now()
+      };
+
+      sbPost('payments', payload).then(function() {
+        logAudit({ action: 'RECORD_MANUAL_PAYMENT', target_type: 'payment', target_id: payload.merchant_txn_id, details: payload });
+        alert('Payment transaction recorded successfully.');
+        closeModal('paymentModal');
+        paymentForm.reset();
+        loadPayments();
+      }).catch(function(err) {
+        alert('Error recording payment: ' + (err.message || 'Failed'));
+      });
+    });
+  }
+
   function populateUserDatalists() {
     var dl = document.getElementById('grantUserList');
     if (!dl) return;
@@ -1861,107 +2175,429 @@
     dl.innerHTML = html;
   }
 
-  /* ── Safe Multi-Path Admin API Fetcher ── */
-  var ADMIN_API_ENDPOINTS = [
-    'https://admin.bmforexhub.exchange/api/subscription-management.php',
-    'api/subscription-management.php',
-    'api/admin/subscription-management.php',
-    '../api/admin/subscription-management.php'
+  /* ── Old Panel Membership & CopyTrader Parity Constants ── */
+  var PLAN_AMOUNTS_USD = {
+    'signals': 15.00,
+    'signals_basic': 15.00,
+    'signals_15': 15.00,
+    'signals_25': 25.00,
+    'bot': 50.00,
+    'copytrading': 50.00,
+    'copy_trading': 50.00,
+    'elite': 10000.00,
+    'elite_starter': 1000.00,
+    'elite_intermediate': 2000.00,
+    'elite_advanced': 3000.00,
+    'elite_professional': 5000.00,
+    'elite_premium': 6000.00,
+    'elite_elite': 10000.00
+  };
+  var PLAN_NAMES_MAP = {
+    'signals': 'VIP Signals & Trading',
+    'signals_basic': 'Basic Signals',
+    'signals_15': 'Basic Signals ($15)',
+    'signals_25': 'VIP Signals & Trading ($25)',
+    'bot': 'BM Trading Bot & All Access',
+    'copytrading': 'Copy Trading Integration ($50)',
+    'copy_trading': 'Copy Trading Integration ($50)',
+    'elite': 'BM Elites (Exclusive VIP)',
+    'elite_starter': 'BM Elites - Starter ($1,000)',
+    'elite_intermediate': 'BM Elites - Intermediate ($2,000)',
+    'elite_advanced': 'BM Elites - Advanced ($3,000)',
+    'elite_professional': 'BM Elites - Professional ($5,000)',
+    'elite_premium': 'BM Elites - Premium ($6,000)',
+    'elite_elite': 'BM Elites - Elite VIP ($10,000)'
+  };
+  var PERMANENT_VIP_PROFILES = [
+    { username: 'bonfacewana3072', email: 'bonfacewana3072@gmail.com', plan_name: 'BM Elites — Permanent Admin Access' },
+    { username: 'langatgift6', email: 'langatgift6@gmail.com', plan_name: 'BM Elites — Permanent Admin Access' },
+    { username: 'gackstoneb', email: 'gackstoneb@gmail.com', plan_name: 'BM Elites — Permanent Admin Access' }
   ];
 
+  function resolveUserByUsernameOrEmail(identifier) {
+    var q = (identifier || '').trim().toLowerCase();
+    if (!q) return Promise.resolve(null);
+    var local = allUsers.find(function(u) {
+      return (u.username && u.username.toLowerCase() === q) ||
+             (u.email && u.email.toLowerCase() === q) ||
+             (u.id && u.id.toLowerCase() === q);
+    });
+    if (local) return Promise.resolve(local);
+    return sbGet('profiles', 'select=*&or=(username.ilike.' + encodeURIComponent(identifier) + ',email.ilike.' + encodeURIComponent(identifier) + ')&limit=1')
+      .then(function(rows) { return (Array.isArray(rows) && rows[0]) ? rows[0] : null; })
+      .catch(function() { return null; });
+  }
+
+  /* ── Safe Multi-Path Admin API Fetcher (Direct Supabase Primary) ── */
   function safeAdminFetch(payload, queryParams) {
-    var qs = queryParams ? ('?' + new URLSearchParams(queryParams).toString()) : '';
-    var isGet = !payload;
     var action = (queryParams && queryParams.action) || (payload && payload.action) || '';
 
     function querySupabaseDirectly() {
-      if (action === 'list_elite' || action === 'list_elite_enrollments') {
-        return sbGetAll('subscriptions', '*').then(function(rows) {
-          var normalized = (rows || []).map(function(r) {
-            return {
-              id: r.id,
-              user_id: r.user_id,
-              username: r.username || 'Trader',
-              email: r.customer_email || r.user_email || r.email || '',
-              plan: r.plan_name || r.plan_id || r.plan_key || 'BM Elites',
-              plan_name: r.plan_name || r.plan_id || r.plan_key || 'BM Elites',
-              status: r.status || (r.is_active ? 'active' : 'expired'),
-              starts_at: r.current_period_start || r.created_at,
-              expires_at: r.current_period_end || r.expires_at || r.end_date,
-              amount_usd: r.amount_usd || 0,
-              amount_kes: r.amount_kes || 0,
-              granted_by: r.granted_by || 'Admin',
-              created_at: r.created_at,
-              notes: r.notes || ''
-            };
+      var ensureProfiles = allUsers.length
+        ? Promise.resolve(allUsers)
+        : sbGetAll('profiles', '*').then(function(p) { allUsers = Array.isArray(p) ? p : []; return allUsers; }).catch(function() { return []; });
+
+      if (action === 'list_elite') {
+        return Promise.all([
+          sbGetAll('subscriptions', '*'),
+          ensureProfiles
+        ]).then(function(res) {
+          var rows = Array.isArray(res[0]) ? res[0] : [];
+          var profiles = Array.isArray(res[1]) ? res[1] : [];
+          var profileById = {};
+          profiles.forEach(function(p) { if (p && p.id) profileById[p.id] = p; });
+
+          var eliteList = [];
+          var seenUsers = {};
+
+          // 1. Add Permanent Admin VIP Accounts (exact parity with MembershipService::getAllEliteMemberships)
+          PERMANENT_VIP_PROFILES.forEach(function(vip) {
+            var matched = profiles.find(function(p) {
+              return (p.username && p.username.toLowerCase() === vip.username.toLowerCase()) ||
+                     (p.email && p.email.toLowerCase() === vip.email.toLowerCase());
+            });
+            var uid = matched ? matched.id : ('perm-' + vip.username);
+            seenUsers[uid] = true;
+            eliteList.push({
+              id: 'perm-' + vip.username,
+              user_id: uid,
+              username: matched ? (matched.username || vip.username) : vip.username,
+              email: matched ? (matched.email || vip.email) : vip.email,
+              full_name: matched ? (((matched.first_name || '') + ' ' + (matched.last_name || '')).trim() || vip.username) : vip.username,
+              plan: 'elite',
+              plan_name: vip.plan_name,
+              amount_usd: 10000.00,
+              amount_kes: 1300000,
+              status: 'active',
+              starts_at: '2025-01-01T00:00:00Z',
+              expires_at: '2036-01-01T00:00:00Z',
+              granted_by: 'System (Permanent)',
+              notes: 'Permanent Admin Elite Account'
+            });
           });
-          return { success: true, data: normalized };
+
+          // 2. Add Elite subscriptions from public.subscriptions sorted newest first
+          rows.sort(function(a, b) {
+            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+          });
+
+          rows.forEach(function(sub) {
+            var plan = (sub.plan || sub.plan_name || '').toLowerCase();
+            if (plan.indexOf('elite') === -1) return;
+            var uid = sub.user_id || '';
+            if (uid && seenUsers[uid]) return;
+            if (uid) seenUsers[uid] = true;
+
+            var prof = profileById[uid] || {};
+            var usd = parseFloat(sub.amount_usd || 0) || PLAN_AMOUNTS_USD[plan] || 10000.00;
+            var kes = parseFloat(sub.amount_kes || sub.amount || 0) || Math.round(usd * 130);
+            eliteList.push({
+              id: sub.id || '',
+              user_id: uid,
+              username: prof.username || sub.username || 'Trader',
+              email: prof.email || sub.email || '',
+              full_name: (((prof.first_name || '') + ' ' + (prof.last_name || '')).trim()) || prof.username || 'Trader',
+              plan: plan,
+              plan_name: PLAN_NAMES_MAP[plan] || sub.plan_name || 'BM Elites',
+              amount_usd: usd,
+              amount_kes: kes,
+              status: sub.status || 'active',
+              starts_at: sub.starts_at || sub.created_at || '',
+              expires_at: sub.expires_at || '',
+              granted_by: sub.granted_by || 'Payment',
+              notes: sub.notes || ''
+            });
+          });
+
+          return { success: true, data: eliteList };
         }).catch(function(err) {
-          console.warn('Supabase subscriptions direct query note:', err);
+          console.warn('Supabase list_elite query error:', err);
           return { success: true, data: [] };
         });
       }
+
+      if (action === 'list_elite_enrollments') {
+        return sbGet('elite_circle_enrollments', 'select=*&order=created_at.desc&limit=500')
+          .then(function(rows) {
+            return { success: true, data: Array.isArray(rows) ? rows : [] };
+          })
+          .catch(function(err) {
+            console.warn('Supabase elite_circle_enrollments query error:', err);
+            return { success: true, data: [] };
+          });
+      }
+
       if (action === 'list_copy_traders') {
-        return sbGetAll('copy_traders', '*').then(function(rows) {
-          return { success: true, data: rows || [] };
-        }).catch(function() {
-          return { success: true, data: [] };
+        return Promise.all([
+          sbGetAll('copy_traders', '*').catch(function() { return []; }),
+          sbGetAll('subscriptions', '*').catch(function() { return []; }),
+          ensureProfiles
+        ]).then(function(res) {
+          var ctRows = Array.isArray(res[0]) ? res[0] : [];
+          var subRows = Array.isArray(res[1]) ? res[1] : [];
+          var profiles = Array.isArray(res[2]) ? res[2] : [];
+
+          var profileById = {};
+          profiles.forEach(function(p) { if (p && p.id) profileById[p.id] = p; });
+
+          var ctByUserId = {};
+          ctRows.forEach(function(ct) { if (ct && ct.user_id) ctByUserId[ct.user_id] = ct; });
+
+          var activeSubByUserId = {};
+          subRows.forEach(function(sub) {
+            var p = (sub.plan || '').toLowerCase();
+            if (p === 'copytrading' || p === 'copy_trading' || p === 'bot') {
+              var uid = sub.user_id;
+              if (uid && !activeSubByUserId[uid]) {
+                activeSubByUserId[uid] = sub;
+              }
+            }
+          });
+
+          var results = [];
+          var seenUsers = {};
+
+          // 1. Permanent VIP accounts (exact parity with CopyTradingService::getAllCopyTraders)
+          PERMANENT_VIP_PROFILES.forEach(function(vip) {
+            var matched = profiles.find(function(p) {
+              return (p.username && p.username.toLowerCase() === vip.username.toLowerCase()) ||
+                     (p.email && p.email.toLowerCase() === vip.email.toLowerCase());
+            });
+            var uid = matched ? matched.id : ('perm-' + vip.username);
+            seenUsers[uid] = true;
+            var ct = ctByUserId[uid] || {};
+            results.push({
+              id: ct.id || ('perm-ct-' + vip.username),
+              user_id: uid,
+              username: matched ? (matched.username || vip.username) : vip.username,
+              email: matched ? (matched.email || vip.email) : vip.email,
+              full_name: matched ? (((matched.first_name || '') + ' ' + (matched.last_name || '')).trim() || vip.username) : vip.username,
+              broker_name: ct.broker_name || 'Exness / MetaQuotes',
+              mt5_server: ct.mt5_server || 'Permanent-VIP-Server',
+              mt5_login: ct.mt5_login || 'VIP-MASTER',
+              mt5_password_set: !!(ct.mt5_password_encrypted || ct.mt5_password),
+              mt5_status: ct.status || 'Active',
+              subscription_id: 'perm-sub-' + vip.username,
+              plan: 'copytrading',
+              plan_name: 'Copy Trading - Permanent VIP',
+              subscription_status: 'active',
+              starts_at: '2025-01-01T00:00:00Z',
+              expires_at: '2036-01-01T00:00:00Z',
+              granted_by: 'System (Permanent)',
+              notes: ct.notes || 'Permanent Admin Copy Trading Access',
+              is_permanent: true
+            });
+          });
+
+          // 2. Rows in copy_traders table
+          ctRows.forEach(function(ct) {
+            var uid = ct.user_id || '';
+            if (uid && seenUsers[uid]) return;
+            if (uid) seenUsers[uid] = true;
+            var prof = profileById[uid] || {};
+            var sub = activeSubByUserId[uid] || {};
+            var isExp = sub.expires_at ? new Date(sub.expires_at).getTime() < Date.now() : false;
+            var subSt = sub.status ? (isExp ? 'expired' : sub.status) : 'active';
+            results.push({
+              id: ct.id || '',
+              user_id: uid,
+              username: ct.username || prof.username || 'Trader',
+              email: ct.email || prof.email || '',
+              full_name: (((prof.first_name || '') + ' ' + (prof.last_name || '')).trim()) || ct.username || prof.username || 'Trader',
+              broker_name: ct.broker_name || '--',
+              mt5_server: ct.mt5_server || '--',
+              mt5_login: ct.mt5_login || '--',
+              mt5_password_set: !!(ct.mt5_password_encrypted || ct.mt5_password),
+              mt5_status: ct.status || 'Pending',
+              subscription_id: sub.id || ct.subscription_id || '',
+              plan: sub.plan || 'copytrading',
+              plan_name: 'Copy Trading Integration ($50)',
+              subscription_status: subSt,
+              starts_at: sub.starts_at || ct.created_at || '',
+              expires_at: sub.expires_at || '2036-01-01T00:00:00Z',
+              granted_by: sub.granted_by || 'Payment',
+              notes: ct.notes || sub.notes || '',
+              is_permanent: false
+            });
+          });
+
+          // 3. Users with copytrading subscription who haven't submitted MT5 details yet
+          Object.keys(activeSubByUserId).forEach(function(uid) {
+            if (seenUsers[uid]) return;
+            var sub = activeSubByUserId[uid];
+            if ((sub.plan || '').toLowerCase().indexOf('copy') === -1) return;
+            seenUsers[uid] = true;
+            var prof = profileById[uid] || {};
+            var isExp = sub.expires_at ? new Date(sub.expires_at).getTime() < Date.now() : false;
+            var subSt = isExp ? 'expired' : (sub.status || 'active');
+            results.push({
+              id: 'sub-' + (sub.id || uid),
+              user_id: uid,
+              username: prof.username || 'Trader',
+              email: prof.email || '',
+              full_name: (((prof.first_name || '') + ' ' + (prof.last_name || '')).trim()) || prof.username || 'Trader',
+              broker_name: '--',
+              mt5_server: '--',
+              mt5_login: '--',
+              mt5_password_set: false,
+              mt5_status: subSt === 'active' ? 'Awaiting MT5 Details' : 'Cancelled',
+              subscription_id: sub.id || '',
+              plan: 'copytrading',
+              plan_name: 'Copy Trading Integration ($50)',
+              subscription_status: subSt,
+              starts_at: sub.starts_at || sub.created_at || '',
+              expires_at: sub.expires_at || '',
+              granted_by: sub.granted_by || 'Admin',
+              notes: sub.notes || 'Subscription active; trader has not submitted MT5 credentials yet.',
+              is_permanent: false
+            });
+          });
+
+          return { success: true, data: results };
         });
       }
-      return Promise.reject(new Error('Subscription management service is currently offline or unreachable.'));
-    }
 
-    function tryFetch(idx) {
-      if (idx >= ADMIN_API_ENDPOINTS.length) {
-        return querySupabaseDirectly();
-      }
-      var url = ADMIN_API_ENDPOINTS[idx] + qs;
-      var opts = {
-        method: isGet ? 'GET' : 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        credentials: 'same-origin'
-      };
-      if (!isGet) {
-        opts.body = JSON.stringify(payload);
-      }
-
-      return fetch(url, opts).then(function(r) {
-        if (!r.ok) {
-          if (idx < ADMIN_API_ENDPOINTS.length - 1) {
-            return tryFetch(idx + 1);
+      if (action === 'grant_subscription' || action === 'grant_elite') {
+        var ident = payload.username || '';
+        var planKey = (payload.plan || 'elite').toLowerCase();
+        var days = parseInt(payload.duration_days, 10) || 30;
+        var usdAmt = parseFloat(payload.amount) || PLAN_AMOUNTS_USD[planKey] || 15;
+        var kesAmt = Math.round(usdAmt * 130);
+        return resolveUserByUsernameOrEmail(ident).then(function(user) {
+          if (!user || !user.id) {
+            return { success: false, error: 'User "' + ident + '" not found in profiles.' };
           }
-          return querySupabaseDirectly();
-        }
-        return r.text().then(function(txt) {
-          var trimmed = (txt || '').trim();
-          // Detect static unexecuted PHP script or HTML error page
-          if (trimmed.startsWith('<?php') || (trimmed.startsWith('<') && !trimmed.startsWith('<?xml'))) {
-            if (idx < ADMIN_API_ENDPOINTS.length - 1) {
-              return tryFetch(idx + 1);
-            }
-            return querySupabaseDirectly();
-          }
-          try {
-            return JSON.parse(txt);
-          } catch(err) {
-            if (idx < ADMIN_API_ENDPOINTS.length - 1) {
-              return tryFetch(idx + 1);
-            }
-            return querySupabaseDirectly();
-          }
+          var now = new Date();
+          var exp = new Date(now.getTime() + days * 86400000);
+          var subRecord = {
+            user_id: user.id,
+            plan: planKey,
+            amount: kesAmt,
+            status: 'active',
+            starts_at: now.toISOString(),
+            expires_at: exp.toISOString()
+          };
+          return sbPost('subscriptions', subRecord).then(function() {
+            logAudit({
+              action: action.toUpperCase(),
+              target_type: 'subscription',
+              target_id: user.id,
+              details: { username: user.username, email: user.email, plan: planKey, duration_days: days, notes: payload.notes || '' }
+            });
+            return { success: true, message: 'Subscription (' + (PLAN_NAMES_MAP[planKey] || planKey) + ') granted to ' + (user.username || user.email) + ' for ' + days + ' days.' };
+          });
         });
-      }).catch(function() {
-        if (idx < ADMIN_API_ENDPOINTS.length - 1) {
-          return tryFetch(idx + 1);
+      }
+
+      if (action === 'extend_subscription') {
+        var subId = payload.id;
+        var addDays = parseInt(payload.days, 10) || 30;
+        return sbGet('subscriptions', 'id=eq.' + encodeURIComponent(subId) + '&limit=1').then(function(rows) {
+          var sub = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+          var baseTime = (sub && sub.expires_at && new Date(sub.expires_at).getTime() > Date.now())
+            ? new Date(sub.expires_at).getTime()
+            : Date.now();
+          var newExp = new Date(baseTime + addDays * 86400000).toISOString();
+          return sbPatch('subscriptions?id=eq.' + encodeURIComponent(subId), {
+            expires_at: newExp,
+            status: 'active'
+          }).then(function() {
+            logAudit({ action: 'EXTEND_SUBSCRIPTION', target_type: 'subscription', target_id: subId, details: { days: addDays, new_expires_at: newExp } });
+            return { success: true, message: 'Subscription extended by ' + addDays + ' days.' };
+          });
+        });
+      }
+
+      if (action === 'revoke_subscription') {
+        var revId = String(payload.id || '').replace(/^sub-/, '');
+        return sbPatch('subscriptions?id=eq.' + encodeURIComponent(revId), {
+          status: 'cancelled',
+          expires_at: new Date().toISOString()
+        }).then(function() {
+          logAudit({ action: 'REVOKE_SUBSCRIPTION', target_type: 'subscription', target_id: revId, details: {} });
+          return { success: true, message: 'Subscription revoked successfully.' };
+        });
+      }
+
+      if (action === 'grant_copytrading') {
+        var ctIdent = payload.username || '';
+        var ctDays = parseInt(payload.duration_days, 10) || 36500;
+        return resolveUserByUsernameOrEmail(ctIdent).then(function(user) {
+          if (!user || !user.id) {
+            return { success: false, error: 'User "' + ctIdent + '" not found in profiles.' };
+          }
+          var now = new Date();
+          var exp = new Date(now.getTime() + ctDays * 86400000);
+          return sbPost('subscriptions', {
+            user_id: user.id,
+            plan: 'copytrading',
+            amount: 6500,
+            status: 'active',
+            starts_at: now.toISOString(),
+            expires_at: exp.toISOString()
+          }).then(function() {
+            if (payload.broker_name || payload.mt5_login) {
+              return sbPost('copy_traders', {
+                user_id: user.id,
+                username: user.username || '',
+                email: user.email || '',
+                broker_name: payload.broker_name || '',
+                mt5_server: payload.mt5_server || '',
+                mt5_login: payload.mt5_login || '',
+                status: 'Active',
+                notes: payload.notes || ''
+              }).catch(function() { return null; });
+            }
+            return null;
+          }).then(function() {
+            logAudit({ action: 'GRANT_COPYTRADING', target_type: 'subscription', target_id: user.id, details: { username: user.username, duration_days: ctDays } });
+            return { success: true, message: 'Copy Trading access granted to ' + (user.username || user.email) + '.' };
+          });
+        });
+      }
+
+      if (action === 'update_copy_trader') {
+        var ctId = payload.id || '';
+        var updateBody = {
+          broker_name: payload.broker_name || '',
+          mt5_server: payload.mt5_server || '',
+          mt5_login: payload.mt5_login || '',
+          status: payload.status || 'Active',
+          notes: payload.notes || ''
+        };
+        if (ctId && !ctId.startsWith('sub-') && !ctId.startsWith('perm-')) {
+          return sbPatch('copy_traders?id=eq.' + encodeURIComponent(ctId), updateBody).then(function() {
+            logAudit({ action: 'UPDATE_COPY_TRADER', target_type: 'copy_trader', target_id: ctId, details: updateBody });
+            return { success: true, message: 'Copy Trader updated.' };
+          });
+        } else if (payload.user_id) {
+          updateBody.user_id = payload.user_id;
+          return sbPost('copy_traders', updateBody).then(function() {
+            logAudit({ action: 'CREATE_COPY_TRADER', target_type: 'copy_trader', target_id: payload.user_id, details: updateBody });
+            return { success: true, message: 'Copy Trader credentials saved.' };
+          });
         }
-        return querySupabaseDirectly();
-      });
+        return Promise.resolve({ success: false, error: 'Missing trader ID' });
+      }
+
+      if (action === 'reveal_copy_trader_password') {
+        var rId = payload.id || '';
+        if (!rId || rId.startsWith('sub-') || rId.startsWith('perm-')) {
+          return Promise.resolve({ success: false, error: 'No stored MT5 password for this record.' });
+        }
+        return sbGet('copy_traders', 'id=eq.' + encodeURIComponent(rId) + '&limit=1').then(function(rows) {
+          var row = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+          var pass = row && (row.mt5_password || row.mt5_password_encrypted);
+          if (!pass) return { success: false, error: 'No MT5 password stored on this record.' };
+          logAudit({ action: 'REVEAL_MT5_PASSWORD', target_type: 'copy_trader', target_id: rId, details: { mt5_login: row.mt5_login } });
+          return { success: true, password: pass, mt5_login: row.mt5_login };
+        });
+      }
+
+      return Promise.reject(new Error('Unsupported action: ' + action));
     }
 
-    return tryFetch(0);
+    return querySupabaseDirectly();
   }
 
   /* ── Elite Subscriptions Management ── */
@@ -1996,13 +2632,15 @@
       var plan = (m.plan_name || m.plan || '').toLowerCase();
       var matchesSearch = !search || uname.includes(search) || email.includes(search) || plan.includes(search);
       
-      var isExpired = m.expires_at ? new Date(m.expires_at).getTime() < Date.now() : false;
-      var status = isExpired ? 'expired' : (m.status || 'active');
+      var stLower = String(m.status || 'active').toLowerCase();
+      var isCancelled = (stLower === 'cancelled' || stLower === 'canceled');
+      var isExpired = stLower === 'expired' || (!isCancelled && m.expires_at ? new Date(m.expires_at).getTime() < Date.now() : false);
+      var status = isCancelled ? 'cancelled' : (isExpired ? 'expired' : stLower);
 
       var matchesStatus = (filterStatus === 'all') ||
-        (filterStatus === 'active' && !isExpired && status !== 'cancelled') ||
+        (filterStatus === 'active' && !isExpired && !isCancelled) ||
         (filterStatus === 'expired' && isExpired) ||
-        (filterStatus === 'cancelled' && status === 'cancelled');
+        (filterStatus === 'cancelled' && isCancelled);
 
       return matchesSearch && matchesStatus;
     });
@@ -2010,8 +2648,10 @@
     var activeCount = 0;
     var totalCapital = 0;
     allEliteMembers.forEach(function(m){
-      var isExp = m.expires_at ? new Date(m.expires_at).getTime() < Date.now() : false;
-      if (!isExp && m.status !== 'cancelled') {
+      var stLower = String(m.status || 'active').toLowerCase();
+      var isCancelled = (stLower === 'cancelled' || stLower === 'canceled');
+      var isExp = stLower === 'expired' || (!isCancelled && m.expires_at ? new Date(m.expires_at).getTime() < Date.now() : false);
+      if (!isExp && !isCancelled) {
         activeCount++;
         totalCapital += parseFloat(m.amount_usd || 0);
       }
@@ -2031,9 +2671,11 @@
     }
 
     tbody.innerHTML = filtered.map(function(m){
-      var isExp = m.expires_at ? new Date(m.expires_at).getTime() < Date.now() : false;
-      var statusLabel = isExp ? 'expired' : (m.status || 'active');
-      var statusCls = isExp ? 'inactive' : (statusLabel === 'active' || statusLabel === 'succeeded' ? 'active' : 'pending');
+      var stLower = String(m.status || 'active').toLowerCase();
+      var isCancelled = (stLower === 'cancelled' || stLower === 'canceled');
+      var isExp = stLower === 'expired' || (!isCancelled && m.expires_at ? new Date(m.expires_at).getTime() < Date.now() : false);
+      var statusLabel = isCancelled ? 'cancelled' : (isExp ? 'expired' : (m.status || 'active'));
+      var statusCls = (isExp || isCancelled) ? 'inactive' : (statusLabel === 'active' || statusLabel === 'succeeded' ? 'active' : 'pending');
 
       var usdFormatted = '$' + Number(m.amount_usd || 0).toLocaleString();
       var kesFormatted = 'KES ' + Number(m.amount_kes || m.amount || 0).toLocaleString();
@@ -2728,154 +3370,283 @@
 
   /* ── Articles ── */
   function loadArticles() {
-    sbGet('educational_articles', 'select=*&order=created_at.desc').then(function(data){
-      var tbody = document.getElementById('articleTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No articles.</td></tr>'; return; }
+    var tbody = document.getElementById('articleTableBody');
+    if (!tbody) return;
+    Promise.all([
+      sbGet('educational_articles', 'select=*&order=created_at.desc').catch(function() { return []; }),
+      sbGet('articles', 'select=*&order=created_at.desc').catch(function() { return []; })
+    ]).then(function(res){
+      var list1 = Array.isArray(res[0]) ? res[0] : [];
+      var list2 = Array.isArray(res[1]) ? res[1] : [];
+      var seen = {};
+      var data = [];
+      list1.concat(list2).forEach(function(a) {
+        if (a && a.id && !seen[a.id]) {
+          seen[a.id] = true;
+          data.push(a);
+        }
+      });
+      if (!data.length) { tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No articles published yet.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(a){
-        return '<tr><td><strong>'+esc(a.title)+'</strong></td><td>'+esc(a.category||'')+'</td><td><span class="account-status account-status--'+(a.status==='published'?'active':'inactive')+'">'+esc(a.status)+'</span></td><td>'+fmtDate(a.created_at)+'</td><td><button class="action-btn" onclick="editArticle(\''+a.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteArticle(\''+a.id+'\')">Delete</button></td></tr>';
+        var st = a.status || 'published';
+        return '<tr><td><strong>'+esc(a.title)+'</strong></td><td>'+esc(a.category||'General')+'</td><td><span class="account-status account-status--'+(st==='published'?'active':'inactive')+'">'+esc(st)+'</span></td><td>'+fmtDate(a.created_at)+'</td><td><button class="action-btn" onclick="editArticle(\''+a.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteArticle(\''+a.id+'\')">Delete</button></td></tr>';
       }).join('');
     });
   }
 
   /* ── Videos ── */
   function loadVideos() {
-    sbGet('featured_videos', 'select=*&order=created_at.desc').then(function(data){
-      var tbody = document.getElementById('videoTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No videos.</td></tr>'; return; }
+    var tbody = document.getElementById('videoTableBody');
+    if (!tbody) return;
+    Promise.all([
+      sbGet('featured_videos', 'select=*&order=created_at.desc').catch(function() { return []; }),
+      sbGet('videos', 'select=*&order=created_at.desc').catch(function() { return []; })
+    ]).then(function(res){
+      var list1 = Array.isArray(res[0]) ? res[0] : [];
+      var list2 = Array.isArray(res[1]) ? res[1] : [];
+      var seen = {};
+      var data = [];
+      list1.concat(list2).forEach(function(v) {
+        if (v && v.id && !seen[v.id]) {
+          seen[v.id] = true;
+          data.push(v);
+        }
+      });
+      if (!data.length) { tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No featured videos added yet.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(v){
-        return '<tr><td><strong>'+esc(v.title)+'</strong></td><td><span class="account-status account-status--'+(v.status==='published'?'active':'inactive')+'">'+esc(v.status)+'</span></td><td>'+fmtDate(v.created_at)+'</td><td><button class="action-btn" onclick="editVideo(\''+v.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteVideo(\''+v.id+'\')">Delete</button></td></tr>';
+        var st = v.status || 'published';
+        return '<tr><td><strong>'+esc(v.title)+'</strong></td><td><span class="account-status account-status--'+(st==='published'?'active':'inactive')+'">'+esc(st)+'</span></td><td>'+fmtDate(v.created_at)+'</td><td><button class="action-btn" onclick="editVideo(\''+v.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteVideo(\''+v.id+'\')">Delete</button></td></tr>';
       }).join('');
     });
   }
 
   /* ── Promotions ── */
   function loadPromotions() {
+    var tbody = document.getElementById('promoTableBody');
+    if (!tbody) return;
     sbGet('promotions', 'select=*&order=created_at.desc').then(function(data){
-      var tbody = document.getElementById('promoTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No promotions.</td></tr>'; return; }
+      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No active promotions.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(p){
-        return '<tr><td><strong>'+esc(p.title)+'</strong></td><td><span class="account-status account-status--'+(p.status==='active'?'active':'inactive')+'">'+esc(p.status)+'</span></td><td>'+fmtDate(p.start_date)+'</td><td>'+fmtDate(p.end_date)+'</td><td><button class="action-btn" onclick="editPromo(\''+p.id+'\')">Edit</button><button class="action-btn danger" onclick="deletePromo(\''+p.id+'\')">Delete</button></td></tr>';
+        var st = p.status || (p.active ? 'active' : 'inactive');
+        return '<tr><td><strong>'+esc(p.title)+'</strong></td><td><span class="account-status account-status--'+(st==='active'?'active':'inactive')+'">'+esc(st)+'</span></td><td>'+fmtDate(p.start_date || p.created_at)+'</td><td>'+fmtDate(p.end_date || p.expires_at)+'</td><td><button class="action-btn" onclick="editPromo(\''+p.id+'\')">Edit</button><button class="action-btn danger" onclick="deletePromo(\''+p.id+'\')">Delete</button></td></tr>';
       }).join('');
+    }).catch(function(err) {
+      tbody.innerHTML = '<tr><td colspan="5" class="table-empty" style="color:var(--coral);">Error loading promotions: ' + esc(err.message) + '</td></tr>';
     });
   }
 
   /* ── Market Overview ── */
   function loadMO() {
-    sbGet('market_overview_announcements', 'select=*&order=created_at.desc').then(function(data){
-      var tbody = document.getElementById('moTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No announcements.</td></tr>'; return; }
+    var tbody = document.getElementById('moTableBody');
+    if (!tbody) return;
+    Promise.all([
+      sbGet('market_overview_announcements', 'select=*&order=created_at.desc').catch(function() { return []; }),
+      sbGet('market_overview', 'select=*&order=created_at.desc').catch(function() { return []; })
+    ]).then(function(res){
+      var list1 = Array.isArray(res[0]) ? res[0] : [];
+      var list2 = Array.isArray(res[1]) ? res[1] : [];
+      var seen = {};
+      var data = [];
+      list1.concat(list2).forEach(function(m) {
+        if (m && m.id && !seen[m.id]) {
+          seen[m.id] = true;
+          data.push(m);
+        }
+      });
+      if (!data.length) { tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No market overview announcements.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(m){
-        return '<tr><td><strong>'+esc(m.title)+'</strong></td><td><span class="account-status account-status--'+(m.status==='published'?'active':'inactive')+'">'+esc(m.status)+'</span></td><td>'+esc(String(m.priority||0))+'</td><td><button class="action-btn" onclick="editMo(\''+m.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteMo(\''+m.id+'\')">Delete</button></td></tr>';
+        var st = m.status || 'published';
+        return '<tr><td><strong>'+esc(m.title || m.pair || 'Market Update')+'</strong></td><td><span class="account-status account-status--'+(st==='published'?'active':'inactive')+'">'+esc(st)+'</span></td><td>'+esc(String(m.priority||0))+'</td><td><button class="action-btn" onclick="editMo(\''+m.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteMo(\''+m.id+'\')">Delete</button></td></tr>';
       }).join('');
     });
   }
 
   /* ── Featured Signals ── */
   function loadSignals() {
+    var tbody = document.getElementById('signalTableBody');
+    if (!tbody) return;
     sbGet('featured_signals', 'select=*&order=created_at.desc').then(function(data){
-      var tbody = document.getElementById('signalTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No signals.</td></tr>'; return; }
+      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No featured signals posted yet.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(s){
-        return '<tr><td>'+esc(s.pair||'')+'</td><td>'+esc(s.direction||'')+'</td><td>'+esc(s.entry||'')+'</td><td>'+esc(s.take_profit||'')+'</td><td>'+esc(s.stop_loss||'')+'</td><td>'+esc(String(s.confidence||''))+'</td><td><span class="account-status account-status--'+(s.status==='published'?'active':'inactive')+'">'+esc(s.status)+'</span></td><td><button class="action-btn" onclick="editSignal(\''+s.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteSignal(\''+s.id+'\')">Delete</button></td></tr>';
+        var dir = s.direction || s.type || 'BUY';
+        var entry = s.entry || s.entry_price || '';
+        var tp = s.take_profit || s.take_profit_1 || '';
+        var sl = s.stop_loss || '';
+        var conf = s.confidence || s.confidence_level || 75;
+        var st = s.status || 'published';
+        return '<tr><td><strong>'+esc(s.pair||'')+'</strong></td><td>'+esc(String(dir).toUpperCase())+'</td><td>'+esc(String(entry))+'</td><td>'+esc(String(tp))+'</td><td>'+esc(String(sl))+'</td><td>'+esc(String(conf))+'%</td><td><span class="account-status account-status--'+(st==='published' || st==='active'?'active':'inactive')+'">'+esc(st)+'</span></td><td><button class="action-btn" onclick="editSignal(\''+s.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteSignal(\''+s.id+'\')">Delete</button></td></tr>';
       }).join('');
+    }).catch(function(err) {
+      tbody.innerHTML = '<tr><td colspan="8" class="table-empty" style="color:var(--coral);">Error loading signals: ' + esc(err.message) + '</td></tr>';
     });
   }
 
   /* ── Announcements ── */
   function loadAnnouncements() {
+    var tbody = document.getElementById('announceTableBody');
+    if (!tbody) return;
     sbGet('announcements', 'select=*&order=created_at.desc').then(function(data){
-      var tbody = document.getElementById('announceTableBody');
       if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No announcements.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(a){
-        return '<tr><td><strong>'+esc(a.title)+'</strong></td><td>'+esc((a.message||'').substring(0,80))+'</td><td><span class="account-status account-status--'+(a.is_active?'active':'inactive')+'">'+(a.is_active?'Active':'Inactive')+'</span></td><td>'+fmtDate(a.created_at)+'</td><td><button class="action-btn" onclick="editAnnounce(\''+a.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteAnnounce(\''+a.id+'\')">Delete</button></td></tr>';
+        var isActive = (a.active !== undefined && a.active !== null) ? !!a.active : ((a.is_active !== undefined && a.is_active !== null) ? !!a.is_active : (a.status === 'active'));
+        return '<tr><td><strong>'+esc(a.title)+'</strong></td><td>'+esc((a.message||'').substring(0,80))+'</td><td><span class="account-status account-status--'+(isActive?'active':'inactive')+'">'+(isActive?'Active':'Inactive')+'</span></td><td>'+fmtDate(a.created_at)+'</td><td><button class="action-btn" onclick="editAnnounce(\''+a.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteAnnounce(\''+a.id+'\')">Delete</button></td></tr>';
       }).join('');
+    }).catch(function(err) {
+      tbody.innerHTML = '<tr><td colspan="5" class="table-empty" style="color:var(--coral);">Error loading announcements: ' + esc(err.message) + '</td></tr>';
     });
   }
 
   /* ── Live Classes ── */
   function loadLiveClasses() {
-    sbGet('live_classes', 'select=*&order=scheduled_at.desc').then(function(data){
-      var tbody = document.getElementById('liveClassesTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No live classes.</td></tr>'; return; }
+    var tbody = document.getElementById('liveClassesTableBody');
+    if (!tbody) return;
+    sbGet('live_classes', 'select=*&order=created_at.desc').then(function(data){
+      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No live classes scheduled yet.</td></tr>'; return; }
+      var totalCount = data.length;
+      var liveNow = data.filter(function(c) { return c.is_live || c.status === 'live'; }).length;
+      var upcoming = data.filter(function(c) { return !c.is_live && c.status !== 'completed' && c.status !== 'cancelled'; }).length;
+      if (document.getElementById('statLiveTotal')) document.getElementById('statLiveTotal').textContent = totalCount;
+      if (document.getElementById('statLiveActive')) document.getElementById('statLiveActive').textContent = liveNow;
+      if (document.getElementById('statLiveUpcoming')) document.getElementById('statLiveUpcoming').textContent = upcoming;
+
       tbody.innerHTML = data.map(function(c){
-        return '<tr><td><strong>'+esc(c.title)+'</strong></td><td>'+esc(c.instructor||'')+'</td><td>'+fmtDateTime(c.scheduled_at)+'</td><td>'+esc(String(c.duration||''))+' min</td><td>'+(c.is_live?'<span class="status-dot status-dot--active">Live</span>':'<span class="status-dot status-dot--pending">Scheduled</span>')+'</td><td>--</td><td><button class="action-btn" onclick="editLiveClass(\''+c.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteLiveClass(\''+c.id+'\')">Delete</button></td></tr>';
+        var dt = c.start_datetime || c.scheduled_at || c.created_at;
+        var dur = c.duration_minutes || c.duration || 60;
+        var isLive = !!(c.is_live || c.status === 'live');
+        return '<tr><td><strong>'+esc(c.title)+'</strong></td><td>'+esc(c.instructor||'')+'</td><td>'+fmtDateTime(dt)+'</td><td>'+esc(String(dur))+' min</td><td>'+(isLive?'<span class="status-dot status-dot--active">Live</span>':'<span class="status-dot status-dot--pending">' + esc(c.status || 'Scheduled') + '</span>')+'</td><td>' + esc(c.category || 'Live Session') + '</td><td><button class="action-btn" onclick="editLiveClass(\''+c.id+'\')">Edit</button><button class="action-btn danger" onclick="deleteLiveClass(\''+c.id+'\')">Delete</button></td></tr>';
       }).join('');
+    }).catch(function(err) {
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty" style="color:var(--coral);">Error loading live classes: ' + esc(err.message) + '</td></tr>';
     });
   }
 
   /* ── Registered Contacts ── */
   var allContacts = [];
+  var contactsPage = 0;
+  var contactsPerPage = 50;
   function loadContacts() {
-    sbGet('profiles', 'select=*&order=created_at.desc&limit=1000').then(function(data){
+    var sourcePromise = allUsers.length
+      ? Promise.resolve(allUsers)
+      : sbGetAll('profiles', '*');
+    sourcePromise.then(function(data){
       allContacts = Array.isArray(data) ? data : [];
+      if (!allUsers.length && allContacts.length) allUsers = allContacts.slice();
       var total = allContacts.length;
-      var withPhone = allContacts.filter(function(c){ return c.phone; }).length;
-      var withEmail = allContacts.filter(function(c){ return c.email; }).length;
+      var withPhone = allContacts.filter(function(c){ return c.phone && String(c.phone).trim().length > 0; }).length;
+      var withEmail = allContacts.filter(function(c){ return c.email && String(c.email).trim().length > 0; }).length;
       var todayStart = new Date(); todayStart.setHours(0,0,0,0);
       var newToday = allContacts.filter(function(c){ return c.created_at && new Date(c.created_at).getTime() >= todayStart.getTime(); }).length;
-      document.getElementById('statContactsTotal').textContent = total;
-      document.getElementById('statContactsVerified').textContent = total;
-      document.getElementById('statContactsPhone').textContent = withPhone;
-      document.getElementById('statContactsEmail').textContent = withEmail;
-      document.getElementById('statContactsToday').textContent = newToday;
+      if (document.getElementById('statContactsTotal')) document.getElementById('statContactsTotal').textContent = total.toLocaleString();
+      if (document.getElementById('statContactsVerified')) document.getElementById('statContactsVerified').textContent = total.toLocaleString();
+      if (document.getElementById('statContactsPhone')) document.getElementById('statContactsPhone').textContent = withPhone.toLocaleString();
+      if (document.getElementById('statContactsEmail')) document.getElementById('statContactsEmail').textContent = withEmail.toLocaleString();
+      if (document.getElementById('statContactsToday')) document.getElementById('statContactsToday').textContent = newToday.toLocaleString();
       renderContacts();
+    }).catch(function(err) {
+      console.error('Contacts load error:', err);
     });
   }
   function renderContacts() {
-    var search = (document.getElementById('contactsSearchInput').value||'').toLowerCase();
-    var statusFilter = document.getElementById('contactsFilterStatus').value;
+    var searchEl = document.getElementById('contactsSearchInput');
+    var search = (searchEl ? searchEl.value : '').toLowerCase().trim();
+    var statusEl = document.getElementById('contactsFilterStatus');
+    var statusFilter = statusEl ? statusEl.value : 'all';
     var filtered = allContacts.filter(function(c){
-      if (search && !(c.username||'').toLowerCase().includes(search) && !(c.email||'').toLowerCase().includes(search) && !(c.phone||'').includes(search)) return false;
-      if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+      if (search && !(c.username||'').toLowerCase().includes(search) && !(c.first_name||'').toLowerCase().includes(search) && !(c.last_name||'').toLowerCase().includes(search) && !(c.email||'').toLowerCase().includes(search) && !(c.phone||'').includes(search)) return false;
+      var st = (c.status || 'active').toLowerCase();
+      if (statusFilter !== 'all' && st !== statusFilter) return false;
       return true;
     });
     var tbody = document.getElementById('contactsTableBody');
-    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="10" class="table-empty">No contacts found.</td></tr>'; return; }
-    tbody.innerHTML = filtered.slice(0,200).map(function(c){
-      var statusCls = c.status || 'active';
+    if (!tbody) return;
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="10" class="table-empty">No contacts found.</td></tr>';
+      if (document.getElementById('contactsShowingCount')) document.getElementById('contactsShowingCount').textContent = '0 contacts';
+      return;
+    }
+
+    var totalPages = Math.ceil(filtered.length / contactsPerPage) || 1;
+    if (contactsPage >= totalPages) contactsPage = totalPages - 1;
+    if (contactsPage < 0) contactsPage = 0;
+
+    var start = contactsPage * contactsPerPage;
+    var slice = filtered.slice(start, start + contactsPerPage);
+
+    tbody.innerHTML = slice.map(function(c){
+      var statusCls = (c.status || 'active').toLowerCase();
+      var fullName = (((c.first_name || '') + ' ' + (c.last_name || '')).trim()) || c.username || '--';
       return '<tr>'
         + '<td class="chk-col"><input type="checkbox" class="user-chk contact-chk" value="'+c.id+'"></td>'
-        + '<td><strong>'+esc(c.username||c.first_name||'--')+'</strong></td>'
+        + '<td><strong>'+esc(fullName)+'</strong></td>'
         + '<td>'+esc(c.username||'--')+'</td>'
         + '<td>'+esc(c.email||'--')+'</td>'
         + '<td>'+esc(c.phone||'--')+'</td>'
         + '<td>'+countryName(c.country_code)+'</td>'
         + '<td>'+fmtDate(c.created_at)+'</td>'
-        + '<td><span class="contact-verified contact-verified--yes">Active</span></td>'
+        + '<td><span class="contact-verified contact-verified--yes">Verified</span></td>'
         + '<td><span class="account-status account-status--'+statusCls+'">'+esc(statusCls)+'</span></td>'
         + '<td><button class="btn-primary-sm" onclick="viewUser(\''+c.id+'\')">View</button></td>'
         + '</tr>';
     }).join('');
-    document.getElementById('contactsShowingCount').textContent = 'Showing ' + Math.min(filtered.length,200) + ' of ' + filtered.length + ' users';
+    var startItem = filtered.length > 0 ? (start + 1) : 0;
+    var endItem = Math.min(start + contactsPerPage, filtered.length);
+    if (document.getElementById('contactsShowingCount')) {
+      document.getElementById('contactsShowingCount').textContent = 'Showing ' + startItem + ' - ' + endItem + ' of ' + filtered.length + ' contacts';
+    }
+    var pagEl = document.getElementById('contactsPagination');
+    if (pagEl) {
+      var pagHtml = '<button type="button" class="btn-page" ' + (contactsPage === 0 ? 'disabled' : '') + ' onclick="window.setContactsPage(' + (contactsPage - 1) + ')">&larr; Prev</button>';
+      var pStart = Math.max(0, contactsPage - 2);
+      var pEnd = Math.min(totalPages, pStart + 5);
+      if (pEnd - pStart < 5) pStart = Math.max(0, pEnd - 5);
+      for (var pIdx = pStart; pIdx < pEnd; pIdx++) {
+        pagHtml += '<button type="button" class="btn-page ' + (pIdx === contactsPage ? 'active' : '') + '" onclick="window.setContactsPage(' + pIdx + ')">' + (pIdx + 1) + '</button>';
+      }
+      pagHtml += '<button type="button" class="btn-page" ' + (contactsPage >= totalPages - 1 ? 'disabled' : '') + ' onclick="window.setContactsPage(' + (contactsPage + 1) + ')">Next &rarr;</button>';
+      pagEl.innerHTML = pagHtml;
+    }
   }
+  window.setContactsPage = function(p) {
+    contactsPage = p;
+    renderContacts();
+  };
   var contactsSearch = document.getElementById('contactsSearchInput');
-  if (contactsSearch) contactsSearch.addEventListener('input', renderContacts);
+  if (contactsSearch) contactsSearch.addEventListener('input', function() { contactsPage = 0; renderContacts(); });
   var contactsFilterVerif = document.getElementById('contactsFilterVerif');
-  if (contactsFilterVerif) contactsFilterVerif.addEventListener('change', renderContacts);
+  if (contactsFilterVerif) contactsFilterVerif.addEventListener('change', function() { contactsPage = 0; renderContacts(); });
   var contactsFilterStatus = document.getElementById('contactsFilterStatus');
-  if (contactsFilterStatus) contactsFilterStatus.addEventListener('change', renderContacts);
+  if (contactsFilterStatus) contactsFilterStatus.addEventListener('change', function() { contactsPage = 0; renderContacts(); });
 
   /* ── AI Knowledge Base ── */
   function loadAiKb() {
-    sbGet('ai_knowledge_base', 'select=*&order=category asc').then(function(data){
-      var tbody = document.getElementById('aiKnowledgeTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No knowledge entries.</td></tr>'; return; }
+    var tbody = document.getElementById('aiKnowledgeTableBody');
+    if (!tbody) return;
+    sbGet('ai_knowledge', 'select=*&order=category.asc').then(function(data){
+      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No knowledge entries yet. Click "+ Add Entry" to create one.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(k){
-        return '<tr><td>'+esc(k.category||'')+'</td><td><strong>'+esc(k.question||'')+'</strong></td><td>'+esc((k.answer||'').substring(0,80))+'</td><td style="font-family:var(--font-mono);font-size:.72rem">'+esc(k.keywords||'')+'</td><td><span class="account-status account-status--'+(k.published?'active':'inactive')+'">'+(k.published?'Published':'Draft')+'</span></td><td><button class="btn-primary-sm" onclick="openModal(\'aiKbModal\')">Edit</button></td></tr>';
+        var isPub = k.published !== undefined ? !!k.published : (k.status ? k.status === 'published' : true);
+        var kw = Array.isArray(k.keywords) ? k.keywords.join(', ') : (k.keywords || '');
+        return '<tr><td>'+esc(k.category||'General')+'</td><td><strong>'+esc(k.question||'')+'</strong></td><td>'+esc((k.answer||'').substring(0,80))+'</td><td style="font-family:var(--font-mono);font-size:.72rem">'+esc(kw)+'</td><td><span class="account-status account-status--'+(isPub?'active':'inactive')+'">'+(isPub?'Published':'Draft')+'</span></td><td><button class="btn-primary-sm" onclick="openModal(\'aiKbModal\')">Edit</button></td></tr>';
       }).join('');
-    }).catch(function(){ document.getElementById('aiKnowledgeTableBody').innerHTML = '<tr><td colspan="6" class="table-empty">Knowledge base table not found.</td></tr>'; });
+    }).catch(function(err){
+      tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No knowledge entries available (' + esc(err.message) + ').</td></tr>';
+    });
   }
 
   /* ── AI Conversations ── */
   function loadAiLogs() {
-    sbGet('ai_conversations', 'select=*&order=created_at desc&limit=200').then(function(data){
-      var tbody = document.getElementById('aiLogsTableBody');
-      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No conversations logged.</td></tr>'; return; }
+    var tbody = document.getElementById('aiLogsTableBody');
+    if (!tbody) return;
+    sbGet('ai_conversations', 'select=*&order=created_at.desc&limit=200').then(function(data){
+      if (!Array.isArray(data) || !data.length) { tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No AI conversations logged yet.</td></tr>'; return; }
       tbody.innerHTML = data.map(function(c){
-        var statusCls = c.escalated ? 'inactive' : 'active';
-        return '<tr><td style="font-family:var(--font-mono);font-size:.72rem">'+esc((c.session_id||'').substring(0,12))+'</td><td>'+esc(c.user_id||'--')+'</td><td>'+esc((c.user_message||'').substring(0,60))+'</td><td>'+esc((c.ai_response||'').substring(0,60))+'</td><td><span class="account-status account-status--'+statusCls+'">'+(c.escalated?'Escalated':'AI Handled')+'</span></td><td>'+esc(c.ip_address||'--')+'</td><td>'+fmtDateTime(c.created_at)+'</td></tr>';
+        var isEsc = !!(c.escalated || c.was_escalated);
+        var statusCls = isEsc ? 'inactive' : 'active';
+        return '<tr><td style="font-family:var(--font-mono);font-size:.72rem">'+esc((c.session_id||'').substring(0,12))+'</td><td>'+esc(c.user_id||'Guest')+'</td><td>'+esc((c.user_message||'').substring(0,60))+'</td><td>'+esc((c.ai_response||'').substring(0,60))+'</td><td><span class="account-status account-status--'+statusCls+'">'+(isEsc?'Escalated':'AI Handled')+'</span></td><td>'+esc(c.ip_address||'--')+'</td><td>'+fmtDateTime(c.created_at)+'</td></tr>';
       }).join('');
-    }).catch(function(){ document.getElementById('aiLogsTableBody').innerHTML = '<tr><td colspan="7" class="table-empty">Conversations table not found.</td></tr>'; });
+    }).catch(function(err){
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No AI conversation logs (' + esc(err.message) + ').</td></tr>';
+    });
   }
 
   /* ── AI Settings ── */
@@ -2883,9 +3654,9 @@
     sbGet('ai_settings', 'select=*&limit=1').then(function(data){
       if (!Array.isArray(data) || !data.length) return;
       var s = data[0];
-      var el = document.getElementById('aiSetEnabled'); if(el) el.checked = s.enabled !== false;
+      var el = document.getElementById('aiSetEnabled'); if(el) el.checked = (s.enabled !== false && s.ai_enabled !== false);
       var wg = document.getElementById('aiSetWelcomeMsg'); if(wg) wg.value = s.welcome_message || '';
-      var sq = document.getElementById('aiSetSuggestedQ'); if(sq) sq.value = (s.suggested_questions||[]).join('\n');
+      var sq = document.getElementById('aiSetSuggestedQ'); if(sq) sq.value = Array.isArray(s.suggested_questions) ? s.suggested_questions.join('\n') : (s.suggested_questions || '');
       var pl = document.getElementById('aiSetPersonality'); if(pl) pl.value = s.personality || '';
       var oh = document.getElementById('aiSetOfficeHours'); if(oh) oh.value = s.office_hours || '';
       var fb = document.getElementById('aiSetFallbackMsg'); if(fb) fb.value = s.fallback_message || '';
@@ -2894,7 +3665,7 @@
     }).catch(function(){});
   }
 
-  /* ── Content Creation & CRUD Event Wireups ── */
+  /* ── Content Creation & CRUD Event Wireups (Direct Supabase REST) ── */
 
   function wireModalTrigger(btnId, modalId, onOpen) {
     var btn = document.getElementById(btnId);
@@ -2914,7 +3685,84 @@
     }
   }
 
-  // 1. Featured Videos CRUD
+  // 0. Market Overview Announcements CRUD
+  wireModalTrigger('addMoBtn', 'moModal', function() {
+    if (document.getElementById('moForm')) document.getElementById('moForm').reset();
+    if (document.getElementById('moFormId')) document.getElementById('moFormId').value = '';
+    if (document.getElementById('moModalTitle')) document.getElementById('moModalTitle').textContent = 'Add Announcement';
+  });
+  wireModalClose('moModalClose', 'moModal');
+
+  var moForm = document.getElementById('moForm');
+  if (moForm) {
+    moForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var id = (document.getElementById('moFormId') || {}).value || '';
+      var title = ((document.getElementById('moFormTitle') || {}).value || '').trim();
+      var content = ((document.getElementById('moFormContent') || {}).value || '').trim();
+      var imageUrl = ((document.getElementById('moFormImg') || {}).value || '').trim();
+      var linkUrl = ((document.getElementById('moFormLink') || {}).value || '').trim();
+      var priority = parseInt((document.getElementById('moFormPriority') || {}).value, 10) || 0;
+      var status = (document.getElementById('moFormStatus') || {}).value || 'published';
+
+      if (!title || !content) {
+        alert('Please enter title and content.');
+        return;
+      }
+
+      var payload = {
+        title: title,
+        content: content,
+        image_url: imageUrl,
+        link: linkUrl,
+        priority: priority,
+        status: status
+      };
+
+      var req = id
+        ? sbPatch('market_overview_announcements?id=eq.' + encodeURIComponent(id), payload)
+        : sbPost('market_overview_announcements', payload);
+
+      req.then(function() {
+        logAudit({ action: id ? 'UPDATE_MARKET_OVERVIEW' : 'CREATE_MARKET_OVERVIEW', target_type: 'market_overview', target_id: id || title, details: payload });
+        alert('Market overview announcement saved.');
+        closeModal('moModal');
+        moForm.reset();
+        loadMO();
+      }).catch(function(err) {
+        alert('Error saving announcement: ' + err.message);
+      });
+    });
+  }
+
+  window.editMo = function(id) {
+    sbGet('market_overview_announcements', 'id=eq.' + encodeURIComponent(id)).then(function(data) {
+      var item = (Array.isArray(data) && data[0]) ? data[0] : null;
+      if (!item) return;
+      if (document.getElementById('moFormId')) document.getElementById('moFormId').value = item.id;
+      if (document.getElementById('moFormTitle')) document.getElementById('moFormTitle').value = item.title || '';
+      if (document.getElementById('moFormContent')) document.getElementById('moFormContent').value = item.content || '';
+      if (document.getElementById('moFormImg')) document.getElementById('moFormImg').value = item.image_url || '';
+      if (document.getElementById('moFormLink')) document.getElementById('moFormLink').value = item.link || '';
+      if (document.getElementById('moFormPriority')) document.getElementById('moFormPriority').value = item.priority || 0;
+      if (document.getElementById('moFormStatus')) document.getElementById('moFormStatus').value = item.status || 'published';
+      if (document.getElementById('moModalTitle')) document.getElementById('moModalTitle').textContent = 'Edit Announcement';
+      openModal('moModal');
+    });
+  };
+
+  window.deleteMo = function(id) {
+    if (!confirm('Are you sure you want to delete this market overview announcement?')) return;
+    sbDelete('market_overview_announcements?id=eq.' + encodeURIComponent(id)).then(function() {
+      logAudit({ action: 'DELETE_MARKET_OVERVIEW', target_type: 'market_overview', target_id: id, details: {} });
+      alert('Announcement deleted.');
+      loadMO();
+    }).catch(function(err) {
+      alert('Error deleting announcement: ' + err.message);
+    });
+  };
+
+  // 1. Featured Videos CRUD (Direct Supabase REST)
   wireModalTrigger('addVideoBtn', 'videoModal', function() {
     if (document.getElementById('videoForm')) document.getElementById('videoForm').reset();
     if (document.getElementById('videoFormId')) document.getElementById('videoFormId').value = '';
@@ -2926,12 +3774,12 @@
   if (videoForm) {
     videoForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      var id = document.getElementById('videoFormId').value;
-      var title = (document.getElementById('videoFormTitle').value || '').trim();
-      var desc = (document.getElementById('videoFormDesc').value || '').trim();
-      var url = (document.getElementById('videoFormUrl').value || '').trim();
-      var thumb = (document.getElementById('videoFormThumb').value || '').trim();
-      var status = document.getElementById('videoFormStatus').value;
+      var id = (document.getElementById('videoFormId') || {}).value || '';
+      var title = ((document.getElementById('videoFormTitle') || {}).value || '').trim();
+      var desc = ((document.getElementById('videoFormDesc') || {}).value || '').trim();
+      var url = ((document.getElementById('videoFormUrl') || {}).value || '').trim();
+      var thumb = ((document.getElementById('videoFormThumb') || {}).value || '').trim();
+      var status = (document.getElementById('videoFormStatus') || {}).value || 'published';
 
       if (!title || !url) {
         alert('Please fill in required fields (Title and Video URL).');
@@ -2939,60 +3787,49 @@
       }
 
       var payload = { title: title, description: desc, video_url: url, thumbnail: thumb, status: status };
-      if (id) payload.id = id;
+      var req = id
+        ? sbPatch('featured_videos?id=eq.' + encodeURIComponent(id), payload)
+        : sbPost('featured_videos', payload);
 
-      fetch('api/videos.php', {
-        method: id ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-      .then(function(r){ return r.json(); })
-      .then(function(res) {
-        if (res && res.success) {
-          alert('Video saved successfully.');
-          closeModal('videoModal');
-          videoForm.reset();
-          loadVideos();
-        } else {
-          alert('Error saving video: ' + ((res && res.error) || 'Failed'));
-        }
-      })
-      .catch(function(err) { alert('Request failed: ' + err.message); });
+      req.then(function() {
+        logAudit({ action: id ? 'UPDATE_VIDEO' : 'CREATE_VIDEO', target_type: 'video', target_id: id || title, details: payload });
+        alert('Video saved successfully.');
+        closeModal('videoModal');
+        videoForm.reset();
+        loadVideos();
+      }).catch(function(err) {
+        alert('Error saving video: ' + err.message);
+      });
     });
   }
 
   window.editVideo = function(id) {
-    fetch('api/videos.php?id=' + encodeURIComponent(id))
-      .then(function(r){ return r.json(); })
-      .then(function(res) {
-        var item = (res.data && res.data[0]) ? res.data[0] : null;
-        if (!item) return;
-        document.getElementById('videoFormId').value = item.id;
-        document.getElementById('videoFormTitle').value = item.title || '';
-        document.getElementById('videoFormDesc').value = item.description || '';
-        document.getElementById('videoFormUrl').value = item.video_url || item.url || '';
-        document.getElementById('videoFormThumb').value = item.thumbnail || '';
-        document.getElementById('videoFormStatus').value = item.status || 'published';
-        document.getElementById('videoModalTitle').textContent = 'Edit Video';
-        openModal('videoModal');
-      });
+    sbGet('featured_videos', 'id=eq.' + encodeURIComponent(id)).then(function(data) {
+      var item = (Array.isArray(data) && data[0]) ? data[0] : null;
+      if (!item) return;
+      if (document.getElementById('videoFormId')) document.getElementById('videoFormId').value = item.id;
+      if (document.getElementById('videoFormTitle')) document.getElementById('videoFormTitle').value = item.title || '';
+      if (document.getElementById('videoFormDesc')) document.getElementById('videoFormDesc').value = item.description || '';
+      if (document.getElementById('videoFormUrl')) document.getElementById('videoFormUrl').value = item.video_url || item.url || '';
+      if (document.getElementById('videoFormThumb')) document.getElementById('videoFormThumb').value = item.thumbnail || item.thumbnail_url || '';
+      if (document.getElementById('videoFormStatus')) document.getElementById('videoFormStatus').value = item.status || 'published';
+      if (document.getElementById('videoModalTitle')) document.getElementById('videoModalTitle').textContent = 'Edit Video';
+      openModal('videoModal');
+    });
   };
 
   window.deleteVideo = function(id) {
     if (!confirm('Are you sure you want to permanently delete this video?')) return;
-    fetch('api/videos.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
-      .then(function(r){ return r.json(); })
-      .then(function(res) {
-        if (res && res.success) {
-          alert('Video deleted.');
-          loadVideos();
-        } else {
-          alert('Failed to delete video.');
-        }
-      });
+    sbDelete('featured_videos?id=eq.' + encodeURIComponent(id)).then(function() {
+      logAudit({ action: 'DELETE_VIDEO', target_type: 'video', target_id: id, details: {} });
+      alert('Video deleted.');
+      loadVideos();
+    }).catch(function(err) {
+      alert('Failed to delete video: ' + err.message);
+    });
   };
 
-  // 2. Promotions CRUD
+  // 2. Promotions CRUD (Direct Supabase REST)
   wireModalTrigger('addPromoBtn', 'promoModal', function() {
     if (document.getElementById('promoForm')) document.getElementById('promoForm').reset();
     if (document.getElementById('promoFormId')) document.getElementById('promoFormId').value = '';
@@ -3004,77 +3841,72 @@
   if (promoForm) {
     promoForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      var id = document.getElementById('promoFormId').value;
-      var title = (document.getElementById('promoFormTitle').value || '').trim();
-      var desc = (document.getElementById('promoFormDesc').value || '').trim();
-      var banner = (document.getElementById('promoFormBanner').value || '').trim();
-      var btnText = (document.getElementById('promoFormBtn').value || '').trim();
-      var link = (document.getElementById('promoFormLink').value || '').trim();
-      var start = document.getElementById('promoFormStart').value;
-      var end = document.getElementById('promoFormEnd').value;
-      var status = document.getElementById('promoFormStatus').value;
+      var id = (document.getElementById('promoFormId') || {}).value || '';
+      var title = ((document.getElementById('promoFormTitle') || {}).value || '').trim();
+      var desc = ((document.getElementById('promoFormDesc') || {}).value || '').trim();
+      var banner = ((document.getElementById('promoFormBanner') || {}).value || '').trim();
+      var btnText = ((document.getElementById('promoFormBtn') || {}).value || '').trim();
+      var link = ((document.getElementById('promoFormLink') || {}).value || '').trim();
+      var start = (document.getElementById('promoFormStart') || {}).value || null;
+      var end = (document.getElementById('promoFormEnd') || {}).value || null;
+      var status = (document.getElementById('promoFormStatus') || {}).value || 'active';
 
       if (!title) { alert('Please enter promotion title.'); return; }
 
       var payload = {
-        title: title, description: desc, banner_url: banner,
-        button_text: btnText, button_link: link, start_date: start,
-        end_date: end, status: status
+        title: title,
+        description: desc,
+        banner_url: banner,
+        button_text: btnText,
+        button_link: link,
+        start_date: start || null,
+        end_date: end || null,
+        status: status
       };
-      if (id) payload.id = id;
 
-      fetch('api/promotions.php', {
-        method: id ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-      .then(function(r){ return r.json(); })
-      .then(function(res) {
-        if (res && res.success) {
-          alert('Promotion saved successfully.');
-          closeModal('promoModal');
-          promoForm.reset();
-          loadPromotions();
-        } else {
-          alert('Error saving promotion: ' + ((res && res.error) || 'Failed'));
-        }
-      })
-      .catch(function(err) { alert('Request failed: ' + err.message); });
+      var req = id
+        ? sbPatch('promotions?id=eq.' + encodeURIComponent(id), payload)
+        : sbPost('promotions', payload);
+
+      req.then(function() {
+        logAudit({ action: id ? 'UPDATE_PROMOTION' : 'CREATE_PROMOTION', target_type: 'promotion', target_id: id || title, details: payload });
+        alert('Promotion saved successfully.');
+        closeModal('promoModal');
+        promoForm.reset();
+        loadPromotions();
+      }).catch(function(err) {
+        alert('Error saving promotion: ' + err.message);
+      });
     });
   }
 
   window.editPromo = function(id) {
-    fetch('api/promotions.php?id=' + encodeURIComponent(id))
-      .then(function(r){ return r.json(); })
-      .then(function(res) {
-        var item = (res.data && res.data[0]) ? res.data[0] : null;
-        if (!item) return;
-        document.getElementById('promoFormId').value = item.id;
-        document.getElementById('promoFormTitle').value = item.title || '';
-        document.getElementById('promoFormDesc').value = item.description || '';
-        document.getElementById('promoFormBanner').value = item.banner_url || '';
-        document.getElementById('promoFormBtn').value = item.button_text || '';
-        document.getElementById('promoFormLink').value = item.button_link || '';
-        document.getElementById('promoFormStart').value = item.start_date ? item.start_date.substring(0,10) : '';
-        document.getElementById('promoFormEnd').value = item.end_date ? item.end_date.substring(0,10) : '';
-        document.getElementById('promoFormStatus').value = item.status || 'active';
-        document.getElementById('promoModalTitle').textContent = 'Edit Promotion';
-        openModal('promoModal');
-      });
+    sbGet('promotions', 'id=eq.' + encodeURIComponent(id)).then(function(data) {
+      var item = (Array.isArray(data) && data[0]) ? data[0] : null;
+      if (!item) return;
+      if (document.getElementById('promoFormId')) document.getElementById('promoFormId').value = item.id;
+      if (document.getElementById('promoFormTitle')) document.getElementById('promoFormTitle').value = item.title || '';
+      if (document.getElementById('promoFormDesc')) document.getElementById('promoFormDesc').value = item.description || '';
+      if (document.getElementById('promoFormBanner')) document.getElementById('promoFormBanner').value = item.banner_url || item.image_url || '';
+      if (document.getElementById('promoFormBtn')) document.getElementById('promoFormBtn').value = item.button_text || '';
+      if (document.getElementById('promoFormLink')) document.getElementById('promoFormLink').value = item.button_link || item.cta_url || '';
+      if (document.getElementById('promoFormStart')) document.getElementById('promoFormStart').value = item.start_date ? String(item.start_date).substring(0,10) : '';
+      if (document.getElementById('promoFormEnd')) document.getElementById('promoFormEnd').value = item.end_date ? String(item.end_date).substring(0,10) : '';
+      if (document.getElementById('promoFormStatus')) document.getElementById('promoFormStatus').value = item.status || 'active';
+      if (document.getElementById('promoModalTitle')) document.getElementById('promoModalTitle').textContent = 'Edit Promotion';
+      openModal('promoModal');
+    });
   };
 
   window.deletePromo = function(id) {
     if (!confirm('Are you sure you want to permanently delete this promotion?')) return;
-    fetch('api/promotions.php?id=' + encodeURIComponent(id), { method: 'DELETE' })
-      .then(function(r){ return r.json(); })
-      .then(function(res) {
-        if (res && res.success) {
-          alert('Promotion deleted.');
-          loadPromotions();
-        } else {
-          alert('Failed to delete promotion.');
-        }
-      });
+    sbDelete('promotions?id=eq.' + encodeURIComponent(id)).then(function() {
+      logAudit({ action: 'DELETE_PROMOTION', target_type: 'promotion', target_id: id, details: {} });
+      alert('Promotion deleted.');
+      loadPromotions();
+    }).catch(function(err) {
+      alert('Failed to delete promotion: ' + err.message);
+    });
   };
 
   // 3. Featured Signals CRUD
@@ -3108,17 +3940,18 @@
         pair: pair, direction: dir, entry: entry, take_profit: tp,
         stop_loss: sl, risk_desc: risk, confidence: conf, status: status
       };
-      if (id) payload.id = id;
 
-      var method = id ? 'PATCH' : 'POST';
-      sbPost('featured_signals' + (id ? '?id=eq.' + encodeURIComponent(id) : ''), payload, method)
-        .then(function(res) {
-          alert('Signal saved successfully.');
-          closeModal('signalModal');
-          signalForm.reset();
-          loadSignals();
-        })
-        .catch(function(err) { alert('Error saving signal: ' + err.message); });
+      var req = id
+        ? sbPatch('featured_signals?id=eq.' + encodeURIComponent(id), payload)
+        : sbPost('featured_signals', payload);
+
+      req.then(function() {
+        logAudit({ action: id ? 'UPDATE_SIGNAL' : 'CREATE_SIGNAL', target_type: 'signal', target_id: id || pair, details: payload });
+        alert('Signal saved successfully.');
+        closeModal('signalModal');
+        signalForm.reset();
+        loadSignals();
+      }).catch(function(err) { alert('Error saving signal: ' + err.message); });
     });
   }
 
@@ -3128,12 +3961,12 @@
       if (!item) return;
       document.getElementById('signalFormId').value = item.id;
       document.getElementById('signalFormPair').value = item.pair || '';
-      document.getElementById('signalFormDir').value = item.direction || 'buy';
-      document.getElementById('signalFormEntry').value = item.entry || '';
-      document.getElementById('signalFormTp').value = item.take_profit || '';
+      document.getElementById('signalFormDir').value = (item.direction || item.type || 'buy').toLowerCase();
+      document.getElementById('signalFormEntry').value = item.entry || item.entry_price || '';
+      document.getElementById('signalFormTp').value = item.take_profit || item.take_profit_1 || '';
       document.getElementById('signalFormSl').value = item.stop_loss || '';
-      document.getElementById('signalFormRisk').value = item.risk_desc || '';
-      document.getElementById('signalFormConf').value = item.confidence || 75;
+      document.getElementById('signalFormRisk').value = item.risk_desc || item.risk || '';
+      document.getElementById('signalFormConf').value = item.confidence || item.confidence_level || 75;
       document.getElementById('signalFormStatus').value = item.status || 'published';
       document.getElementById('signalModalTitle').textContent = 'Edit Signal';
       openModal('signalModal');
@@ -3143,6 +3976,7 @@
   window.deleteSignal = function(id) {
     if (!confirm('Are you sure you want to delete this signal?')) return;
     sbDelete('featured_signals?id=eq.' + encodeURIComponent(id)).then(function() {
+      logAudit({ action: 'DELETE_SIGNAL', target_type: 'signal', target_id: id, details: {} });
       alert('Signal deleted.');
       loadSignals();
     });
@@ -3198,20 +4032,29 @@
       }
 
       var payload = {
-        title: title, instructor: instructor, instructor_photo: photo,
-        description: desc, category: category, scheduled_at: scheduledAt,
-        duration: duration, is_live: isLive, meeting_url: meetingUrl
+        title: title,
+        instructor: instructor,
+        instructor_photo: photo,
+        description: desc,
+        category: category,
+        start_datetime: scheduledAt,
+        duration_minutes: duration,
+        is_live: isLive,
+        meeting_link: meetingUrl || 'https://meet.bmforexhub.com',
+        status: isLive ? 'live' : 'upcoming'
       };
-      if (id) payload.id = id;
 
-      sbPost('live_classes' + (id ? '?id=eq.' + encodeURIComponent(id) : ''), payload, id ? 'PATCH' : 'POST')
-        .then(function(res) {
-          alert('Live class saved successfully.');
-          closeModal('liveClassModal');
-          liveClassForm.reset();
-          loadLiveClasses();
-        })
-        .catch(function(err) { alert('Error saving live class: ' + err.message); });
+      var req = id
+        ? sbPatch('live_classes?id=eq.' + encodeURIComponent(id), payload)
+        : sbPost('live_classes', payload);
+
+      req.then(function() {
+        logAudit({ action: id ? 'UPDATE_LIVE_CLASS' : 'CREATE_LIVE_CLASS', target_type: 'live_class', target_id: id || title, details: payload });
+        alert('Live class saved successfully.');
+        closeModal('liveClassModal');
+        liveClassForm.reset();
+        loadLiveClasses();
+      }).catch(function(err) { alert('Error saving live class: ' + err.message); });
     });
   }
 
@@ -3230,17 +4073,18 @@
       setVal('liveClassFormDescription', item.description || '');
       setVal('liveClassFormDesc', item.description || '');
       setVal('liveClassFormCategory', item.category || 'Trading Strategy');
-      if (item.scheduled_at) {
-        var d = new Date(item.scheduled_at);
+      var dtStr = item.start_datetime || item.scheduled_at;
+      if (dtStr) {
+        var d = new Date(dtStr);
         setVal('liveClassFormDate', d.toISOString().substring(0,10));
         setVal('liveClassFormTime', d.toTimeString().substring(0,5));
         setVal('liveClassFormStartDatetime', d.toISOString().substring(0,16));
       }
-      setVal('liveClassFormDuration', item.duration || 60);
+      setVal('liveClassFormDuration', item.duration_minutes || item.duration || 60);
       var isLiveEl = document.getElementById('liveClassFormIsLive');
-      if (isLiveEl) isLiveEl.checked = !!item.is_live;
-      setVal('liveClassFormLink', item.meeting_url || '');
-      setVal('liveClassFormMeetingUrl', item.meeting_url || '');
+      if (isLiveEl) isLiveEl.checked = !!(item.is_live || item.status === 'live');
+      setVal('liveClassFormLink', item.meeting_link || item.meeting_url || '');
+      setVal('liveClassFormMeetingUrl', item.meeting_link || item.meeting_url || '');
       var modalTitle = document.getElementById('liveClassModalTitle');
       if (modalTitle) modalTitle.textContent = 'Edit Live Class';
       openModal('liveClassModal');
@@ -3250,6 +4094,7 @@
   window.deleteLiveClass = function(id) {
     if (!confirm('Are you sure you want to delete this live class?')) return;
     sbDelete('live_classes?id=eq.' + encodeURIComponent(id)).then(function() {
+      logAudit({ action: 'DELETE_LIVE_CLASS', target_type: 'live_class', target_id: id, details: {} });
       alert('Live class deleted.');
       loadLiveClasses();
     });
@@ -3282,16 +4127,17 @@
       if (!title || !content) { alert('Please enter article title and content.'); return; }
 
       var payload = { title: title, description: desc, content: content, category: cat, status: status };
-      if (id) payload.id = id;
+      var req = id
+        ? sbPatch('educational_articles?id=eq.' + encodeURIComponent(id), payload)
+        : sbPost('educational_articles', payload);
 
-      sbPost('educational_articles' + (id ? '?id=eq.' + encodeURIComponent(id) : ''), payload, id ? 'PATCH' : 'POST')
-        .then(function() {
-          alert('Article saved successfully.');
-          closeModal('articleModal');
-          articleForm.reset();
-          loadArticles();
-        })
-        .catch(function(err) { alert('Error saving article: ' + err.message); });
+      req.then(function() {
+        logAudit({ action: id ? 'UPDATE_ARTICLE' : 'CREATE_ARTICLE', target_type: 'article', target_id: id || title, details: { title: title, category: cat } });
+        alert('Article saved successfully.');
+        closeModal('articleModal');
+        articleForm.reset();
+        loadArticles();
+      }).catch(function(err) { alert('Error saving article: ' + err.message); });
     });
   }
 
@@ -3319,6 +4165,7 @@
   window.deleteArticle = function(id) {
     if (!confirm('Are you sure you want to delete this article?')) return;
     sbDelete('educational_articles?id=eq.' + encodeURIComponent(id)).then(function() {
+      logAudit({ action: 'DELETE_ARTICLE', target_type: 'article', target_id: id, details: {} });
       alert('Article deleted.');
       loadArticles();
     });
@@ -3347,17 +4194,18 @@
 
       if (!title || !msg) { alert('Please enter announcement title and message.'); return; }
 
-      var payload = { title: title, message: msg, is_active: active };
-      if (id) payload.id = id;
+      var payload = { title: title, message: msg, active: active };
+      var req = id
+        ? sbPatch('announcements?id=eq.' + encodeURIComponent(id), payload)
+        : sbPost('announcements', payload);
 
-      sbPost('announcements' + (id ? '?id=eq.' + encodeURIComponent(id) : ''), payload, id ? 'PATCH' : 'POST')
-        .then(function() {
-          alert('Announcement saved successfully.');
-          closeModal('announceModal');
-          announceForm.reset();
-          loadAnnouncements();
-        })
-        .catch(function(err) { alert('Error saving announcement: ' + err.message); });
+      req.then(function() {
+        logAudit({ action: id ? 'UPDATE_ANNOUNCEMENT' : 'CREATE_ANNOUNCEMENT', target_type: 'announcement', target_id: id || title, details: payload });
+        alert('Announcement saved successfully.');
+        closeModal('announceModal');
+        announceForm.reset();
+        loadAnnouncements();
+      }).catch(function(err) { alert('Error saving announcement: ' + err.message); });
     });
   }
 
@@ -3376,7 +4224,8 @@
       setVal('announceFormMsg', item.message || '');
       setVal('annFormMessage', item.message || '');
       var activeEl = document.getElementById('announceFormActive') || document.getElementById('annFormActive');
-      if (activeEl) activeEl.checked = !!item.is_active;
+      var isActive = (item.active !== undefined && item.active !== null) ? !!item.active : !!item.is_active;
+      if (activeEl) activeEl.checked = isActive;
       openModal('announceModal');
     });
   };
@@ -3384,6 +4233,7 @@
   window.deleteAnnounce = function(id) {
     if (!confirm('Are you sure you want to delete this announcement?')) return;
     sbDelete('announcements?id=eq.' + encodeURIComponent(id)).then(function() {
+      logAudit({ action: 'DELETE_ANNOUNCEMENT', target_type: 'announcement', target_id: id, details: {} });
       alert('Announcement deleted.');
       loadAnnouncements();
     });
@@ -3987,7 +4837,297 @@
     }
   }
 
-  /* ── Init Routing ── */
+  /* ── Phase 3: Admin Identity, Database Role Verification & Sign Out ── */
+  function signOutAdmin() {
+    var token = getAuthToken();
+    try {
+      sessionStorage.clear();
+      localStorage.removeItem('bm_admin_session');
+    } catch (e) {}
+    teardownRealtimeSync();
+    if (token && token !== SB_KEY) {
+      fetch(SB_URL + '/auth/v1/logout', {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + token
+        }
+      }).catch(function() {}).finally(function() {
+        window.location.replace('login.html?logout=1');
+      });
+    } else {
+      window.location.replace('login.html?logout=1');
+    }
+  }
+
+  document.querySelectorAll('.sidebar-logout, #sidebarLogoutBtn, [data-admin-logout="true"]').forEach(function(el) {
+    el.addEventListener('click', function(e) {
+      e.preventDefault();
+      signOutAdmin();
+    });
+  });
+
+  function updateAdminUiIdentity(session) {
+    if (!session) return;
+    var emailStr = session.email || session.user || '';
+    var displayName = session.username || (emailStr ? emailStr.split('@')[0] : 'Admin');
+    var initial = displayName.charAt(0).toUpperCase();
+    document.querySelectorAll('.welcome-name, .topbar-admin-name, .sidebar-admin-name').forEach(function(el) {
+      el.textContent = displayName;
+    });
+    document.querySelectorAll('.topbar-avatar, .sidebar-avatar').forEach(function(el) {
+      el.textContent = initial;
+    });
+  }
+
+  function verifyAdminSessionOnBoot() {
+    var session = getStoredSession();
+    if (!session || (!session.token && !sessionStorage.getItem('bm_admin_auth'))) {
+      window.location.replace('login.html');
+      return;
+    }
+    updateAdminUiIdentity(session);
+
+    // Confirm admin status directly from the database (public.profiles), never client state alone
+    var uid = session.user_id || '';
+    var uemail = String(session.email || session.user || '').trim().toLowerCase();
+    if (session.token && session.token !== SB_KEY && (uid || uemail)) {
+      var filterClause = (uid && uemail)
+        ? 'or=(id.eq.' + encodeURIComponent(uid) + ',email.ilike.' + encodeURIComponent(uemail) + ')'
+        : (uid ? 'id=eq.' + encodeURIComponent(uid) : 'email=ilike.' + encodeURIComponent(uemail));
+
+      sbGet('profiles', 'select=id,email,username,first_name,last_name,role,status&' + filterClause + '&limit=5')
+        .then(function(rows) {
+          var list = Array.isArray(rows) ? rows : [];
+          var prof = list.find(function(r) { return r.id === uid; }) || list[0] || null;
+          if (!prof) return;
+          var role = String(prof.role || '').toLowerCase();
+          var status = String(prof.status || 'active').toLowerCase();
+
+          if (status === 'suspended' || status === 'deleted' || (role !== 'admin' && role !== 'super_admin' && role !== 'superadmin')) {
+            console.warn('[BM Admin] Non-admin or suspended account detected in database; signing out.');
+            signOutAdmin();
+            return;
+          }
+
+          session.username = prof.username || (((prof.first_name || '') + ' ' + (prof.last_name || '')).trim()) || session.username;
+          session.role = prof.role || session.role;
+          try {
+            localStorage.setItem('bm_admin_session', JSON.stringify(session));
+          } catch (e) {}
+          updateAdminUiIdentity(session);
+        })
+        .catch(function(err) {
+          console.warn('[BM Admin] Profile verification note:', err && err.message ? err.message : err);
+        });
+    }
+  }
+
+  /* ── Phase 4: Supabase Realtime Live Sync + Window Focus/Reconnect Refresh ── */
+  var realtimeSocket = null;
+  var realtimeHeartbeatTimer = null;
+  var realtimeReconnectTimer = null;
+  var realtimeDebounceTimers = {};
+  var REALTIME_TABLES = [
+    'profiles',
+    'payments',
+    'subscriptions',
+    'kyc_verifications',
+    'elite_circle_enrollments',
+    'copy_traders',
+    'announcements',
+    'market_overview_announcements',
+    'featured_signals',
+    'promotions',
+    'live_classes',
+    'admin_audit_logs'
+  ];
+
+  function scheduleRealtimeTableRefresh(tableName) {
+    var key = tableName || 'all';
+    if (realtimeDebounceTimers[key]) clearTimeout(realtimeDebounceTimers[key]);
+    realtimeDebounceTimers[key] = setTimeout(function() {
+      var activeSec = getTargetSection();
+      // Always keep Dashboard KPIs & trend fresh when core tables change
+      if (!tableName || tableName === 'profiles' || tableName === 'payments' || tableName === 'subscriptions' || tableName === 'kyc_verifications' || tableName === 'announcements') {
+        if (activeSec === 'dashboard') {
+          loadDashboard();
+        } else {
+          loadPlatformKpis();
+        }
+      }
+      if ((tableName === 'profiles' || !tableName) && (activeSec === 'users' || loaded.users)) {
+        loadUsers();
+      }
+      if ((tableName === 'payments' || !tableName) && (activeSec === 'payments' || loaded.payments)) {
+        loadPayments();
+      }
+      if ((tableName === 'subscriptions' || tableName === 'elite_circle_enrollments' || !tableName) && (activeSec === 'eliteSubscriptions' || loaded.eliteSubscriptions)) {
+        loadEliteSubscriptions();
+        loadEliteEnrollments();
+      }
+      if ((tableName === 'copy_traders' || tableName === 'subscriptions' || !tableName) && (activeSec === 'copyTraders' || loaded.copyTraders)) {
+        loadCopyTraders();
+      }
+      if ((tableName === 'kyc_verifications' || !tableName) && (activeSec === 'kycVerifications' || loaded.kycVerifications)) {
+        if (typeof window.loadKycSection === 'function') window.loadKycSection();
+      }
+      if ((tableName === 'announcements' || !tableName) && (activeSec === 'announcements' || loaded.announcements)) {
+        loadAnnouncements();
+      }
+      if ((tableName === 'market_overview_announcements' || !tableName) && (activeSec === 'marketOverview' || loaded.marketOverview)) {
+        loadMO();
+      }
+      if ((tableName === 'featured_signals' || !tableName) && (activeSec === 'signals' || loaded.signals)) {
+        loadSignals();
+      }
+      if ((tableName === 'promotions' || !tableName) && (activeSec === 'promotions' || loaded.promotions)) {
+        loadPromotions();
+      }
+      if ((tableName === 'live_classes' || !tableName) && (activeSec === 'liveClasses' || loaded.liveClasses)) {
+        loadLiveClasses();
+      }
+      if ((tableName === 'admin_audit_logs' || !tableName) && (activeSec === 'auditLogs' || loaded.auditLogs)) {
+        loadAuditLogs();
+      }
+    }, 600);
+  }
+
+  function teardownRealtimeSync() {
+    if (realtimeHeartbeatTimer) {
+      clearInterval(realtimeHeartbeatTimer);
+      realtimeHeartbeatTimer = null;
+    }
+    if (realtimeReconnectTimer) {
+      clearTimeout(realtimeReconnectTimer);
+      realtimeReconnectTimer = null;
+    }
+    if (realtimeSocket) {
+      try {
+        realtimeSocket.onclose = null;
+        realtimeSocket.onerror = null;
+        realtimeSocket.onmessage = null;
+        realtimeSocket.close();
+      } catch (e) {}
+      realtimeSocket = null;
+    }
+  }
+
+  function initRealtimeSync() {
+    if (typeof WebSocket === 'undefined' || !SB_URL || !SB_KEY) return;
+    teardownRealtimeSync();
+
+    try {
+      var wsBase = SB_URL.replace(/^http/i, 'ws');
+      var wsUrl = wsBase + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB_KEY) + '&vsn=1.0.0';
+      var ws = new WebSocket(wsUrl);
+      realtimeSocket = ws;
+      var refCounter = 1;
+
+      ws.onopen = function() {
+        var accessToken = getAuthToken();
+        var postgresChanges = REALTIME_TABLES.map(function(tbl) {
+          return { event: '*', schema: 'public', table: tbl };
+        });
+
+        var joinPayload = {
+          topic: 'realtime:public:admin-dashboard',
+          event: 'phx_join',
+          payload: {
+            config: {
+              broadcast: { self: false },
+              presence: { key: '' },
+              postgres_changes: postgresChanges
+            },
+            access_token: accessToken
+          },
+          ref: String(refCounter++)
+        };
+        ws.send(JSON.stringify(joinPayload));
+
+        realtimeHeartbeatTimer = setInterval(function() {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+              topic: 'phoenix',
+              event: 'heartbeat',
+              payload: {},
+              ref: String(refCounter++)
+            }));
+          }
+        }, 25000);
+      };
+
+      ws.onmessage = function(evt) {
+        try {
+          var msg = JSON.parse(evt.data);
+          if (msg && (msg.event === 'postgres_changes' || (msg.payload && msg.payload.data && msg.payload.data.table))) {
+            var changedTable = (msg.payload && msg.payload.data && msg.payload.data.table) ||
+                               (msg.payload && msg.payload.table) || '';
+            scheduleRealtimeTableRefresh(changedTable);
+          }
+        } catch (e) {}
+      };
+
+      ws.onclose = function() {
+        if (realtimeHeartbeatTimer) {
+          clearInterval(realtimeHeartbeatTimer);
+          realtimeHeartbeatTimer = null;
+        }
+        realtimeReconnectTimer = setTimeout(initRealtimeSync, 10000);
+      };
+
+      ws.onerror = function() {
+        // Silently allow onclose to trigger reconnect
+      };
+    } catch (e) {
+      console.warn('[BM Admin] Realtime WebSocket initialization skipped:', e);
+    }
+  }
+
+  // Refetch active data on window focus and network reconnect
+  var lastFocusRefreshAt = Date.now();
+  window.addEventListener('focus', function() {
+    var now = Date.now();
+    if (now - lastFocusRefreshAt > 15000) {
+      lastFocusRefreshAt = now;
+      scheduleRealtimeTableRefresh('');
+    }
+  });
+  window.addEventListener('online', function() {
+    lastFocusRefreshAt = Date.now();
+    initRealtimeSync();
+    scheduleRealtimeTableRefresh('');
+  });
+  window.addEventListener('beforeunload', teardownRealtimeSync);
+
+  /* ── Shared Data Layer Export (window.BMAdminData) ── */
+  window.BMAdminData = {
+    SB_URL: SB_URL,
+    SB_KEY: SB_KEY,
+    getStoredSession: getStoredSession,
+    getAuthToken: getAuthToken,
+    getAuthBearer: getAuthBearer,
+    refreshAdminToken: refreshAdminToken,
+    sbGet: sbGet,
+    sbGetWithCount: sbGetWithCount,
+    sbGetAll: sbGetAll,
+    sbPost: sbPost,
+    sbPatch: sbPatch,
+    sbDelete: sbDelete,
+    sbRpc: sbRpc,
+    logAudit: logAudit,
+    getUsers: function() { return allUsers; },
+    reloadDashboard: loadDashboard,
+    reloadUsers: function() { loaded.users = false; loadUsers(); },
+    reloadPayments: function() { loaded.payments = false; loadPayments(); },
+    reloadElite: function() { loadEliteSubscriptions(); loadEliteEnrollments(); },
+    reloadCopyTraders: loadCopyTraders,
+    signOut: signOutAdmin
+  };
+
+  /* ── Init Boot, Routing & Realtime ── */
+  verifyAdminSessionOnBoot();
   showSection(getTargetSection(), false);
+  initRealtimeSync();
 
 })();

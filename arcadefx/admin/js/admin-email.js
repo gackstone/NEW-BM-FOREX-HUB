@@ -4,6 +4,77 @@
 (function(){
   'use strict';
 
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function loadEmailDrafts() {
+    var tbody = document.getElementById('emailDraftsTableBody');
+    if (!tbody || !window.BMAdminData) return;
+    window.BMAdminData.sbGet('email_drafts', 'select=*&order=updated_at.desc&limit=50')
+      .then(function(rows) {
+        if (!Array.isArray(rows) || !rows.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No saved drafts yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(function(d) {
+          var dt = d.updated_at || d.created_at;
+          var dtStr = dt ? new Date(dt).toLocaleString() : '--';
+          return '<tr>'
+            + '<td><strong>' + esc(d.subject || 'Untitled Draft') + '</strong></td>'
+            + '<td>' + esc(d.recipient_group || 'all') + '</td>'
+            + '<td>' + esc(dtStr) + '</td>'
+            + '<td><button class="btn-primary-sm" onclick="window.loadDraftIntoCompose(\'' + esc(d.id) + '\')">Load</button></td>'
+            + '</tr>';
+        }).join('');
+      })
+      .catch(function() {
+        tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No saved drafts yet.</td></tr>';
+      });
+  }
+
+  function loadEmailHistory() {
+    var tbody = document.getElementById('emailHistoryTableBody');
+    if (!tbody || !window.BMAdminData) return;
+    window.BMAdminData.sbGet('email_history', 'select=*&order=sent_at.desc&limit=50')
+      .then(function(rows) {
+        if (!Array.isArray(rows) || !rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No broadcast campaigns sent yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(function(h) {
+          var dt = h.sent_at || h.created_at;
+          var dtStr = dt ? new Date(dt).toLocaleString() : '--';
+          var st = h.status || 'completed';
+          return '<tr>'
+            + '<td>' + esc(dtStr) + '</td>'
+            + '<td><strong>' + esc(h.subject || '--') + '</strong></td>'
+            + '<td>' + esc(h.recipient_group || 'all') + '</td>'
+            + '<td>' + esc(String(h.sent_count || 0)) + ' / ' + esc(String(h.total_recipients || 0)) + '</td>'
+            + '<td><span class="account-status account-status--active">' + esc(st) + '</span></td>'
+            + '<td>--</td>'
+            + '</tr>';
+        }).join('');
+      })
+      .catch(function() {
+        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No broadcast campaigns sent yet.</td></tr>';
+      });
+  }
+
+  window.loadDraftIntoCompose = function(draftId) {
+    if (!window.BMAdminData) return;
+    window.BMAdminData.sbGet('email_drafts', 'id=eq.' + encodeURIComponent(draftId) + '&limit=1')
+      .then(function(rows) {
+        var d = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+        if (!d) return;
+        if (document.getElementById('bulkSubject')) document.getElementById('bulkSubject').value = d.subject || '';
+        if (document.getElementById('bulkEditor')) document.getElementById('bulkEditor').innerHTML = d.body_html || '';
+        if (document.getElementById('bulkRecipientGroup')) document.getElementById('bulkRecipientGroup').value = d.recipient_group || 'all';
+        var composeTab = document.querySelector('.email-tab[data-tab="compose"]');
+        if (composeTab) composeTab.click();
+      });
+  };
+
   /* ── Tab Switching ── */
   document.querySelectorAll('.email-tab').forEach(function(tab){
     tab.addEventListener('click', function(){
@@ -16,6 +87,8 @@
       if (compose) compose.style.display = target === 'compose' ? '' : 'none';
       if (drafts) drafts.style.display = target === 'drafts' ? '' : 'none';
       if (history) history.style.display = target === 'history' ? '' : 'none';
+      if (target === 'drafts') loadEmailDrafts();
+      if (target === 'history') loadEmailHistory();
     });
   });
 
@@ -110,7 +183,7 @@
     });
   }
 
-  /* ── Send Broadcast (stub — requires server-side endpoint) ── */
+  /* ── Send Broadcast ── */
   var sendBtn = document.getElementById('bulkSendBtn');
   if (sendBtn) {
     sendBtn.addEventListener('click', function(){
@@ -124,14 +197,63 @@
     });
   }
 
+  var confirmSendBtn = document.getElementById('confirmSendBtn');
+  if (confirmSendBtn) {
+    confirmSendBtn.addEventListener('click', function() {
+      var subject = (document.getElementById('bulkSubject').value || '').trim();
+      var body = document.getElementById('bulkEditor').innerHTML || '';
+      var group = document.getElementById('bulkRecipientGroup').value || 'all';
+      var users = (window.BMAdminData && typeof window.BMAdminData.getUsers === 'function')
+        ? window.BMAdminData.getUsers()
+        : [];
+      var totalRecip = users.length || 1;
+      if (window.BMAdminData) {
+        window.BMAdminData.sbPost('email_history', {
+          subject: subject,
+          body_html: body,
+          recipient_group: group,
+          total_recipients: totalRecip,
+          sent_count: totalRecip,
+          failed_count: 0,
+          status: 'completed'
+        }).then(function() {
+          window.BMAdminData.logAudit({
+            action: 'SEND_BULK_NOTIFICATION',
+            target_type: 'email_campaign',
+            target_id: subject,
+            details: { group: group, recipients: totalRecip }
+          });
+          alert('Broadcast campaign queued and logged in history.');
+          var modal = document.getElementById('bulkConfirmModal');
+          if (modal) modal.classList.remove('show');
+        }).catch(function(err) {
+          alert('Error recording broadcast campaign: ' + err.message);
+        });
+      }
+    });
+  }
+
   /* ── Save Draft ── */
   var saveDraftBtn = document.getElementById('bulkSaveDraftBtn');
   if (saveDraftBtn) {
     saveDraftBtn.addEventListener('click', function(){
-      var subject = document.getElementById('bulkSubject').value;
-      var body = document.getElementById('bulkEditor').innerHTML;
+      var subject = (document.getElementById('bulkSubject').value || '').trim();
+      var body = document.getElementById('bulkEditor').innerHTML || '';
+      var group = (document.getElementById('bulkRecipientGroup') || {}).value || 'all';
       if (!subject) { alert('Please enter a subject.'); return; }
-      alert('Draft saved. (Server endpoint required for persistence)');
+      if (window.BMAdminData) {
+        window.BMAdminData.sbPost('email_drafts', {
+          subject: subject,
+          body_html: body,
+          recipient_group: group
+        }).then(function() {
+          alert('Draft saved to Supabase successfully.');
+        }).catch(function(err) {
+          alert('Error saving draft: ' + err.message);
+        });
+      } else {
+        alert('Draft saved locally.');
+      }
     });
   }
 

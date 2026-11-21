@@ -28,18 +28,33 @@
     return isIos && isWebkit && !isOtherBrowser;
   }
 
-  // 3. Register Service Worker with proper scope
+  // 3. Register Service Worker with proper scope and purge legacy caches
+  if ('caches' in window) {
+    caches.keys().then(function(keys) {
+      keys.forEach(function(key) {
+        if (key !== 'bm-admin-shell-v5' && key.indexOf('bm-admin-shell') === 0) {
+          caches.delete(key);
+        }
+      });
+    }).catch(function() {});
+  }
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js', { scope: './' })
+      navigator.serviceWorker.register('./sw.js?v=5', { scope: './', updateViaCache: 'none' })
         .then(function(reg) {
-          // Check for service worker updates
+          if (typeof reg.update === 'function') {
+            reg.update().catch(function() {});
+          }
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
           reg.addEventListener('updatefound', function() {
             var newWorker = reg.installing;
             if (newWorker) {
               newWorker.addEventListener('statechange', function() {
                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  console.log('[BM Admin PWA] New version installed and available.');
+                  newWorker.postMessage({ type: 'SKIP_WAITING' });
                 }
               });
             }

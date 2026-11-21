@@ -65,11 +65,17 @@ htmlcov/
 # --- Secrets, Credentials & Environment Configurations ---
 .env
 .env.*
+.env*
+**/.env
+**/.env.*
+**/.env*
 .env*.local
 .env*.backup
 .env*.production
 !.env.example
 !.env.*.example
+!**/.env.example
+!**/.env.*.example
 *.pem
 *.key
 *.cert

@@ -27,44 +27,63 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/css/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Content-Type",
+          "value": "text/css; charset=utf-8"
+        }
+      ]
     }
   ],
-  "routes": [
+  "rewrites": [
     {
-      "src": "^/css/(.*)$",
-      "dest": "/css/$1"
+      "source": "/login.php",
+      "destination": "/login.html"
     },
     {
-      "src": "^/js/(.*)$",
-      "dest": "/js/$1"
+      "source": "/logout.php",
+      "destination": "/login.html"
     },
     {
-      "src": "^/icons/(.*)$",
-      "dest": "/icons/$1"
+      "source": "/index.php",
+      "destination": "/index.html"
     },
     {
-      "src": "^/BM-ForexHub-Logo-Circle.png$",
-      "dest": "/BM-ForexHub-Logo-Circle.png"
-    },
-    {
-      "src": "^/(.*\\.(png|jpg|jpeg|svg|ico|webp|webmanifest|json|js|css|woff2))$",
-      "dest": "/$1"
-    },
-    {
-      "src": "^/login(\\.(html|php))?/?$",
-      "dest": "/login.html"
-    },
-    {
-      "src": "^/logout(\\.(html|php))?/?$",
-      "dest": "/login.html"
-    },
-    {
-      "src": "^/(index(\\.(html|php))?)?/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/(.*)$",
-      "dest": "/index.html"
+      "source": "/((?!js/|css/|icons/|api/|sw\\.js|manifest\\.json|manifest\\.webmanifest|login\\.html|offline\\.html|.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/index.html"
     }
   ]
 }

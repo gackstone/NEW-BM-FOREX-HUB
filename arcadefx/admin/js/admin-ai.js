@@ -4,10 +4,25 @@
 (function(){
   'use strict';
 
-  var SB_URL = 'https://rmnudqejyrrklltodiaf.supabase.co';
-  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
+  var runtimeCfg = (typeof window !== 'undefined' && window.BM_ADMIN_CONFIG) ? window.BM_ADMIN_CONFIG : {};
+  var SB_URL = runtimeCfg.SUPABASE_URL || 'https://rmnudqejyrrklltodiaf.supabase.co';
+  var SB_KEY = runtimeCfg.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
 
-  function sbHeaders(){ return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }; }
+  function getAuthBearer() {
+    if (window.BMAdminData && typeof window.BMAdminData.getAuthBearer === 'function') {
+      return window.BMAdminData.getAuthBearer();
+    }
+    var token = sessionStorage.getItem('bm_admin_token');
+    if (!token) {
+      try {
+        var sess = JSON.parse(localStorage.getItem('bm_admin_session') || '{}');
+        if (sess && sess.token) token = sess.token;
+      } catch(e) {}
+    }
+    return token ? ('Bearer ' + token) : ('Bearer ' + SB_KEY);
+  }
+
+  function sbHeaders(){ return { 'apikey': SB_KEY, 'Authorization': getAuthBearer(), 'Content-Type': 'application/json', 'Prefer': 'return=representation' }; }
 
   /* ── AI Knowledge Base CRUD ── */
   var addKbBtn = document.getElementById('aiAddKbBtn');
@@ -29,19 +44,20 @@
     kbForm.addEventListener('submit', function(e){
       e.preventDefault();
       var id = document.getElementById('aiKbId').value;
+      var kwRaw = document.getElementById('aiKbKeywords').value || '';
       var body = {
         category: document.getElementById('aiKbCategory').value,
         question: document.getElementById('aiKbQuestion').value,
         answer: document.getElementById('aiKbAnswer').value,
-        keywords: document.getElementById('aiKbKeywords').value,
-        published: document.getElementById('aiKbPublished').checked
+        keywords: kwRaw.split(',').map(function(k) { return k.trim(); }).filter(Boolean),
+        status: document.getElementById('aiKbPublished').checked ? 'published' : 'draft'
       };
-      var url = SB_URL + '/rest/v1/ai_knowledge_base';
+      var url = SB_URL + '/rest/v1/ai_knowledge';
       var method = id ? 'PATCH' : 'POST';
-      if (id) url += '?id=eq.' + id;
+      if (id) url += '?id=eq.' + encodeURIComponent(id);
       fetch(url, { method: method, headers: sbHeaders(), body: JSON.stringify(body) })
         .then(function(r){ return r.json(); })
-        .then(function(d){
+        .then(function(){
           closeModal('aiKbModal');
           if (typeof loadAiKb === 'function') loadAiKb();
           else location.reload();
@@ -56,7 +72,7 @@
     aiSettingsForm.addEventListener('submit', function(e){
       e.preventDefault();
       var body = {
-        enabled: document.getElementById('aiSetEnabled').checked,
+        ai_enabled: document.getElementById('aiSetEnabled').checked,
         welcome_message: document.getElementById('aiSetWelcomeMsg').value,
         suggested_questions: document.getElementById('aiSetSuggestedQ').value.split('\n').filter(function(l){return l.trim();}),
         personality: document.getElementById('aiSetPersonality').value,
@@ -66,7 +82,7 @@
         whatsapp_url: document.getElementById('aiSetWhatsappUrl').value
       };
       // Upsert — try update first, insert if none exists
-      fetch(SB_URL + '/rest/v1/ai_settings?limit=1', { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } })
+      fetch(SB_URL + '/rest/v1/ai_settings?limit=1', { headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() } })
         .then(function(r){ return r.json(); })
         .then(function(existing){
           var method = (Array.isArray(existing) && existing.length) ? 'PATCH' : 'POST';
@@ -85,7 +101,7 @@
   if (exportBtn) {
     exportBtn.addEventListener('click', function(){
       fetch(SB_URL + '/rest/v1/ai_conversations?select=*&order=created_at.desc&limit=1000', {
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+        headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() }
       })
       .then(function(r){ return r.json(); })
       .then(function(data){

@@ -107,6 +107,34 @@ if (missing > 0) {
   process.exit(1);
 }
 
+// Verify JavaScript syntax across all admin JS files using node --check
+const { execFileSync } = require('child_process');
+const jsFilesToCheck = [
+  'sw.js',
+  'build.js',
+  'scripts/generate-html.js',
+  'js/admin.js',
+  'js/admin-kyc.js',
+  'js/admin-ai.js',
+  'js/admin-contacts.js',
+  'js/admin-email.js',
+  'js/motion.js',
+  'js/pwa-install.js',
+  'js/theme.js'
+];
+
+for (const jsRel of jsFilesToCheck) {
+  const jsFull = path.join(adminDir, jsRel);
+  try {
+    execFileSync(process.execPath, ['--check', jsFull], { stdio: 'pipe' });
+  } catch (err) {
+    console.error(`[SYNTAX ERROR] Failed syntax check in ${jsRel}:`);
+    console.error(err.stderr ? err.stderr.toString() : err.message);
+    process.exit(1);
+  }
+}
+
+console.log(`[SUCCESS] Syntax verified across all ${jsFilesToCheck.length} JavaScript files (0 errors).`);
 console.log(`[SUCCESS] All ${requiredFiles.length} critical admin files and directories verified.`);
 console.log('✓ BM Forex Hub Admin build verification passed successfully.');
 process.exit(0);

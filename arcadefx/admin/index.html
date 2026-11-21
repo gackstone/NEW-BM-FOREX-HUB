@@ -26,8 +26,8 @@
   } catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="css/theme-light.css?v=1">
-<script src="js/theme.js" defer></script>
+<link rel="stylesheet" href="css/theme-light.css?v=5">
+<script src="js/theme.js?v=5" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | BM Forex Hub</title>
@@ -42,12 +42,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/motion.css?v=1">
-<link rel="stylesheet" href="css/admin.css?v=1">
-<link rel="stylesheet" href="css/admin-email.css?v=1">
-<link rel="stylesheet" href="css/admin-contacts.css?v=1">
-<link rel="stylesheet" href="css/admin-mobile.css?v=1">
-<script>if(!sessionStorage.getItem("bm_admin_auth") && !localStorage.getItem("bm_admin_session")){ window.location.href="login.html"; }</script>
+<link rel="stylesheet" href="css/motion.css?v=5">
+<link rel="stylesheet" href="css/admin.css?v=5">
+<link rel="stylesheet" href="css/admin-email.css?v=5">
+<link rel="stylesheet" href="css/admin-contacts.css?v=5">
+<link rel="stylesheet" href="css/admin-mobile.css?v=5">
+<script>window.BM_ADMIN_CONFIG={SUPABASE_URL:"https://rmnudqejyrrklltodiaf.supabase.co",SUPABASE_ANON_KEY:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8"};</script>
+<script>(function(){try{var raw=localStorage.getItem("bm_admin_session");if(raw){var s=JSON.parse(raw);if(s&&s.token){sessionStorage.setItem("bm_admin_auth","true");sessionStorage.setItem("bm_admin_token",s.token);if(s.refresh_token)sessionStorage.setItem("bm_admin_refresh_token",s.refresh_token);if(s.user||s.email)sessionStorage.setItem("bm_admin_user",s.user||s.email);if(s.role)sessionStorage.setItem("bm_admin_role",s.role);}}if(!sessionStorage.getItem("bm_admin_auth")&&!localStorage.getItem("bm_admin_session")){window.location.replace("login.html");}}catch(e){if(!sessionStorage.getItem("bm_admin_auth")){window.location.replace("login.html");}}})();</script>
 </head>
 <body>
 
@@ -239,7 +240,7 @@
       </div>
       <span class="sidebar-admin-name">Admin</span>
     </div>
-    <a href="login.html" onclick="sessionStorage.clear();localStorage.removeItem('bm_admin_session');" class="sidebar-logout desktop-only" data-tooltip="Sign Out">
+    <a href="login.html?logout=1" data-admin-logout="true" onclick="if(window.BMAdminData&&window.BMAdminData.signOut){event.preventDefault();window.BMAdminData.signOut();}else{sessionStorage.clear();localStorage.removeItem('bm_admin_session');}" class="sidebar-logout desktop-only" data-tooltip="Sign Out">
       <div class="sidebar-logout-icon">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       </div>
@@ -247,7 +248,7 @@
     </a>
 
     <!-- Mobile/Tablet Fixed Bottom Sign Out Button (max-width: 1023px, Image 2 reference) -->
-    <a href="login.html" onclick="sessionStorage.clear();localStorage.removeItem('bm_admin_session');" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+    <a href="login.html?logout=1" data-admin-logout="true" onclick="if(window.BMAdminData&&window.BMAdminData.signOut){event.preventDefault();window.BMAdminData.signOut();}else{sessionStorage.clear();localStorage.removeItem('bm_admin_session');}" class="sidebar-logout-btn" id="sidebarLogoutBtn">
       <svg class="logout-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
         <polyline points="16 17 21 12 16 7"></polyline>
@@ -378,7 +379,17 @@
         <span class="welcome-greeting">Welcome back,</span>
         <span class="welcome-name">Admin</span>
       </div>
-      <div class="welcome-role">Administrator</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" class="btn-secondary-admin" id="dashboardRefreshBtn" title="Refresh live metrics from Supabase" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:0.78rem;border-radius:8px;cursor:pointer;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          <span>Refresh Live Data</span>
+        </button>
+        <div class="welcome-role">Administrator</div>
+      </div>
+    </div>
+    <div id="dashboardErrorBanner" style="display:none;margin-bottom:16px;padding:12px 16px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#ef4444;font-size:0.84rem;align-items:center;justify-content:space-between;gap:12px;">
+      <span id="dashboardErrorText">Failed to synchronize dashboard data.</span>
+      <button type="button" class="btn-primary-sm" id="dashboardRetryBtn" style="background:#ef4444;border-color:#ef4444;">Retry Now</button>
     </div>
     <div class="stats-grid" id="statsGrid">
       <div class="stat-card">
@@ -2465,8 +2476,9 @@
   <div class="modal-overlay" id="announceModal">
     <div class="modal">
       <button class="modal-close" id="annModalClose">&times;</button>
-      <h3 class="modal-title">New Announcement</h3>
+      <h3 class="modal-title" id="annModalTitle">New Announcement</h3>
       <form id="announceForm">
+        <input type="hidden" id="annFormId">
         <div class="form-group">
           <label>Title</label>
           <input type="text" id="annFormTitle" required>
@@ -2479,81 +2491,6 @@
           <label><input type="checkbox" id="annFormActive" checked> Active</label>
         </div>
         <button type="submit" class="btn-primary-sm" style="width:100%">Publish</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Market Overview Announcement Modal -->
-  <div class="modal-overlay" id="moModal">
-    <div class="modal">
-      <button class="modal-close" id="moModalClose">&times;</button>
-      <h3 class="modal-title" id="moModalTitle">New Announcement</h3>
-      <form id="moForm">
-        <input type="hidden" id="moFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="moFormTitle" required></div>
-        <div class="form-group"><label>Description</label><textarea id="moFormDesc" rows="3"></textarea></div>
-        <div class="form-group"><label>Button Text</label><input type="text" id="moFormBtn"></div>
-        <div class="form-group"><label>Button Link</label><input type="text" id="moFormLink"></div>
-        <div class="form-group"><label>Priority</label><input type="number" id="moFormPriority" value="0"></div>
-        <div class="form-group"><label>Status</label><select id="moFormStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Article Modal -->
-  <div class="modal-overlay" id="articleModal">
-    <div class="modal">
-      <button class="modal-close" id="articleModalClose">&times;</button>
-      <h3 class="modal-title" id="articleModalTitle">Add Article</h3>
-      <form id="articleForm">
-        <input type="hidden" id="articleFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="articleFormTitle" required></div>
-        <div class="form-group"><label>Short Description</label><textarea id="articleFormDesc" rows="3"></textarea></div>
-        <div class="form-group"><label>Thumbnail URL</label><input type="text" id="articleFormThumb" placeholder="https://..."></div>
-        <div class="form-group"><label>Category</label><input type="text" id="articleFormCat" placeholder="e.g. SMC, Risk Management"></div>
-        <div class="form-group"><label>Article Content (HTML)</label><textarea id="articleFormContent" rows="5"></textarea></div>
-        <div class="form-group"><label>Status</label><select id="articleFormStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Video Modal -->
-  <div class="modal-overlay" id="videoModal">
-    <div class="modal">
-      <button class="modal-close" id="videoModalClose">&times;</button>
-      <h3 class="modal-title" id="videoModalTitle">Add Video</h3>
-      <form id="videoForm">
-        <input type="hidden" id="videoFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="videoFormTitle" required></div>
-        <div class="form-group"><label>Description</label><textarea id="videoFormDesc" rows="2"></textarea></div>
-        <div class="form-group"><label>Video URL (YouTube embed)</label><input type="text" id="videoFormUrl" required placeholder="https://www.youtube.com/embed/..."></div>
-        <div class="form-group"><label>Thumbnail URL</label><input type="text" id="videoFormThumb" placeholder="https://..."></div>
-        <div class="form-group"><label>Status</label><select id="videoFormStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Promotion Modal -->
-  <div class="modal-overlay" id="promoModal">
-    <div class="modal">
-      <button class="modal-close" id="promoModalClose">&times;</button>
-      <h3 class="modal-title" id="promoModalTitle">Add Promotion</h3>
-      <form id="promoForm">
-        <input type="hidden" id="promoFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="promoFormTitle" required></div>
-        <div class="form-group"><label>Description</label><textarea id="promoFormDesc" rows="2"></textarea></div>
-        <div class="form-group"><label>Banner URL</label><input type="text" id="promoFormBanner" placeholder="https://..."></div>
-        <div class="form-group"><label>Button Text</label><input type="text" id="promoFormBtn" placeholder="e.g. Learn More"></div>
-        <div class="form-group"><label>Link URL</label><input type="text" id="promoFormLink" placeholder="https://..."></div>
-        <div style="display:flex;gap:10px">
-          <div class="form-group" style="flex:1"><label>Start Date</label><input type="date" id="promoFormStart"></div>
-          <div class="form-group" style="flex:1"><label>End Date</label><input type="date" id="promoFormEnd"></div>
-        </div>
-        <div class="form-group"><label>Status</label><select id="promoFormStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
       </form>
     </div>
   </div>
@@ -3085,12 +3022,12 @@
   </div>
 </main>
 
-<script src="js/admin.js?v=1"></script>
-<script src="js/admin-email.js?v=1"></script>
-<script src="js/admin-contacts.js?v=1"></script>
-<script src="js/admin-ai.js?v=1"></script>
-<script src="js/admin-kyc.js?v=1"></script>
-<script src="js/pwa-install.js" defer></script>
-<script src="js/motion.js" defer></script>
+<script src="js/admin.js?v=5"></script>
+<script src="js/admin-email.js?v=5"></script>
+<script src="js/admin-contacts.js?v=5"></script>
+<script src="js/admin-ai.js?v=5"></script>
+<script src="js/admin-kyc.js?v=5"></script>
+<script src="js/pwa-install.js?v=5" defer></script>
+<script src="js/motion.js?v=5" defer></script>
 </body>
 </html>

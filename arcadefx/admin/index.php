@@ -382,7 +382,17 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
         <span class="welcome-greeting">Welcome back,</span>
         <span class="welcome-name"><?php echo htmlspecialchars($adminUser); ?></span>
       </div>
-      <div class="welcome-role">Administrator</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" class="btn-secondary-admin" id="dashboardRefreshBtn" title="Refresh live metrics from Supabase" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:0.78rem;border-radius:8px;cursor:pointer;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          <span>Refresh Live Data</span>
+        </button>
+        <div class="welcome-role">Administrator</div>
+      </div>
+    </div>
+    <div id="dashboardErrorBanner" style="display:none;margin-bottom:16px;padding:12px 16px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#ef4444;font-size:0.84rem;align-items:center;justify-content:space-between;gap:12px;">
+      <span id="dashboardErrorText">Failed to synchronize dashboard data.</span>
+      <button type="button" class="btn-primary-sm" id="dashboardRetryBtn" style="background:#ef4444;border-color:#ef4444;">Retry Now</button>
     </div>
     <div class="stats-grid" id="statsGrid">
       <div class="stat-card">
@@ -1911,8 +1921,9 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
   <div class="modal-overlay" id="announceModal">
     <div class="modal">
       <button class="modal-close" id="annModalClose">&times;</button>
-      <h3 class="modal-title">New Announcement</h3>
+      <h3 class="modal-title" id="annModalTitle">New Announcement</h3>
       <form id="announceForm">
+        <input type="hidden" id="annFormId">
         <div class="form-group">
           <label>Title</label>
           <input type="text" id="annFormTitle" required>
@@ -1925,81 +1936,6 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
           <label><input type="checkbox" id="annFormActive" checked> Active</label>
         </div>
         <button type="submit" class="btn-primary-sm" style="width:100%">Publish</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Market Overview Announcement Modal -->
-  <div class="modal-overlay" id="moModal">
-    <div class="modal">
-      <button class="modal-close" id="moModalClose">&times;</button>
-      <h3 class="modal-title" id="moModalTitle">New Announcement</h3>
-      <form id="moForm">
-        <input type="hidden" id="moFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="moFormTitle" required></div>
-        <div class="form-group"><label>Description</label><textarea id="moFormDesc" rows="3"></textarea></div>
-        <div class="form-group"><label>Button Text</label><input type="text" id="moFormBtn"></div>
-        <div class="form-group"><label>Button Link</label><input type="text" id="moFormLink"></div>
-        <div class="form-group"><label>Priority</label><input type="number" id="moFormPriority" value="0"></div>
-        <div class="form-group"><label>Status</label><select id="moFormStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Article Modal -->
-  <div class="modal-overlay" id="articleModal">
-    <div class="modal">
-      <button class="modal-close" id="articleModalClose">&times;</button>
-      <h3 class="modal-title" id="articleModalTitle">Add Article</h3>
-      <form id="articleForm">
-        <input type="hidden" id="articleFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="articleFormTitle" required></div>
-        <div class="form-group"><label>Short Description</label><textarea id="articleFormDesc" rows="3"></textarea></div>
-        <div class="form-group"><label>Thumbnail URL</label><input type="text" id="articleFormThumb" placeholder="https://..."></div>
-        <div class="form-group"><label>Category</label><input type="text" id="articleFormCat" placeholder="e.g. SMC, Risk Management"></div>
-        <div class="form-group"><label>Article Content (HTML)</label><textarea id="articleFormContent" rows="5"></textarea></div>
-        <div class="form-group"><label>Status</label><select id="articleFormStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Video Modal -->
-  <div class="modal-overlay" id="videoModal">
-    <div class="modal">
-      <button class="modal-close" id="videoModalClose">&times;</button>
-      <h3 class="modal-title" id="videoModalTitle">Add Video</h3>
-      <form id="videoForm">
-        <input type="hidden" id="videoFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="videoFormTitle" required></div>
-        <div class="form-group"><label>Description</label><textarea id="videoFormDesc" rows="2"></textarea></div>
-        <div class="form-group"><label>Video URL (YouTube embed)</label><input type="text" id="videoFormUrl" required placeholder="https://www.youtube.com/embed/..."></div>
-        <div class="form-group"><label>Thumbnail URL</label><input type="text" id="videoFormThumb" placeholder="https://..."></div>
-        <div class="form-group"><label>Status</label><select id="videoFormStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add Promotion Modal -->
-  <div class="modal-overlay" id="promoModal">
-    <div class="modal">
-      <button class="modal-close" id="promoModalClose">&times;</button>
-      <h3 class="modal-title" id="promoModalTitle">Add Promotion</h3>
-      <form id="promoForm">
-        <input type="hidden" id="promoFormId">
-        <div class="form-group"><label>Title</label><input type="text" id="promoFormTitle" required></div>
-        <div class="form-group"><label>Description</label><textarea id="promoFormDesc" rows="2"></textarea></div>
-        <div class="form-group"><label>Banner URL</label><input type="text" id="promoFormBanner" placeholder="https://..."></div>
-        <div class="form-group"><label>Button Text</label><input type="text" id="promoFormBtn" placeholder="e.g. Learn More"></div>
-        <div class="form-group"><label>Link URL</label><input type="text" id="promoFormLink" placeholder="https://..."></div>
-        <div style="display:flex;gap:10px">
-          <div class="form-group" style="flex:1"><label>Start Date</label><input type="date" id="promoFormStart"></div>
-          <div class="form-group" style="flex:1"><label>End Date</label><input type="date" id="promoFormEnd"></div>
-        </div>
-        <div class="form-group"><label>Status</label><select id="promoFormStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-        <button type="submit" class="btn-primary-sm" style="width:100%">Save</button>
       </form>
     </div>
   </div>

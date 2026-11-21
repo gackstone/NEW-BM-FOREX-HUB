@@ -5,10 +5,14 @@
 (function() {
   'use strict';
 
-  var SB_URL = 'https://rmnudqejyrrklltodiaf.supabase.co';
-  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
+  var runtimeCfg = (typeof window !== 'undefined' && window.BM_ADMIN_CONFIG) ? window.BM_ADMIN_CONFIG : {};
+  var SB_URL = runtimeCfg.SUPABASE_URL || 'https://rmnudqejyrrklltodiaf.supabase.co';
+  var SB_KEY = runtimeCfg.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
 
   function getAuthBearer() {
+    if (window.BMAdminData && typeof window.BMAdminData.getAuthBearer === 'function') {
+      return window.BMAdminData.getAuthBearer();
+    }
     var token = sessionStorage.getItem('bm_admin_token');
     if (!token) {
       try {
@@ -60,22 +64,35 @@
       'Prefer': 'count=exact'
     };
 
-    fetch(SB_URL + '/rest/v1/kyc_verifications?select=*&order=created_at.desc', { headers: headers })
-      .then(function(r) { return r.json(); })
-      .then(function(rows) {
+    var cachedUsers = (window.BMAdminData && typeof window.BMAdminData.getUsers === 'function')
+      ? window.BMAdminData.getUsers()
+      : [];
+
+    var kycReq = fetch(SB_URL + '/rest/v1/kyc_verifications?select=*&order=created_at.desc', { headers: headers }).then(function(r) { return r.json(); });
+    var usersReq = (Array.isArray(cachedUsers) && cachedUsers.length > 0)
+      ? Promise.resolve(cachedUsers)
+      : fetch(SB_URL + '/rest/v1/profiles?select=id,username,email,first_name,last_name&limit=2000', { headers: headers }).then(function(r) { return r.json(); }).catch(function() { return []; });
+
+    Promise.all([kycReq, usersReq])
+      .then(function(resArr) {
+        var rows = resArr[0];
+        var profiles = Array.isArray(resArr[1]) ? resArr[1] : [];
         if (!Array.isArray(rows)) {
           tbody.innerHTML = '<tr><td colspan="6" class="table-empty" style="color:#ef4444">Failed loading KYC verifications from database.</td></tr>';
           return;
         }
+
+        var profileById = {};
+        profiles.forEach(function(p) { if (p && p.id) profileById[p.id] = p; });
 
         var total = rows.length;
         var approved = 0, inReview = 0, declined = 0, pending = 0;
         rows.forEach(function(r) {
           var s = (r.status || '').toLowerCase();
           if (s === 'approved') approved++;
-          else if (s === 'in review') inReview++;
+          else if (s === 'in review' || s === 'pending') inReview++;
           else if (s === 'declined' || s === 'failed') declined++;
-          else if (s === 'pending' || s === 'in progress') pending++;
+          else if (s === 'not started' || s === 'in progress' || s === 'resubmitted') pending++;
         });
 
         var elTotal = document.getElementById('kycStatTotal');
@@ -90,15 +107,22 @@
         if (elPen) elPen.textContent = pending;
 
         var filtered = rows.filter(function(r) {
+          var prof = profileById[r.user_id] || {};
           if (currentStatus && currentStatus !== 'all') {
-            if ((r.status || '').toLowerCase() !== currentStatus.toLowerCase()) return false;
+            var stNorm = (r.status || '').toLowerCase();
+            var filterNorm = currentStatus.toLowerCase();
+            if (filterNorm === 'in review' && (stNorm !== 'in review' && stNorm !== 'pending')) return false;
+            else if (filterNorm !== 'in review' && stNorm !== filterNorm) return false;
           }
           if (currentSearch) {
             var q = currentSearch.toLowerCase();
             var uid = (r.user_id || '').toLowerCase();
             var sid = (r.session_id || '').toLowerCase();
             var doc = (r.document_number || '').toLowerCase();
-            if (uid.indexOf(q) === -1 && sid.indexOf(q) === -1 && doc.indexOf(q) === -1) return false;
+            var uname = (prof.username || '').toLowerCase();
+            var uemail = (prof.email || '').toLowerCase();
+            var ufull = ((prof.first_name || '') + ' ' + (prof.last_name || '')).toLowerCase();
+            if (uid.indexOf(q) === -1 && sid.indexOf(q) === -1 && doc.indexOf(q) === -1 && uname.indexOf(q) === -1 && uemail.indexOf(q) === -1 && ufull.indexOf(q) === -1) return false;
           }
           return true;
         });
@@ -115,14 +139,17 @@
 
         var html = '';
         pageRows.forEach(function(row) {
-          var userDisplay = esc(row.user_id ? (row.user_id.substring(0, 18) + '...') : '--');
+          var prof = profileById[row.user_id] || {};
+          var userDisplay = esc(prof.username || prof.email || (row.user_id ? (row.user_id.substring(0, 18) + '...') : '--'));
+          var fullName = (prof.first_name || prof.last_name) ? esc(((prof.first_name || '') + ' ' + (prof.last_name || '')).trim()) : '';
           var shortSession = esc(row.session_id ? (row.session_id.substring(0, 8) + '...' + row.session_id.substring(row.session_id.length - 4)) : '--');
           var createdStr = row.created_at ? new Date(row.created_at).toLocaleDateString() : '--';
           var completedStr = row.completed_at ? new Date(row.completed_at).toLocaleDateString() : '--';
 
           html += '<tr>'
             + '<td data-label="User">'
-              + '<div style="font-weight:600;color:var(--ink);">Trader Account</div>'
+              + '<div style="font-weight:600;color:var(--ink);">' + userDisplay + '</div>'
+              + (fullName ? '<div style="font-size:0.75rem;color:var(--ink-muted);">' + fullName + '</div>' : '')
               + '<div style="font-size:0.72rem;color:var(--ink-dim);font-family:monospace;">ID: ' + esc(row.user_id) + '</div>'
             + '</td>'
             + '<td data-label="Session ID">'
@@ -472,27 +499,29 @@
         body.innerHTML = '<tr><td colspan="5" class="table-empty">Loading webhook logs...</td></tr>';
         modal.style.display = 'flex';
 
-        fetch('api/kyc-management.php?action=webhook_logs')
-          .then(function(r) { return r.json(); })
-          .then(function(res) {
-            if (!res.success || !res.logs || res.logs.length === 0) {
+        fetch(SB_URL + '/rest/v1/kyc_webhook_logs?select=*&order=created_at.desc&limit=50', {
+          headers: { 'apikey': SB_KEY, 'Authorization': getAuthBearer() }
+        })
+          .then(function(r) { return r.ok ? r.json() : []; })
+          .then(function(logs) {
+            if (!Array.isArray(logs) || logs.length === 0) {
               body.innerHTML = '<tr><td colspan="5" class="table-empty">No webhook activity logged yet.</td></tr>';
               return;
             }
             var h = '';
-            res.logs.forEach(function(l) {
+            logs.forEach(function(l) {
               h += '<tr>'
-                + '<td style="font-family:monospace;font-size:0.75rem;">' + esc(l.event_id) + '</td>'
-                + '<td style="font-family:monospace;font-size:0.75rem;">' + esc(l.session_id) + '</td>'
-                + '<td>' + esc(l.event_type) + '</td>'
-                + '<td>' + getStatusBadge(l.status) + '</td>'
+                + '<td style="font-family:monospace;font-size:0.75rem;">' + esc(l.event_id || l.id) + '</td>'
+                + '<td style="font-family:monospace;font-size:0.75rem;">' + esc(l.session_id || '--') + '</td>'
+                + '<td>' + esc(l.event_type || 'webhook') + '</td>'
+                + '<td>' + getStatusBadge(l.status || 'Processed') + '</td>'
                 + '<td style="font-size:0.78rem;color:#8fa3b8;">' + esc(l.processed_at || l.created_at) + '</td>'
               + '</tr>';
             });
             body.innerHTML = h;
           })
-          .catch(function(e) {
-            body.innerHTML = '<tr><td colspan="5" class="table-empty" style="color:#ef4444">Failed to load webhook logs.</td></tr>';
+          .catch(function() {
+            body.innerHTML = '<tr><td colspan="5" class="table-empty">No webhook activity logged yet.</td></tr>';
           });
       });
     }
@@ -515,32 +544,49 @@
         submitBtn.disabled = true;
         submitBtn.textContent = 'Applying...';
 
-        fetch('api/kyc-management.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'override',
-            user_id: userId,
-            new_status: newStatus,
-            reason: reason
-          })
+        var updatePayload = {
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        };
+        if (newStatus === 'Approved') {
+          updatePayload.completed_at = new Date().toISOString();
+        } else if (newStatus === 'Declined') {
+          updatePayload.failure_reason = reason;
+        }
+
+        fetch(SB_URL + '/rest/v1/kyc_verifications?user_id=eq.' + encodeURIComponent(userId), {
+          method: 'PATCH',
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': getAuthBearer(),
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify(updatePayload)
         })
-          .then(function(r) { return r.json(); })
-          .then(function(res) {
+          .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function() {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Confirm Override';
-            if (res.success) {
-              alert('KYC Status successfully overridden to: ' + newStatus);
-              window.closeKycOverrideModal();
-              loadKycVerifications();
-            } else {
-              alert('Override failed: ' + (res.error || 'Server rejected request.'));
+            if (window.BMAdminData && typeof window.BMAdminData.logAudit === 'function') {
+              window.BMAdminData.logAudit({
+                action: 'KYC_STATUS_OVERRIDE',
+                target_type: 'kyc_verification',
+                target_id: userId,
+                details: { new_status: newStatus, reason: reason }
+              });
             }
+            alert('KYC Status successfully overridden to: ' + newStatus);
+            window.closeKycOverrideModal();
+            loadKycVerifications();
           })
           .catch(function(err) {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Confirm Override';
-            alert('Network error while overriding KYC status.');
+            alert('Error overriding KYC status: ' + (err.message || 'Request failed'));
           });
       });
     }
@@ -591,4 +637,5 @@
 
   // Export to window
   window.loadKycVerifications = loadKycVerifications;
+  window.loadKycSection = loadKycVerifications;
 })();

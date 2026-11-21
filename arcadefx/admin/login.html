@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <script>(function(){try{var m=localStorage.getItem('bm_theme')||localStorage.getItem('bmTheme')||localStorage.getItem('theme')||(document.cookie.match(/(?:^|;\s*)bm_theme=([^;]+)/)||[])[1]||'system';var r=m==='system'||!m?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.setAttribute('data-theme',r);document.documentElement.setAttribute('data-theme-mode',m);document.documentElement.classList.toggle('dark',r==='dark');document.documentElement.style.colorScheme=r;}catch(e){}})();</script>
-<link rel="stylesheet" href="css/theme-light.css?v=1">
-<script src="js/theme.js" defer></script>
+<link rel="stylesheet" href="css/theme-light.css?v=5">
+<script src="js/theme.js?v=5" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administrator Sign In — BM Forex Hub</title>
@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/motion.css?v=1">
-<link rel="stylesheet" href="css/admin-mobile.css?v=1">
+<link rel="stylesheet" href="css/motion.css?v=5">
+<link rel="stylesheet" href="css/admin-mobile.css?v=5">
 <style>
 :root {
   --void:          #080A0B;
@@ -436,20 +436,151 @@ function togglePasswordVisibility() {
   }
 }
 
-var SB_URL = 'https://rmnudqejyrrklltodiaf.supabase.co';
-var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
+var CFG = window.BM_ADMIN_CONFIG || {};
+var SB_URL = CFG.SUPABASE_URL || 'https://rmnudqejyrrklltodiaf.supabase.co';
+var SB_KEY = CFG.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtbnVkcWVqeXJya2xsdG9kaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNTQyOTYsImV4cCI6MjEwNTkzMDI5Nn0.2Tg6KzAFA7gnQ09tQPhz_lES4X5by09-n3G1PePXId8';
+
+// Clear session if navigated with ?logout=1
+if (window.location.search.indexOf('logout=1') !== -1) {
+  try {
+    sessionStorage.clear();
+    localStorage.removeItem('bm_admin_session');
+  } catch (e) {}
+}
+
+// Supabase Auth client adapter implementing signInWithPassword and signOut
+var supabase = {
+  auth: {
+    signInWithPassword: async function(credentials) {
+      var cleanEmail = String((credentials && credentials.email) || '').trim().toLowerCase();
+      var password = String((credentials && credentials.password) || '');
+      var res;
+      try {
+        res = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: {
+            'apikey': SB_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email: cleanEmail, password: password })
+        });
+      } catch (networkErr) {
+        return {
+          data: { user: null, session: null },
+          error: {
+            status: 0,
+            isNetworkError: true,
+            message: 'Network error: Unable to reach Supabase authentication service. Please check your connection and try again.'
+          }
+        };
+      }
+
+      var payload = {};
+      try {
+        payload = await res.json();
+      } catch (parseErr) {}
+
+      if (!res.ok || !payload.access_token) {
+        var rawMsg = payload.error_description || payload.msg || payload.message || payload.error || '';
+        var friendlyMsg = 'Invalid credentials: Incorrect email/username or password.';
+        if (String(rawMsg).toLowerCase().indexOf('email not confirmed') !== -1) {
+          friendlyMsg = 'Email not confirmed: Please confirm the administrator email in Supabase Auth.';
+        }
+        return {
+          data: { user: null, session: null },
+          error: {
+            status: res.status,
+            message: friendlyMsg,
+            rawMessage: rawMsg
+          }
+        };
+      }
+
+      return {
+        data: {
+          user: payload.user || null,
+          session: payload
+        },
+        error: null
+      };
+    },
+    signOut: async function(accessToken) {
+      var token = accessToken || sessionStorage.getItem('bm_admin_token') || '';
+      try {
+        sessionStorage.clear();
+        localStorage.removeItem('bm_admin_session');
+      } catch (e) {}
+      if (!token) return { error: null };
+      try {
+        await fetch(SB_URL + '/auth/v1/logout', {
+          method: 'POST',
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': 'Bearer ' + token
+          }
+        });
+      } catch (e) {}
+      return { error: null };
+    }
+  }
+};
+
+async function resolveAdminEmail(identifier) {
+  var trimmed = String(identifier || '').trim();
+  if (trimmed.indexOf('@') !== -1) {
+    return trimmed.toLowerCase();
+  }
+
+  // 1. Try database RPC get_email_by_username
+  try {
+    var rpcRes = await fetch(SB_URL + '/rest/v1/rpc/get_email_by_username', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_username: trimmed })
+    });
+    if (rpcRes.ok) {
+      var resolvedEmail = await rpcRes.json();
+      if (resolvedEmail && typeof resolvedEmail === 'string' && resolvedEmail.indexOf('@') !== -1) {
+        return resolvedEmail.trim().toLowerCase();
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback: query public.profiles by username or email local-part
+  try {
+    var profRes = await fetch(
+      SB_URL + '/rest/v1/profiles?select=email,username,role&or=(username.ilike.' +
+      encodeURIComponent(trimmed) + ',email.ilike.' + encodeURIComponent(trimmed + '@%') + ')&limit=5',
+      { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } }
+    );
+    if (profRes.ok) {
+      var rows = await profRes.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        var adminMatch = rows.find(function(r) {
+          var role = String(r.role || '').toLowerCase();
+          return (role === 'admin' || role === 'super_admin' || role === 'superadmin') && r.email;
+        }) || rows[0];
+        if (adminMatch && adminMatch.email) {
+          return String(adminMatch.email).trim().toLowerCase();
+        }
+      }
+    }
+  } catch (e) {}
+
+  return '';
+}
 
 document.getElementById('adminLoginForm').addEventListener('submit', async function(e) {
   e.preventDefault();
-  var u = document.getElementById('username').value.trim();
+  var rawUsernameOrEmail = document.getElementById('username').value.trim();
   var p = document.getElementById('password').value;
   var errBox = document.getElementById('errorBox');
   var errMsg = document.getElementById('errorMsg');
   var loginBtn = document.getElementById('loginBtn');
   errBox.style.display = 'none';
 
-  if (!u || !p) {
-    errMsg.textContent = 'Please enter both username/email and password.';
+  if (!rawUsernameOrEmail || !p) {
+    errMsg.textContent = 'Please enter both admin email/username and security password.';
     errBox.style.display = 'flex';
     return;
   }
@@ -458,53 +589,110 @@ document.getElementById('adminLoginForm').addEventListener('submit', async funct
   loginBtn.innerHTML = '<span>Authorizing Access...</span>';
 
   try {
-    var email = u.trim().toLowerCase();
-    // If username without @ was entered, resolve email
-    if (!u.includes('@')) {
-      var rpcRes = await fetch(SB_URL + '/rest/v1/rpc/get_email_by_username', {
+    var email = await resolveAdminEmail(rawUsernameOrEmail);
+    if (!email) {
+      throw new Error('Invalid credentials: Username "' + rawUsernameOrEmail + '" could not be resolved to an administrator account.');
+    }
+
+    var authResult = await supabase.auth.signInWithPassword({
+      email: email,
+      password: p
+    });
+
+    if (authResult.error || !authResult.data || !authResult.data.session) {
+      throw new Error((authResult.error && authResult.error.message) || 'Invalid credentials: Incorrect email or password.');
+    }
+
+    var session = authResult.data.session;
+    var user = authResult.data.user || {};
+    var accessToken = session.access_token;
+    var userId = user.id || '';
+    var userEmail = String(user.email || email).trim().toLowerCase();
+
+    // Confirm administrator status from the database (public.is_admin() + public.profiles), NEVER client state
+    var dbIsAdmin = false;
+    var dbRole = '';
+    var dbUsername = userEmail.split('@')[0] || 'Admin';
+
+    try {
+      var isAdminRes = await fetch(SB_URL + '/rest/v1/rpc/is_admin', {
         method: 'POST',
-        headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_username: u.trim() })
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + accessToken,
+          'Content-Type': 'application/json'
+        },
+        body: '{}'
       });
-      if (rpcRes.ok) {
-        var resolvedEmail = await rpcRes.json();
-        if (resolvedEmail) email = resolvedEmail.trim().toLowerCase();
+      if (isAdminRes.ok) {
+        var isAdminVal = await isAdminRes.json();
+        if (isAdminVal === true) dbIsAdmin = true;
+      }
+    } catch (rpcErr) {}
+
+    if (userId || userEmail) {
+      var filterClause = userId && userEmail
+        ? 'or=(id.eq.' + encodeURIComponent(userId) + ',email.ilike.' + encodeURIComponent(userEmail) + ')'
+        : (userId ? 'id=eq.' + encodeURIComponent(userId) : 'email=ilike.' + encodeURIComponent(userEmail));
+
+      var profRes = await fetch(
+        SB_URL + '/rest/v1/profiles?select=id,username,email,first_name,last_name,role,status&' + filterClause + '&limit=5',
+        {
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': 'Bearer ' + accessToken
+          }
+        }
+      );
+
+      if (profRes.ok) {
+        var profRows = await profRes.json();
+        if (Array.isArray(profRows) && profRows.length > 0) {
+          var prof = profRows.find(function(r) { return r.id === userId; }) || profRows[0];
+          dbRole = String(prof.role || '').toLowerCase();
+          if (prof.username) {
+            dbUsername = prof.username;
+          } else if (prof.first_name) {
+            dbUsername = ((prof.first_name || '') + ' ' + (prof.last_name || '')).trim();
+          }
+          var statusLower = String(prof.status || 'active').toLowerCase();
+          if (statusLower === 'suspended' || statusLower === 'deleted') {
+            await supabase.auth.signOut(accessToken);
+            throw new Error('Access denied: This account has been suspended.');
+          }
+          if (dbRole === 'admin' || dbRole === 'superadmin' || dbRole === 'super_admin') {
+            dbIsAdmin = true;
+          } else {
+            dbIsAdmin = false;
+          }
+        }
       }
     }
 
-    var authRes = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: p })
-    });
-
-    var data = await authRes.json();
-    if (!authRes.ok || !data.access_token) {
-      throw new Error(data.error_description || data.msg || 'Invalid administrator credentials. Access unauthorized.');
+    if (!dbIsAdmin) {
+      await supabase.auth.signOut(accessToken);
+      throw new Error('Access denied: This account is not authorized as an administrator.');
     }
 
-    // Verify administrator role
-    var permanentAdmins = [
-      'bonfacewana3072@gmail.com',
-      'langatgift6@gmail.com',
-      'gackstoneb@gmail.com',
-      'info@admin.bmforexhub.exchange'
-    ];
-    var userEmail = (data.user && data.user.email ? data.user.email.toLowerCase() : '');
-    var userMetaRole = (data.user && data.user.user_metadata && data.user.user_metadata.role) || '';
+    var expiresAt = session.expires_at
+      ? (session.expires_at * 1000)
+      : (Date.now() + ((session.expires_in || 3600) * 1000));
 
-    if (!permanentAdmins.includes(userEmail) && userMetaRole !== 'admin' && userMetaRole !== 'superadmin') {
-      throw new Error('Access denied. This authenticated account does not possess administrator clearance.');
-    }
-
-    // Persist authenticated administrative session & JWT
+    // Persist authenticated administrative session & JWT across page refreshes
     sessionStorage.setItem('bm_admin_auth', 'true');
-    sessionStorage.setItem('bm_admin_token', data.access_token);
-    sessionStorage.setItem('bm_admin_refresh_token', data.refresh_token || '');
-    sessionStorage.setItem('bm_admin_user', data.user.email);
+    sessionStorage.setItem('bm_admin_token', accessToken);
+    sessionStorage.setItem('bm_admin_refresh_token', session.refresh_token || '');
+    sessionStorage.setItem('bm_admin_user', userEmail);
+    sessionStorage.setItem('bm_admin_role', dbRole || 'admin');
     localStorage.setItem('bm_admin_session', JSON.stringify({
-      user: data.user.email,
-      token: data.access_token,
+      user: userEmail,
+      email: userEmail,
+      username: dbUsername,
+      user_id: userId,
+      role: dbRole || 'admin',
+      token: accessToken,
+      refresh_token: session.refresh_token || '',
+      expires_at: expiresAt,
       time: Date.now()
     }));
 
@@ -512,12 +700,12 @@ document.getElementById('adminLoginForm').addEventListener('submit', async funct
   } catch (err) {
     loginBtn.disabled = false;
     loginBtn.innerHTML = '<span>Authorize & Enter</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
-    errMsg.textContent = err.message || 'Authorization failed. Please verify credentials.';
+    errMsg.textContent = (err && err.message) ? err.message : 'Authorization failed. Please verify credentials.';
     errBox.style.display = 'flex';
   }
 });
 </script>
-<script src="js/pwa-install.js" defer></script>
-<script src="js/motion.js" defer></script>
+<script src="js/pwa-install.js?v=5" defer></script>
+<script src="js/motion.js?v=5" defer></script>
 </body>
 </html>
