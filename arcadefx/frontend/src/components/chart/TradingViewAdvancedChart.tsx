@@ -181,12 +181,49 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       }
     };
 
+    const syncMobileWidgetDimensions = (widgetContainer: HTMLDivElement) => {
+      if (isCancelled || typeof window === 'undefined') return;
+      if (window.innerWidth >= 1024) return; // Desktop (>= 1024px) untouched
+
+      const bounds = container.getBoundingClientRect();
+      const totalH = Math.floor(bounds.height);
+      const totalW = Math.floor(bounds.width);
+      if (totalH < 160 || totalW <= 0) return;
+
+      const copyrightHeight = 28;
+      const iframeH = Math.max(140, totalH - copyrightHeight);
+
+      widgetContainer.style.height = `${totalH}px`;
+      widgetContainer.style.width = `${totalW}px`;
+      widgetContainer.style.display = 'flex';
+      widgetContainer.style.flexDirection = 'column';
+
+      const inner = widgetContainer.querySelector<HTMLElement>('.tradingview-widget-container__widget');
+      if (inner) {
+        inner.style.height = `${iframeH}px`;
+        inner.style.minHeight = `${iframeH}px`;
+        inner.style.width = `${totalW}px`;
+        inner.style.flex = '1 1 0%';
+      }
+
+      const iframe = widgetContainer.querySelector<HTMLIFrameElement>('iframe');
+      if (iframe) {
+        iframe.style.height = `${iframeH}px`;
+        iframe.style.minHeight = `${iframeH}px`;
+        iframe.style.width = `${totalW}px`;
+        iframe.style.flex = '1 1 0%';
+        iframe.setAttribute('height', String(iframeH));
+        iframe.setAttribute('width', String(totalW));
+      }
+    };
+
     const mountDirectIframeFallback = (widgetContainer: HTMLDivElement) => {
       if (isCancelled || isReadyRef.current) return;
       // Only mount fallback if embed-widget-advanced-chart.js hasn't created an iframe yet
       const existingIframe = widgetContainer.querySelector('iframe');
       if (existingIframe) {
         attachIframeLoadHandler(existingIframe);
+        syncMobileWidgetDimensions(widgetContainer);
         return;
       }
 
@@ -206,7 +243,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       iframe.allowFullscreen = true;
       iframe.scrolling = 'no';
       iframe.style.cssText =
-        'user-select: none; box-sizing: border-box; display: block; height: 100%; width: 100%;';
+        'user-select: none; box-sizing: border-box; display: block; height: calc(100% - 28px); width: 100%;';
       iframe.src = `${TV_IFRAME_BASE_URL}?locale=en#${encodeURIComponent(JSON.stringify(config))}`;
 
       attachIframeLoadHandler(iframe);
@@ -217,7 +254,10 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       } else {
         widgetContainer.insertBefore(iframe, widgetContainer.firstChild);
       }
+      syncMobileWidgetDimensions(widgetContainer);
     };
+
+    let activeWidgetContainer: HTMLDivElement | null = null;
 
     const mountWidget = () => {
       if (isCancelled || hasMountedWidget) return;
@@ -228,6 +268,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
 
       // Create official TradingView container hierarchy
       const widgetContainer = document.createElement('div');
+      activeWidgetContainer = widgetContainer;
       widgetContainer.className = 'tradingview-widget-container';
       widgetContainer.style.height = '100%';
       widgetContainer.style.width = '100%';
@@ -235,7 +276,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
 
       const widgetInner = document.createElement('div');
       widgetInner.className = 'tradingview-widget-container__widget';
-      widgetInner.style.height = isDesktopViewport ? 'calc(100% - 28px)' : '100%';
+      widgetInner.style.height = 'calc(100% - 28px)';
       widgetInner.style.width = '100%';
       widgetInner.style.backgroundColor = activePalette.backgroundColor;
 
@@ -248,7 +289,6 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       copyright.style.color = activePalette.secondaryTextColor;
       copyright.style.backgroundColor = activePalette.backgroundColor;
       copyright.style.borderTop = `1px solid ${activePalette.borderColor}`;
-      copyright.style.display = isDesktopViewport ? 'block' : 'none';
 
       const copyrightLink = document.createElement('a');
       copyrightLink.href = `https://www.tradingview.com/symbols/${encodeURIComponent(activeTvSymbol)}/`;
@@ -263,12 +303,15 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       widgetContainer.appendChild(copyright);
       container.appendChild(widgetContainer);
 
+      syncMobileWidgetDimensions(widgetContainer);
+
       // Observe widgetContainer (NOT widgetInner, because TradingView's script replaces widgetInner with iframe)
       mutationObserver = new MutationObserver(() => {
         if (isCancelled) return;
         const injectedIframe = widgetContainer.querySelector('iframe');
         if (injectedIframe) {
           attachIframeLoadHandler(injectedIframe);
+          syncMobileWidgetDimensions(widgetContainer);
         }
       });
 
@@ -329,32 +372,36 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       }, WIDGET_TIMEOUT_MS);
     };
 
-    // Ensure container has measurable dimensions before mounting the widget
+    // Ensure container has measurable dimensions before mounting the widget, and keep syncing on mobile/tablet resizes
+    const minMountHeight = isDesktopViewport ? 1 : 160;
     const rect = container.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
+    if (rect.width > 0 && rect.height >= minMountHeight) {
       mountWidget();
-    } else if (typeof ResizeObserver !== 'undefined') {
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const { width, height: h } = entry.contentRect;
-          if (width > 0 && h > 0 && !hasMountedWidget) {
-            resizeObserver?.disconnect();
-            resizeObserver = null;
-            mountWidget();
-            break;
+          if (width > 0 && h >= minMountHeight) {
+            if (!hasMountedWidget) {
+              mountWidget();
+            } else if (activeWidgetContainer) {
+              syncMobileWidgetDimensions(activeWidgetContainer);
+            }
           }
         }
       });
       resizeObserver.observe(container);
-      // Safety fallback in case ResizeObserver doesn't fire (e.g. headless test environments)
+      // Safety fallback in case ResizeObserver doesn't fire immediately
       setTimeout(() => {
         if (!isCancelled && !hasMountedWidget) {
-          resizeObserver?.disconnect();
-          resizeObserver = null;
           mountWidget();
+        } else if (!isCancelled && activeWidgetContainer) {
+          syncMobileWidgetDimensions(activeWidgetContainer);
         }
       }, 150);
-    } else {
+    } else if (!hasMountedWidget) {
       mountWidget();
     }
 
@@ -389,25 +436,20 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // Handle orientation change and resize across breakpoints
+  // Re-mount widget only when crossing the 1024px mobile/tablet <-> desktop breakpoint
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
-    let prevWidth = typeof window !== 'undefined' ? window.innerWidth : 0;
-    let prevHeight = typeof window !== 'undefined' ? window.innerHeight : 0;
+    let prevIsDesktop = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
 
     const handleWindowChange = () => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        const curWidth = window.innerWidth;
-        const curHeight = window.innerHeight;
-        const crossedBreakpoint = (prevWidth >= 1024) !== (curWidth >= 1024);
-        const dimensionChanged = Math.abs(curWidth - prevWidth) > 80 || Math.abs(curHeight - prevHeight) > 80;
-        if (crossedBreakpoint || dimensionChanged) {
-          prevWidth = curWidth;
-          prevHeight = curHeight;
+        const curIsDesktop = window.innerWidth >= 1024;
+        if (curIsDesktop !== prevIsDesktop) {
+          prevIsDesktop = curIsDesktop;
           setRetryCount((prev) => prev + 1);
         }
-      }, 200);
+      }, 180);
     };
 
     window.addEventListener('resize', handleWindowChange);
@@ -424,7 +466,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
   return (
     <div
       ref={wrapperRef}
-      className={`relative w-full h-full min-w-0 min-h-0 lg:min-h-[500px] rounded-none lg:rounded-xl overflow-hidden border-0 lg:border lg:border-border bg-chart-bg transition-colors duration-150 ${
+      className={`mobile-charts-widget-wrapper relative w-full h-full min-w-0 min-h-0 lg:min-h-[500px] rounded-xl overflow-hidden border border-border bg-chart-bg transition-colors duration-150 ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none border-none' : ''
       } ${className}`}
       style={{ height: containerHeight }}
@@ -512,7 +554,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       {/* Native TradingView Widget Container */}
       <div
         ref={containerRef}
-        className="w-full h-full min-w-0 min-h-0 bg-chart-bg"
+        className="mobile-charts-widget-host w-full h-full min-w-0 min-h-0 bg-chart-bg"
         style={{ height: '100%', width: '100%' }}
       />
     </div>

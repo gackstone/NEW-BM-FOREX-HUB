@@ -62,7 +62,7 @@ export const AdminLayout: React.FC = () => {
         <main
           className={
             isChartsRoute
-              ? 'flex-1 min-h-0 flex flex-col w-full max-w-none p-0 lg:p-4 pb-[calc(4rem+max(0.35rem,env(safe-area-inset-bottom,0px)))] lg:pb-4 animate-in fade-in duration-200'
+              ? 'mobile-charts-main flex-1 flex flex-col min-w-0 min-h-0 p-2 sm:p-3 lg:p-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-4 w-full max-w-none animate-in fade-in duration-200'
               : 'flex-1 p-4 sm:p-6 lg:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-8 w-full max-w-[1600px] mx-auto animate-in fade-in duration-200'
           }
         >
