@@ -1,8 +1,6 @@
 import React, { useCallback } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  PanelLeftClose,
-  PanelLeftOpen,
   LogOut,
   Settings,
   ShieldAlert
@@ -17,21 +15,24 @@ import {
 import { SidebarTooltip } from './SidebarTooltip';
 
 export interface AdminSidebarProps {
-  isExpanded: boolean;
-  isHovered: boolean;
-  isEffectiveExpanded: boolean;
-  onToggleExpand: () => void;
-  onPointerEnter: (e: React.PointerEvent) => void;
-  onPointerLeave: (e: React.PointerEvent) => void;
+  isExpanded?: boolean;
+  isHovered?: boolean;
+  isEffectiveExpanded?: boolean;
+  onToggleExpand?: () => void;
+  onPointerEnter?: (e: React.PointerEvent) => void;
+  onPointerLeave?: (e: React.PointerEvent) => void;
+  onFocus?: () => void;
+  onBlur?: (e: React.FocusEvent) => void;
 }
 
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   isExpanded,
-  isHovered,
-  isEffectiveExpanded,
-  onToggleExpand,
+  isHovered = false,
+  isEffectiveExpanded = isHovered,
   onPointerEnter,
-  onPointerLeave
+  onPointerLeave,
+  onFocus,
+  onBlur
 }) => {
   const auth = useAuth() as ReturnType<typeof useAuth> & {
     logout?: () => unknown;
@@ -68,11 +69,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       aria-label="Administrator Navigation"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
-      className={`admin-sidebar hidden lg:flex flex-col shrink-0 h-[100dvh] bg-surface border-r border-border select-none z-30 transition-[width] duration-250 ease-in-out ${
-        isEffectiveExpanded ? 'w-[256px]' : 'w-[72px]'
+      onFocus={onFocus}
+      onBlur={onBlur}
+      className={`admin-sidebar hidden lg:flex flex-col fixed top-0 left-0 bottom-0 h-[100dvh] bg-surface border-r border-border select-none z-40 transition-[width] transition-shadow duration-250 ease-in-out ${
+        isHovered
+          ? 'w-[256px] shadow-xl shadow-black/10 dark:shadow-black/50'
+          : 'w-[72px] shadow-none'
       }`}
     >
-      {/* 1. Brand & Collapse/Expand Header (Height: 64px, perfectly aligned with AdminHeader) */}
+      {/* 1. Brand Header (Height: 64px, perfectly aligned with AdminHeader) */}
       <div className="h-16 min-h-[64px] border-b border-border flex items-center justify-between px-3 shrink-0 overflow-hidden">
         <NavLink
           to="/dashboard"
@@ -98,7 +103,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           {/* Brand Wordmark (visible in expanded state) */}
           <div
             className={`flex flex-col pl-2 min-w-0 transition-opacity duration-200 overflow-hidden ${
-              isEffectiveExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              isHovered ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
           >
             <span className="font-heading font-extrabold text-[15px] tracking-tight text-[#102D2B] dark:text-white whitespace-nowrap truncate">
@@ -109,23 +114,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             </span>
           </div>
         </NavLink>
-
-        {/* Toggle Collapse/Expand Button (visible in expanded state or on hover) */}
-        {isEffectiveExpanded && (
-          <button
-            type="button"
-            onClick={onToggleExpand}
-            aria-label={isExpanded ? 'Collapse sidebar' : 'Keep sidebar expanded'}
-            title={isExpanded ? 'Collapse sidebar' : 'Keep sidebar expanded'}
-            className="p-1.5 rounded-lg text-content-muted hover:text-content-primary hover:bg-surface-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
-          >
-            {isExpanded ? (
-              <PanelLeftClose className="w-4 h-4" />
-            ) : (
-              <PanelLeftOpen className="w-4 h-4 text-primary" />
-            )}
-          </button>
-        )}
       </div>
 
       {/* 2. Scrollable Navigation List (Items 1 to 14) */}

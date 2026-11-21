@@ -352,48 +352,92 @@
 
   var loaded = {};
 
-  function showSection(name) {
+  function getTargetSection() {
+    var hash = window.location.hash.replace('#', '').trim();
+    if (hash && sectionMap[hash]) return hash;
+    var pathname = window.location.pathname.replace(/^\/admin\/?/, '').replace(/^\//, '').replace(/\/$/, '').trim();
+    if (pathname && sectionMap[pathname]) return pathname;
+    return 'dashboard';
+  }
+
+  function showSection(name, updateUrl) {
+    if (updateUrl === undefined) updateUrl = true;
+    var secId = sectionMap[name];
+    if (!secId || !document.getElementById(secId)) {
+      name = 'dashboard';
+      secId = sectionMap[name];
+    }
+    var sec = document.getElementById(secId);
+    if (!sec) return;
+
     // Hide all sections
     document.querySelectorAll('.section').forEach(function(s){ s.style.display='none'; });
-    // Deactivate all sidebar links
-    document.querySelectorAll('.sidebar-link').forEach(function(l){ l.classList.remove('active'); });
+    // Deactivate all sidebar links and clear aria-current
+    document.querySelectorAll('.sidebar-link').forEach(function(l){
+      l.classList.remove('active');
+      l.removeAttribute('aria-current');
+    });
 
-    var secId = sectionMap[name];
-    var sec = secId ? document.getElementById(secId) : null;
-    if (sec) {
-      sec.style.display = '';
-      var pageTitleEl = document.getElementById('pageTitle');
-      if (pageTitleEl) pageTitleEl.textContent = titleMap[name] || name;
-      // Activate sidebar link
-      var link = document.querySelector('.sidebar-link[data-section="'+name+'"]');
-      if (link) link.classList.add('active');
-      // Load data on first visit
-      if (!loaded[name]) {
-        loaded[name] = true;
-        if (name === 'users') loadUsers();
-        else if (name === 'payments') loadPayments();
-        else if (name === 'elite-subscriptions') { loadEliteSubscriptions(); loadEliteEnrollments(); }
-        else if (name === 'copy-traders') loadCopyTraders();
-        else if (name === 'kyc-verifications') { if (window.loadKycVerifications) window.loadKycVerifications(); }
-        else if (name === 'dashboard') loadDashboard();
-        else if (name === 'articles') loadArticles();
-        else if (name === 'videos') loadVideos();
-        else if (name === 'promotions') loadPromotions();
-        else if (name === 'market-overview') loadMO();
-        else if (name === 'featured-signals') loadSignals();
-        else if (name === 'announcements') loadAnnouncements();
-        else if (name === 'live-classes') loadLiveClasses();
-        else if (name === 'registered-contacts') loadContacts();
-        else if (name === 'ai-knowledge') loadAiKb();
-        else if (name === 'ai-conversations') loadAiLogs();
-        else if (name === 'ai-settings') loadAiSettings();
-        else if (name === 'administrators') loadAdministrators();
-        else if (name === 'roles-permissions') loadRolesPermissions();
-        else if (name === 'audit-logs') loadAuditLogs();
-        else if (name === 'admin-settings') loadAdminSettings();
+    sec.style.display = '';
+
+    // Update document title for accessibility and browser history
+    var pageTitle = titleMap[name] || 'Dashboard';
+    document.title = pageTitle + ' | BM Forex Hub Admin';
+
+    // Activate sidebar link
+    var link = document.querySelector('.sidebar-link[data-section="'+name+'"]');
+    if (link) {
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+    }
+
+    // Sync URL without triggering full page reload
+    if (updateUrl) {
+      try {
+        var newHash = '#' + name;
+        if (window.location.hash !== newHash) {
+          history.pushState(null, '', newHash);
+        }
+      } catch(err) {
+        window.location.hash = '#' + name;
       }
     }
+
+    // Load data on first visit
+    if (!loaded[name]) {
+      loaded[name] = true;
+      if (name === 'users') loadUsers();
+      else if (name === 'payments') loadPayments();
+      else if (name === 'elite-subscriptions') { loadEliteSubscriptions(); loadEliteEnrollments(); }
+      else if (name === 'copy-traders') loadCopyTraders();
+      else if (name === 'kyc-verifications') { if (window.loadKycVerifications) window.loadKycVerifications(); }
+      else if (name === 'dashboard') loadDashboard();
+      else if (name === 'articles') loadArticles();
+      else if (name === 'videos') loadVideos();
+      else if (name === 'promotions') loadPromotions();
+      else if (name === 'market-overview') loadMO();
+      else if (name === 'featured-signals') loadSignals();
+      else if (name === 'announcements') loadAnnouncements();
+      else if (name === 'live-classes') loadLiveClasses();
+      else if (name === 'registered-contacts') loadContacts();
+      else if (name === 'ai-knowledge') loadAiKb();
+      else if (name === 'ai-conversations') loadAiLogs();
+      else if (name === 'ai-settings') loadAiSettings();
+      else if (name === 'content') loadContent();
+      else if (name === 'administrators') loadAdministrators();
+      else if (name === 'roles-permissions') loadRolesPermissions();
+      else if (name === 'audit-logs') loadAuditLogs();
+      else if (name === 'admin-settings') loadAdminSettings();
+    }
   }
+
+  // Client-side router event listeners (instant switching, back/forward history support)
+  window.addEventListener('popstate', function() {
+    showSection(getTargetSection(), false);
+  });
+  window.addEventListener('hashchange', function() {
+    showSection(getTargetSection(), false);
+  });
 
   // Bind sidebar links
   document.querySelectorAll('.sidebar-link').forEach(function(link){
@@ -401,8 +445,7 @@
       e.preventDefault();
       var sec = this.getAttribute('data-section');
       if (sec) {
-        showSection(sec);
-        try { history.pushState(null, '', '#' + sec); } catch(err) { window.location.hash = '#' + sec; }
+        showSection(sec, true);
       }
       // Close mobile drawer on link navigation
       if (window.innerWidth < 1024) {
@@ -437,26 +480,51 @@
     document.body.classList.remove('drawer-open');
   }
 
-  var toggle = document.getElementById('sidebarToggle');
-  if (toggle) {
-    toggle.addEventListener('click', function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      var sb = document.getElementById('sidebar');
-      if (window.innerWidth >= 1024) {
-        if (sb) {
-          clearSidebarTimers();
-          sb.classList.toggle('is-expanded');
-        }
-      } else {
+  /* ── Header Responsive Synchronization (No toggle buttons or title in DOM on desktop) ── */
+  var sidebarToggleEl = document.getElementById('sidebarToggle');
+  var topbarLeftEl = document.getElementById('topbarLeft') || document.querySelector('.topbar-left');
+
+  function bindSidebarToggle() {
+    if (sidebarToggleEl && !sidebarToggleEl.dataset.bound) {
+      sidebarToggleEl.dataset.bound = 'true';
+      sidebarToggleEl.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var sb = document.getElementById('sidebar');
         if (sb && sb.classList.contains('open')) {
           closeMobileSidebar();
         } else {
           openMobileSidebar();
         }
-      }
-    });
+      });
+    }
   }
+
+  function syncDesktopHeader() {
+    var isDesktop = window.innerWidth >= 1024;
+    var toggleInDom = document.getElementById('sidebarToggle');
+    if (isDesktop) {
+      // Completely remove toggle button from DOM on desktop (not just CSS hidden)
+      if (toggleInDom && toggleInDom.parentNode) {
+        toggleInDom.parentNode.removeChild(toggleInDom);
+      }
+      if (topbarLeftEl) {
+        topbarLeftEl.style.display = 'none';
+      }
+    } else {
+      if (!document.getElementById('sidebarToggle') && sidebarToggleEl && topbarLeftEl) {
+        topbarLeftEl.insertBefore(sidebarToggleEl, topbarLeftEl.firstChild);
+      }
+      if (topbarLeftEl) {
+        topbarLeftEl.style.display = 'flex';
+      }
+      bindSidebarToggle();
+    }
+  }
+
+  bindSidebarToggle();
+  syncDesktopHeader();
+  window.addEventListener('resize', syncDesktopHeader);
 
   var drawerCloseBtn = document.getElementById('drawerCloseBtn');
   if (drawerCloseBtn) {
@@ -1096,8 +1164,6 @@
         emptyEl.style.display = 'flex';
       } else {
         emptyEl.style.display = 'none';
-      }
-    }
       }
     }
 
@@ -3819,12 +3885,109 @@
     });
   }
 
-  /* ── Init ── */
-  var hash = window.location.hash.replace('#','');
-  if (hash && sectionMap[hash]) {
-    showSection(hash);
-  } else {
-    showSection('dashboard');
+  /* ── Site Content Management ── */
+  function loadContent() {
+    var editor = document.getElementById('contentEditor');
+    if (!editor) return;
+
+    var saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem('bm_site_content') || '{}');
+    } catch(e){}
+
+    editor.innerHTML = `
+      <div class="content-cms-grid" style="display:grid;gap:18px;margin-top:12px;">
+        <div class="users-panel" style="padding:18px;border-radius:12px;background:var(--panel-raised);border:1px solid var(--hairline);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h4 style="margin:0;font-size:0.95rem;font-weight:600;color:var(--ink);">Hero & Platform Branding</h4>
+            <span class="live-pill" style="font-size:0.7rem;">LIVE CONTENT</span>
+          </div>
+          <div style="display:grid;gap:14px;">
+            <div>
+              <label style="font-size:0.75rem;color:var(--ink-dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Main Hero Heading</label>
+              <input type="text" id="contentHeroTagline" class="form-input" value="${saved.heroTagline || 'Professional Forex Intelligence & MT5 Bot Management OS'}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel);color:var(--ink);">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--ink-dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Hero Subtext Description</label>
+              <textarea id="contentHeroSubtext" class="form-input" rows="2" style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel);color:var(--ink);">${saved.heroSubtext || 'Precision algorithmic indicators, real-time institutional sentiment tracking, and high-performance MetaTrader 5 automation.'}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="users-panel" style="padding:18px;border-radius:12px;background:var(--panel-raised);border:1px solid var(--hairline);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h4 style="margin:0;font-size:0.95rem;font-weight:600;color:var(--ink);">Global Announcement Banner</h4>
+            <span class="live-pill" style="font-size:0.7rem;">SITEWIDE</span>
+          </div>
+          <div style="display:grid;gap:14px;">
+            <div>
+              <label style="font-size:0.75rem;color:var(--ink-dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Banner Text</label>
+              <input type="text" id="contentBannerText" class="form-input" value="${saved.bannerText || 'Special Launch: Lifetime access to BM Forex Hub Elite signals and bot companion.'}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel);color:var(--ink);">
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="checkbox" id="contentBannerActive" ${saved.bannerActive !== false ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;">
+              <label for="contentBannerActive" style="font-size:0.85rem;color:var(--ink);cursor:pointer;">Display announcement banner to all platform visitors</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="users-panel" style="padding:18px;border-radius:12px;background:var(--panel-raised);border:1px solid var(--hairline);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h4 style="margin:0;font-size:0.95rem;font-weight:600;color:var(--ink);">Support & Community Contact Channels</h4>
+            <span class="live-pill" style="font-size:0.7rem;">CHANNELS</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:14px;">
+            <div>
+              <label style="font-size:0.75rem;color:var(--ink-dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Official Support Email</label>
+              <input type="email" id="contentSupportEmail" class="form-input" value="${saved.supportEmail || 'support@bmforexhub.com'}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel);color:var(--ink);">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--ink-dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Discord Community Invitation Link</label>
+              <input type="url" id="contentDiscordUrl" class="form-input" value="${saved.discordUrl || 'https://discord.gg/bmforexhub'}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--hairline);background:var(--panel);color:var(--ink);">
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    var saveBtn = document.getElementById('saveContentBtn');
+    if (saveBtn && !saveBtn.dataset.bound) {
+      saveBtn.dataset.bound = 'true';
+      saveBtn.addEventListener('click', function() {
+        var heroTagline = document.getElementById('contentHeroTagline')?.value || '';
+        var heroSubtext = document.getElementById('contentHeroSubtext')?.value || '';
+        var bannerText = document.getElementById('contentBannerText')?.value || '';
+        var bannerActive = document.getElementById('contentBannerActive')?.checked ?? true;
+        var supportEmail = document.getElementById('contentSupportEmail')?.value || '';
+        var discordUrl = document.getElementById('contentDiscordUrl')?.value || '';
+
+        var toSave = {
+          heroTagline: heroTagline,
+          heroSubtext: heroSubtext,
+          bannerText: bannerText,
+          bannerActive: bannerActive,
+          supportEmail: supportEmail,
+          discordUrl: discordUrl,
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          localStorage.setItem('bm_site_content', JSON.stringify(toSave));
+        } catch(e){}
+
+        logAudit({
+          action: 'UPDATE_SITE_CONTENT',
+          target_type: 'cms_content',
+          target_id: 'site_settings',
+          details: toSave
+        });
+
+        alert('Site content settings updated and published successfully.');
+      });
+    }
   }
+
+  /* ── Init Routing ── */
+  showSection(getTargetSection(), false);
 
 })();

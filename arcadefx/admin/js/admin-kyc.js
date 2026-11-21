@@ -229,7 +229,6 @@
         return fetchKycFromSupabase(page);
       });
   }
-  }
 
   function updatePagination(count, total) {
     var textEl = document.getElementById('kycPaginationText');
@@ -382,12 +381,6 @@
       })
       .catch(function(err) {
         return directSupabaseInspect();
-      });
-
-        body.innerHTML = html;
-      })
-      .catch(function(err) {
-        body.innerHTML = '<div class="table-empty" style="color:#ef4444">Network error loading session details.</div>';
       });
   };
 

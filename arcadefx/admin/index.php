@@ -265,11 +265,10 @@ $adminUser = $_SESSION['admin_user'] ?? 'Admin';
 
 <!-- Main content -->
 <main class="main">
-  <!-- Admin Header (Exact Replica of Image 1) -->
+  <!-- Admin Header -->
   <header class="topbar-admin">
-    <div class="topbar-left">
-      <span id="pageTitle" class="sr-only" aria-live="polite">Dashboard</span>
-      <!-- 1. Hamburger menu button -->
+    <div class="topbar-left" id="topbarLeft">
+      <!-- 1. Hamburger menu button (Mobile/Tablet < 1024px only; removed from DOM on desktop) -->
       <button class="topbar-icon-btn hamburger-btn" id="sidebarToggle" aria-label="Toggle navigation drawer" title="Menu">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="3" y1="12" x2="21" y2="12"></line>

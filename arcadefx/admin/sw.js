@@ -1,6 +1,6 @@
 /**
  * BM Forex Hub Admin Portal — Progressive Web App Service Worker
- * Version: 3.0.0 (Cache: bm-admin-shell-v3)
+ * Version: 4.0.0 (Cache: bm-admin-shell-v4)
  *
  * STRICT SECURITY ARCHITECTURE:
  * - Application Shell Caching ONLY (HTML shell, CSS, UI scripts, official brand assets).
@@ -9,7 +9,7 @@
  * - When network is offline, securely renders offline.html without exposing stale private records.
  */
 
-const CACHE_NAME = 'bm-admin-shell-v3';
+const CACHE_NAME = 'bm-admin-shell-v4';
 
 const APP_SHELL_ASSETS = [
   './',

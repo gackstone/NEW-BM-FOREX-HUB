@@ -206,7 +206,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       iframe.allowFullscreen = true;
       iframe.scrolling = 'no';
       iframe.style.cssText =
-        'user-select: none; box-sizing: border-box; display: block; height: calc(100% - 28px); width: 100%;';
+        'user-select: none; box-sizing: border-box; display: block; height: 100%; width: 100%;';
       iframe.src = `${TV_IFRAME_BASE_URL}?locale=en#${encodeURIComponent(JSON.stringify(config))}`;
 
       attachIframeLoadHandler(iframe);
@@ -235,7 +235,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
 
       const widgetInner = document.createElement('div');
       widgetInner.className = 'tradingview-widget-container__widget';
-      widgetInner.style.height = 'calc(100% - 28px)';
+      widgetInner.style.height = isDesktopViewport ? 'calc(100% - 28px)' : '100%';
       widgetInner.style.width = '100%';
       widgetInner.style.backgroundColor = activePalette.backgroundColor;
 
@@ -248,6 +248,7 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
       copyright.style.color = activePalette.secondaryTextColor;
       copyright.style.backgroundColor = activePalette.backgroundColor;
       copyright.style.borderTop = `1px solid ${activePalette.borderColor}`;
+      copyright.style.display = isDesktopViewport ? 'block' : 'none';
 
       const copyrightLink = document.createElement('a');
       copyrightLink.href = `https://www.tradingview.com/symbols/${encodeURIComponent(activeTvSymbol)}/`;
@@ -388,12 +389,42 @@ export const TradingViewAdvancedChart: React.FC<TradingViewAdvancedChartProps> =
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  // Handle orientation change and resize across breakpoints
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let prevWidth = typeof window !== 'undefined' ? window.innerWidth : 0;
+    let prevHeight = typeof window !== 'undefined' ? window.innerHeight : 0;
+
+    const handleWindowChange = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        const curWidth = window.innerWidth;
+        const curHeight = window.innerHeight;
+        const crossedBreakpoint = (prevWidth >= 1024) !== (curWidth >= 1024);
+        const dimensionChanged = Math.abs(curWidth - prevWidth) > 80 || Math.abs(curHeight - prevHeight) > 80;
+        if (crossedBreakpoint || dimensionChanged) {
+          prevWidth = curWidth;
+          prevHeight = curHeight;
+          setRetryCount((prev) => prev + 1);
+        }
+      }, 200);
+    };
+
+    window.addEventListener('resize', handleWindowChange);
+    window.addEventListener('orientationchange', handleWindowChange);
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('resize', handleWindowChange);
+      window.removeEventListener('orientationchange', handleWindowChange);
+    };
+  }, []);
+
   const containerHeight = isFullscreen ? '100vh' : typeof height === 'number' ? `${height}px` : height;
 
   return (
     <div
       ref={wrapperRef}
-      className={`relative w-full h-full min-w-0 min-h-[420px] sm:min-h-[500px] rounded-xl overflow-hidden border border-border bg-chart-bg transition-colors duration-150 ${
+      className={`relative w-full h-full min-w-0 min-h-0 lg:min-h-[500px] rounded-none lg:rounded-xl overflow-hidden border-0 lg:border lg:border-border bg-chart-bg transition-colors duration-150 ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none border-none' : ''
       } ${className}`}
       style={{ height: containerHeight }}

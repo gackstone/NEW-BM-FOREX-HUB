@@ -18,14 +18,14 @@ export const ChartsPage: React.FC = () => {
   }, [searchParams]);
 
   return (
-    <div className="flex-1 flex flex-col w-full h-full min-w-0 min-h-0 animate-in fade-in duration-200">
+    <div className="flex-1 min-h-0 flex flex-col w-full h-[calc(100vh-4rem-4rem-max(0.35rem,env(safe-area-inset-bottom,0px)))] h-[calc(100dvh-4rem-4rem-max(0.35rem,env(safe-area-inset-bottom,0px)))] lg:h-full animate-in fade-in duration-200">
       <MetaHead
         title={`${symbol} Live Chart — TradingView Advanced Charts`}
         description={`Real-time interactive candlestick charts for ${symbol} powered by TradingView Advanced Chart widgets with native indicators, drawings, timeframes, and technical analysis.`}
       />
 
-      {/* TradingView Advanced Candlestick Chart (100% Width & Maximum Usable Height) */}
-      <div className="flex-1 w-full min-w-0 h-[calc(100dvh-5.5rem)] lg:h-[calc(100dvh-4.5rem)] min-h-[500px] overflow-hidden rounded-xl border border-border-subtle bg-surface shadow-xs">
+      {/* TradingView Advanced Candlestick Chart (Edge-to-edge on mobile/tablet, bordered card on desktop) */}
+      <div className="flex-1 w-full min-w-0 min-h-0 h-full overflow-hidden rounded-none lg:rounded-xl border-0 lg:border lg:border-border-subtle bg-chart-bg shadow-none lg:shadow-xs">
         <TradingViewAdvancedChart
           symbol={symbol}
           interval={interval}

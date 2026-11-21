@@ -15,56 +15,23 @@ export interface UseAdminSidebarReturn {
   closeMobile: () => void;
   handlePointerEnter: (e: React.PointerEvent) => void;
   handlePointerLeave: (e: React.PointerEvent) => void;
+  handleFocusEnter: () => void;
+  handleFocusLeave: (e: React.FocusEvent) => void;
 }
 
 export function useAdminSidebar(): UseAdminSidebarReturn {
   const location = useLocation();
 
-  // 1. Initialize desktop expanded preference from localStorage (avoids layout flash)
-  const [isDesktopExpanded, setIsDesktopExpanded] = useState<boolean>(() => {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const stored = window.localStorage.getItem(STORAGE_KEY);
-        if (stored !== null) {
-          return stored === 'true';
-        }
-      }
-    } catch {}
-    return true; // Default expanded on desktop
-  });
-
-  // 2. Mobile slide-in drawer state (< 1024px)
+  // 1. Mobile slide-in drawer state (< 1024px)
   const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
 
-  // 3. Hover expansion state on desktop when collapsed
+  // 2. Desktop hover expansion state (>= 1024px): collapsed by default, expands on hover
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const hoverInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverOutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Desktop expanded state is either user pinned-expanded OR temporarily hovered
-  const isEffectiveExpanded = isDesktopExpanded || isHovered;
-
-  // Persist preference to localStorage
-  const setDesktopExpanded = useCallback((expanded: boolean) => {
-    setIsDesktopExpanded(expanded);
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem(STORAGE_KEY, String(expanded));
-      }
-    } catch {}
-  }, []);
-
-  const toggleDesktop = useCallback(() => {
-    setIsDesktopExpanded((prev) => {
-      const next = !prev;
-      try {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.setItem(STORAGE_KEY, String(next));
-        }
-      } catch {}
-      return next;
-    });
-  }, []);
+  // Effective expanded state on desktop is driven by hover/focus
+  const isEffectiveExpanded = isHovered;
 
   const openMobile = useCallback(() => {
     setIsMobileOpen(true);
@@ -88,6 +55,16 @@ export function useAdminSidebar(): UseAdminSidebarReturn {
       }
       return next;
     });
+  }, []);
+
+  // Backwards compatible dummy handlers for desktop toggle
+  const toggleDesktop = useCallback(() => {}, []);
+  const setDesktopExpanded = useCallback((_expanded: boolean) => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, String(_expanded));
+      }
+    } catch {}
   }, []);
 
   // Pointer hover handlers (80ms debounce on enter, 180ms delay on leave)
@@ -120,6 +97,25 @@ export function useAdminSidebar(): UseAdminSidebarReturn {
     hoverOutTimerRef.current = setTimeout(() => {
       setIsHovered(false);
     }, 180);
+  }, []);
+
+  // Keyboard accessibility: expand on focusin within sidebar
+  const handleFocusEnter = useCallback(() => {
+    if (typeof window === 'undefined' || window.innerWidth < 1024) return;
+    if (hoverOutTimerRef.current) {
+      clearTimeout(hoverOutTimerRef.current);
+      hoverOutTimerRef.current = null;
+    }
+    setIsHovered(true);
+  }, []);
+
+  const handleFocusLeave = useCallback((e: React.FocusEvent) => {
+    if (typeof window === 'undefined' || window.innerWidth < 1024) return;
+    const currentTarget = e.currentTarget;
+    const relatedTarget = e.relatedTarget as Node | null;
+    if (!currentTarget.contains(relatedTarget)) {
+      setIsHovered(false);
+    }
   }, []);
 
   // Automatically close mobile drawer and cancel hover expansion on route change
@@ -165,7 +161,7 @@ export function useAdminSidebar(): UseAdminSidebarReturn {
   }, []);
 
   return {
-    isDesktopExpanded,
+    isDesktopExpanded: isHovered,
     isMobileOpen,
     isHovered,
     isEffectiveExpanded,
@@ -175,6 +171,8 @@ export function useAdminSidebar(): UseAdminSidebarReturn {
     openMobile,
     closeMobile,
     handlePointerEnter,
-    handlePointerLeave
+    handlePointerLeave,
+    handleFocusEnter,
+    handleFocusLeave
   };
 }

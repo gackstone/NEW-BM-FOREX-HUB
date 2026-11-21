@@ -933,6 +933,12 @@ a:hover { text-decoration: none; }
   flex-shrink: 0;
 }
 
+@media (min-width: 1024px) {
+  .topbar-left {
+    display: none !important;
+  }
+}
+
 .topbar-right {
   display: flex;
   align-items: center;
@@ -994,6 +1000,12 @@ a:hover { text-decoration: none; }
   width: 100%;
   flex: 1;
   margin: 0 12px;
+}
+
+@media (min-width: 1024px) {
+  .topbar-search-wrap {
+    margin-left: 0 !important;
+  }
 }
 
 .topbar-search-input {

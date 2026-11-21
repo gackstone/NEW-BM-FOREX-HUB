@@ -20,9 +20,7 @@ import {
   TrendingUp,
   ArrowRight,
   Clock,
-  Bot,
-  PanelLeftClose,
-  PanelLeftOpen
+  Bot
 } from 'lucide-react';
 
 export interface AdminHeaderProps {
@@ -34,9 +32,7 @@ export interface AdminHeaderProps {
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
   isMobileOpen = false,
-  onToggleMobile,
-  isDesktopExpanded = true,
-  onToggleDesktop
+  onToggleMobile
 }) => {
   const { user } = useAuth();
   const { theme, mode, setMode, toggleTheme } = useTheme();
@@ -187,22 +183,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
               <Menu className="w-5 h-5 stroke-[1.85]" />
             </button>
 
-            {/* 2. Desktop Sidebar Collapse Toggle Button (lg and above) */}
-            <button
-              type="button"
-              onClick={onToggleDesktop}
-              aria-label={isDesktopExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-              title={isDesktopExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-              className={`hidden lg:flex ${headerButtonClass}`}
-            >
-              {isDesktopExpanded ? (
-                <PanelLeftClose className="w-5 h-5 stroke-[1.85]" />
-              ) : (
-                <PanelLeftOpen className="w-5 h-5 stroke-[1.85] text-primary" />
-              )}
-            </button>
-
-            {/* 3. Global Search Button */}
+            {/* 2. Global Search Button */}
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}

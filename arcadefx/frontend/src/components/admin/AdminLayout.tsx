@@ -10,16 +10,16 @@ import { NotificationPermissionPrompt } from '../notifications/NotificationPermi
 
 export const AdminLayout: React.FC = () => {
   const {
-    isDesktopExpanded,
     isMobileOpen,
     isHovered,
     isEffectiveExpanded,
-    toggleDesktop,
     toggleMobile,
     openMobile,
     closeMobile,
     handlePointerEnter,
-    handlePointerLeave
+    handlePointerLeave,
+    handleFocusEnter,
+    handleFocusLeave
   } = useAdminSidebar();
 
   const location = useLocation();
@@ -27,14 +27,14 @@ export const AdminLayout: React.FC = () => {
 
   return (
     <div className="admin-layout flex min-h-[100dvh] w-full overflow-hidden bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground transition-colors duration-200 relative">
-      {/* 1. Desktop Docked In-Flow Sidebar (>=1024px — Width transitions smoothly from 72px to 256px) */}
+      {/* 1. Desktop Docked Sidebar (>=1024px — Fixed 72px rail expanding to 256px overlay on hover) */}
       <AdminSidebar
-        isExpanded={isDesktopExpanded}
         isHovered={isHovered}
         isEffectiveExpanded={isEffectiveExpanded}
-        onToggleExpand={toggleDesktop}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
+        onFocus={handleFocusEnter}
+        onBlur={handleFocusLeave}
       />
 
       {/* 2. Mobile Responsive Slide-In Drawer (<1024px — Hidden by default, tap/keyboard accessible) */}
@@ -43,21 +43,26 @@ export const AdminLayout: React.FC = () => {
         onClose={closeMobile}
       />
 
-      {/* 3. Main Workspace Canvas (Automatically resizes when sidebar expands, NEVER overlapped) */}
-      <div className="admin-main flex-1 min-w-0 flex flex-col h-[100dvh] overflow-y-auto overflow-x-hidden bg-background">
-        {/* Centralized Admin Header with Mobile Drawer Toggle & Desktop Sidebar Toggle */}
+      {/* 3. Desktop Stationary Spacer: permanently reserves 72px rail width so content NEVER shifts on hover */}
+      <div className="hidden lg:block w-[72px] shrink-0 pointer-events-none" aria-hidden="true" />
+
+      {/* 4. Main Workspace Canvas (Full remaining width, scrolls normally, non-scrollable on mobile charts) */}
+      <div
+        className={`admin-main flex-1 min-w-0 flex flex-col h-[100dvh] bg-background ${
+          isChartsRoute ? 'overflow-hidden lg:overflow-y-auto' : 'overflow-y-auto overflow-x-hidden'
+        }`}
+      >
+        {/* Centralized Admin Header with Mobile Drawer Toggle (No toggle button on desktop) */}
         <AdminHeader
           isMobileOpen={isMobileOpen}
           onToggleMobile={toggleMobile}
-          isDesktopExpanded={isDesktopExpanded}
-          onToggleDesktop={toggleDesktop}
         />
 
         {/* Dynamic Route Content Area */}
         <main
           className={
             isChartsRoute
-              ? 'flex-1 flex flex-col min-w-0 min-h-0 p-2 sm:p-3 lg:p-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-4 w-full max-w-none animate-in fade-in duration-200'
+              ? 'flex-1 min-h-0 flex flex-col w-full max-w-none p-0 lg:p-4 pb-[calc(4rem+max(0.35rem,env(safe-area-inset-bottom,0px)))] lg:pb-4 animate-in fade-in duration-200'
               : 'flex-1 p-4 sm:p-6 lg:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-8 w-full max-w-[1600px] mx-auto animate-in fade-in duration-200'
           }
         >
