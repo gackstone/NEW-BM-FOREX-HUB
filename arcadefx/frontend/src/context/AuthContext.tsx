@@ -166,15 +166,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     if (error) {
+      const errCode = String((error as any).code || '').toLowerCase();
       const msg = (error.message || '').toLowerCase();
-      if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
-        throw new Error('Invalid email or password. Please verify your credentials and try again.');
+      let friendly = error.message || 'Authentication failed. Please try again.';
+      let code = errCode || 'auth_error';
+
+      if (errCode === 'invalid_credentials' || msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
+        code = 'invalid_credentials';
+        friendly = 'Invalid email or password. If you created your account before our recent platform upgrade, please use "Forgot password?" below to set a new password.';
+      } else if (errCode === 'email_not_confirmed' || msg.includes('email not confirmed')) {
+        code = 'email_not_confirmed';
+        friendly = 'Your email address is not confirmed yet. Please check your inbox for the confirmation link or request a new one.';
+      } else if (errCode === 'user_banned' || msg.includes('banned')) {
+        code = 'user_banned';
+        friendly = 'This account has been suspended. Please contact BM Forex Hub support for assistance.';
+      } else if (errCode === 'over_request_rate_limit' || msg.includes('rate limit') || msg.includes('too many requests')) {
+        code = 'over_request_rate_limit';
+        friendly = 'Too many sign-in attempts. Please wait a few minutes before trying again.';
+      } else if (errCode === 'captcha_failed' || msg.includes('captcha')) {
+        code = 'captcha_failed';
+        friendly = 'Security verification failed. Please refresh the page and try again.';
       } else if (msg.includes('api key')) {
-        throw new Error('Authentication Service Error: Invalid API key configuration.');
-      } else if (msg.includes('rate limit') || msg.includes('too many requests')) {
-        throw new Error('Too many sign-in attempts. Please wait a few minutes before trying again.');
+        code = 'invalid_api_key';
+        friendly = 'Authentication Service Error: Invalid API key configuration.';
       }
-      throw new Error(error.message || 'Authentication failed. Please try again.');
+
+      console.warn(`[AuthContext] Sign-in rejected: code=${code} status=${(error as any).status ?? 'unknown'}`);
+      const mappedErr = new Error(friendly) as Error & { code?: string };
+      mappedErr.code = code;
+      throw mappedErr;
     }
 
     if (!data.user || !data.session) {

@@ -34,15 +34,18 @@ export const LoginPage: React.FC = () => {
   const [rememberMe, setRememberMe] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setErrorCode(null);
     setIsLoading(true);
     try {
       await login(email, password);
       navigate(redirectUrl, { replace: true });
     } catch (err: any) {
+      setErrorCode(err?.code || null);
       setError(err.message || 'Login failed. Please check your email and password.');
     } finally {
       setIsLoading(false);
@@ -78,9 +81,17 @@ export const LoginPage: React.FC = () => {
       {error && (
         <div
           role="alert"
-          className="mb-4 p-3.5 rounded-xl bg-danger/10 border border-danger/30 text-xs text-danger font-medium animate-in fade-in duration-200"
+          className="mb-4 p-3.5 rounded-xl bg-danger/10 border border-danger/30 text-xs text-danger font-medium animate-in fade-in duration-200 space-y-2"
         >
-          {error}
+          <p>{error}</p>
+          {errorCode === 'invalid_credentials' && (
+            <Link
+              to={email.trim() ? `/forgot-password?email=${encodeURIComponent(email.trim())}` : '/forgot-password'}
+              className="inline-flex items-center font-bold underline text-primary hover:text-primary-hover"
+            >
+              Reset your password now →
+            </Link>
+          )}
         </div>
       )}
 

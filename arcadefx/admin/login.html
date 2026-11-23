@@ -482,14 +482,23 @@ var supabase = {
 
       if (!res.ok || !payload.access_token) {
         var rawMsg = payload.error_description || payload.msg || payload.message || payload.error || '';
+        var errCode = String(payload.error_code || payload.code || '').toLowerCase();
+        var lowerMsg = String(rawMsg).toLowerCase();
         var friendlyMsg = 'Invalid credentials: Incorrect email/username or password.';
-        if (String(rawMsg).toLowerCase().indexOf('email not confirmed') !== -1) {
+        if (errCode === 'email_not_confirmed' || lowerMsg.indexOf('email not confirmed') !== -1) {
           friendlyMsg = 'Email not confirmed: Please confirm the administrator email in Supabase Auth.';
+        } else if (errCode === 'user_banned' || lowerMsg.indexOf('banned') !== -1) {
+          friendlyMsg = 'Account suspended: This administrator account is currently restricted.';
+        } else if (errCode === 'over_request_rate_limit' || lowerMsg.indexOf('rate limit') !== -1 || res.status === 429) {
+          friendlyMsg = 'Too many sign-in attempts. Please wait a few minutes and try again.';
+        } else if (lowerMsg.indexOf('api key') !== -1) {
+          friendlyMsg = 'Configuration error: Invalid Supabase API key.';
         }
         return {
           data: { user: null, session: null },
           error: {
             status: res.status,
+            code: errCode || 'auth_error',
             message: friendlyMsg,
             rawMessage: rawMsg
           }

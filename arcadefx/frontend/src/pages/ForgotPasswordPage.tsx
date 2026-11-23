@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Mail, CheckCircle2, ArrowLeft, Loader2 } from 'lucide-react';
 import { AuthLayout } from '../components/auth/AuthLayout';
 
 export const ForgotPasswordPage: React.FC = () => {
-  const [email, setEmail] = useState<string>('');
+  const [searchParams] = useSearchParams();
+  const [email, setEmail] = useState<string>(() => (searchParams.get('email') || '').trim());
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
