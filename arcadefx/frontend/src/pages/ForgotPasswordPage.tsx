@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { getAuthRedirectUrl } from '../config/siteUrl';
 import { Mail, CheckCircle2, ArrowLeft, Loader2 } from 'lucide-react';
 import { AuthLayout } from '../components/auth/AuthLayout';
 
@@ -18,7 +19,7 @@ export const ForgotPasswordPage: React.FC = () => {
     setError(null);
     setIsLoading(true);
     try {
-      const redirectUrl = `${window.location.origin}/reset-password`;
+      const redirectUrl = getAuthRedirectUrl('/reset-password');
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: redirectUrl,
       });

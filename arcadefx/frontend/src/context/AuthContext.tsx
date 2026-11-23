@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { Session } from '@supabase/supabase-js';
 import { api, markSessionValid } from '../services/api';
 import { supabase } from '../lib/supabase';
+import { getAuthRedirectUrl } from '../config/siteUrl';
 import { User } from '../types';
 
 interface AuthContextType {
@@ -121,7 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'PASSWORD_RECOVERY') {
         markSessionValid();
       }
 
@@ -214,6 +215,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: cleanEmail,
       password: data.password,
       options: {
+        emailRedirectTo: getAuthRedirectUrl('/auth/confirm'),
         data: {
           first_name: data.firstName,
           last_name: data.lastName,
@@ -328,7 +330,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (type === 'signup') {
         const { error } = await supabase.auth.resend({
           type: 'signup',
-          email: cleanEmail
+          email: cleanEmail,
+          options: {
+            emailRedirectTo: getAuthRedirectUrl('/auth/confirm')
+          }
         });
         if (!error) {
           sent = true;
@@ -362,7 +367,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/welcome`
+        redirectTo: getAuthRedirectUrl('/welcome')
       }
     });
     if (error) {

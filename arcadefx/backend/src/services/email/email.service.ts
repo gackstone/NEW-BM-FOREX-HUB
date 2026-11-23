@@ -6,6 +6,7 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import { getDatabaseAsync } from '../../db/db';
+import { getSiteUrl } from '../../config/siteUrl';
 
 export interface EmailOptions {
   to: string;
@@ -293,7 +294,7 @@ export class EmailService {
       'Subscription Activated',
       `Your subscription to <strong>${planName}</strong> (${amount}) has been successfully confirmed and activated! You now have full access to your trading suite, bot orchestration, and intelligence tools.`,
       name,
-      `${process.env.APP_URL || 'https://bmforexhub.exchange'}/dashboard`,
+      `${getSiteUrl()}/dashboard`,
       'Go to Dashboard'
     );
   }
