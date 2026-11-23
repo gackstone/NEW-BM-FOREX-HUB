@@ -29,6 +29,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
+const AuthConfirmPage = lazy(() => import('./pages/AuthConfirmPage').then(m => ({ default: m.AuthConfirmPage })));
 const PairDevicePage = lazy(() => import('./pages/PairDevicePage').then(m => ({ default: m.PairDevicePage })));
 const ThankYouPage = lazy(() => import('./pages/ThankYouPage').then(m => ({ default: m.ThankYouPage })));
 const PricingPage = lazy(() => import('./pages/PricingPage').then(m => ({ default: m.PricingPage })));
@@ -113,6 +114,9 @@ export const App: React.FC = () => {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/update-password" element={<ResetPasswordPage />} />
+          <Route path="/auth/confirm" element={<AuthConfirmPage />} />
+          <Route path="/auth/*" element={<NotFoundPage isAuthRoute />} />
           <Route path="/welcome" element={<ThankYouPage />} />
           <Route path="/thank-you" element={<ThankYouPage />} />
           <Route path="/pair" element={<PairDevicePage />} />
