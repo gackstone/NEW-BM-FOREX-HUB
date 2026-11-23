@@ -40,11 +40,11 @@ export class KoraPaymentService {
   }
 
   private static get webhookUrl(): string {
-    return process.env.KORA_WEBHOOK_URL || 'https://arcadefx.live/api/v1/billing/webhook/kora';
+    return process.env.KORA_WEBHOOK_URL || 'https://bmforexhub.exchange/api/v1/billing/webhook/kora';
   }
 
   private static get redirectUrl(): string {
-    return process.env.KORA_SUCCESS_URL || 'https://arcadefx.live/pricing?status=success';
+    return process.env.KORA_SUCCESS_URL || 'https://bmforexhub.exchange/pricing?status=success';
   }
 
   /**
@@ -66,8 +66,8 @@ export class KoraPaymentService {
       notification_url: params.notificationUrl || this.webhookUrl,
       redirect_url: params.redirectUrl || this.redirectUrl,
       customer: {
-        name: params.customerName || 'ArcadeFX Trader',
-        email: params.customerEmail || 'trader@arcadefx.live'
+        name: params.customerName || 'BM Forex Hub Trader',
+        email: params.customerEmail || 'trader@bmforexhub.exchange'
       },
       ...(params.channels && params.channels.length > 0 ? { channels: params.channels } : {})
     };

@@ -355,7 +355,7 @@ export class ForexOrderBookDataService {
     return engine.processBookUpdate(
       bids,
       asks,
-      'ArcadeFX Microstructure Sandbox',
+      'BM Forex Hub Microstructure Sandbox',
       false, // isReal
       'SIMULATED_TEST_FEED' // Tier D
     );

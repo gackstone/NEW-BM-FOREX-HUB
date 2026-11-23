@@ -1,5 +1,5 @@
 /**
- * ArcadeFX.live - Web Push & Background Notification Service Worker
+ * BM Forex Hub - Web Push & Background Notification Service Worker
  * Compatible with Android Chrome, Desktop Chrome, Edge, Firefox, and Safari 16.4+
  */
 
@@ -10,20 +10,20 @@ self.addEventListener('push', (event) => {
       data = event.data.json();
     } catch (e) {
       data = {
-        title: 'ArcadeFX Alert',
+        title: 'BM Forex Hub Alert',
         message: event.data.text()
       };
     }
   }
 
-  const title = data.title || 'ArcadeFX Market Alert';
+  const title = data.title || 'BM Forex Hub Market Alert';
   const targetUrl = data.targetUrl || (data.data && data.data.targetUrl) || '/bot';
   const category = data.category || (data.data && data.data.category) || 'SYSTEM';
   const priority = data.priority || (data.data && data.data.priority) || 'NORMAL';
   const soundType = data.sound || (data.data && data.data.sound) || 'SYSTEM';
 
   const notificationOptions = {
-    body: data.message || 'Important update from ArcadeFX.live',
+    body: data.message || 'Important update from BM Forex Hub',
     icon: data.icon || '/pwa-192x192.png',
     badge: data.badge || '/favicon.png',
     tag: data.tag || `arcadefx-${category.toLowerCase()}-${Date.now()}`,

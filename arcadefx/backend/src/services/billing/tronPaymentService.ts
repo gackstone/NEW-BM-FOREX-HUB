@@ -484,7 +484,7 @@ export class TronPaymentService {
 
       if (recipientHex !== expectedRecipientHex) {
         await db.run(
-          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Recipient address does not match ArcadeFX receiving wallet', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+          `UPDATE crypto_payment_invoices SET status = 'FAILED', admin_notes = 'Recipient address does not match BM Forex Hub receiving wallet', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
           [invoiceId]
         );
         const updated = (await this.getInvoiceById(invoiceId))!;

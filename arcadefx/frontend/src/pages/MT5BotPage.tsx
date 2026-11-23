@@ -24,7 +24,7 @@ import { SupervisedBackgroundServices } from '../components/bridge/SupervisedBac
 import { api } from '../services/api';
 import { useAccounts } from '../context/AccountContext';
 import { ReconstructedTrade } from '../types';
-import { COMPANION_DOWNLOAD_CONFIG } from '../config/download';
+import { COMPANION_DOWNLOAD_CONFIG, COMPANION_DEEP_LINK_URI } from '../config/download';
 import {
   formatSignedCurrency,
   getFinancialColorClass,
@@ -241,7 +241,7 @@ export const MT5BotPage: React.FC = () => {
     setIsLaunchingApp(true);
     setShowLaunchFallback(false);
 
-    const protocolUri = 'arcadefx-companion://open';
+    const protocolUri = COMPANION_DEEP_LINK_URI;
     let blurred = false;
 
     const onBlur = () => {
@@ -834,7 +834,7 @@ export const MT5BotPage: React.FC = () => {
             </div>
 
             <p className="text-xs text-content-secondary leading-relaxed">
-              We attempted to open the installed <strong>MT5-001 Companion App</strong> via deep link (<code className="font-mono text-primary">arcadefx-companion://open</code>). If the application did not launch automatically, it may not be installed or the protocol is pending setup on your system.
+              We attempted to open the installed <strong>BM Forex Hub MT5-001 Companion App</strong> via its registered desktop protocol. If the application did not launch automatically, it may not be installed or the desktop protocol is pending setup on your system.
             </p>
 
             <div className="p-3.5 rounded-xl bg-surface-secondary border border-border space-y-2">

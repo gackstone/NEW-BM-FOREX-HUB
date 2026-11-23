@@ -82,7 +82,7 @@ router.post('/checkout', requireUserAuth, async (req: AuthenticatedRequest, res:
       paymentMethod,
       phone,
       tradingviewUsername,
-      returnUrl: returnUrl || 'https://arcadefx.live/pricing?status=success'
+      returnUrl: returnUrl || 'https://bmforexhub.exchange/pricing?status=success'
     });
 
     res.json(session);

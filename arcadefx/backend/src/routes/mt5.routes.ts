@@ -297,7 +297,7 @@ import { getDatabaseAsync } from '../db/db';
 // Canonical application release metadata
 export const DESKTOP_RELEASES_METADATA = {
   bridge: {
-    appName: 'ArcadeFX MT5 Bridge',
+    appName: 'BM Forex Hub MT5 Bridge',
     version: '1.0.6',
     platform: 'Windows 10 / 11 (64-bit)',
     filename: 'ArcadeFX-MT5-Bridge-Setup.exe',
@@ -307,7 +307,7 @@ export const DESKTOP_RELEASES_METADATA = {
     canonicalUrl: 'https://github.com/gackstonew-lgtm/Alpha-Coach/releases/latest/download/ArcadeFX-MT5-Bridge-Setup.exe'
   },
   companion: {
-    appName: 'ArcadeFX Companion App',
+    appName: 'BM Forex Hub Companion App',
     version: '1.2.0',
     platform: 'Windows 10 / 11 (64-bit)',
     filename: 'MT5-OO1-Companion-Setup.exe',

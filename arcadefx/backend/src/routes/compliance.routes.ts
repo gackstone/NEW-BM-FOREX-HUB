@@ -80,7 +80,7 @@ router.post('/accept-tos', requireUserAuth, async (req: AuthenticatedRequest, re
       success: false,
       error: {
         code: 'JURISDICTION_RESTRICTED',
-        message: 'Arcade Fx is not offered in your jurisdiction due to local regulatory restrictions.'
+        message: 'BM Forex Hub is not offered in your jurisdiction due to local regulatory restrictions.'
       },
       requestId: reqId
     });

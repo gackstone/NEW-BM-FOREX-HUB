@@ -113,7 +113,7 @@ export class CommerceBillingService {
         customerName: input.userName || 'BM Forex Trader',
         customerEmail: input.userEmail,
         channels,
-        redirectUrl: input.returnUrl || 'https://arcadefx.live/pricing?status=success'
+        redirectUrl: input.returnUrl || 'https://bmforexhub.exchange/pricing?status=success'
       });
 
       if (!koraRes.success || !koraRes.checkoutUrl) {
@@ -225,7 +225,7 @@ export class CommerceBillingService {
 
     // 2. Fetch user details for notification
     const user = await db.get<any>('SELECT * FROM users WHERE id = ?', [params.userId]);
-    const userEmail = user?.email || 'trader@arcadefx.live';
+    const userEmail = user?.email || 'trader@bmforexhub.exchange';
     const userName = `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Trader';
 
     // 3. Ensure plan row exists in `plans` table
@@ -352,7 +352,7 @@ export class CommerceBillingService {
          </table>
          <p>Your platform entitlements have been activated immediately. You can now access your tools from your dashboard.</p>`,
         userName,
-        'https://arcadefx.live/dashboard',
+        'https://bmforexhub.exchange/dashboard',
         'Go to Dashboard'
       );
 

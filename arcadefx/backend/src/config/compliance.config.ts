@@ -45,7 +45,7 @@ export const COMPLIANCE_CONFIG: ComplianceConfig = {
     highRisk:
       'Trading foreign exchange and contracts for difference (CFDs) carries a high level of risk to your capital and may not be suitable for all investors. Leveraged products can result in losses exceeding your initial deposit.',
     noAdvice:
-      'Arcade Fx is a technology software platform providing analytical tools, journaling, and local MT5 bot management. Arcade Fx does not provide investment advice, trading recommendations, managed accounts, or brokerage services.',
+      'BM Forex Hub is a technology software platform providing analytical tools, journaling, and local MT5 bot management. BM Forex Hub does not provide investment advice, trading recommendations, managed accounts, or brokerage services.',
     propFirmResponsibility:
       'Subscribers are solely responsible for ensuring that automated bot execution conforms with the terms of use, drawdown rules, and copy-trading policies of their respective brokers or proprietary trading firms.',
     localCeilingSupremacy:

@@ -504,7 +504,7 @@ export class NotificationService {
     const notificationId = `test-${crypto.randomUUID()}`;
     const payload: PushNotificationPayload = {
       id: notificationId,
-      title: 'ArcadeFX Alert: System Verification Active',
+      title: 'BM Forex Hub Alert: System Verification Active',
       message: 'Browser push notifications and audible sound alerts are configured successfully.',
       category: 'SYSTEM',
       priority: 'HIGH',

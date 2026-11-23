@@ -9,7 +9,7 @@ export interface VapidKeys {
 }
 
 let cachedVapidKeys: VapidKeys | null = null;
-const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:alerts@arcadefx.live';
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:alerts@bmforexhub.exchange';
 
 /**
  * Derives an uncompressed 65-byte base64url string from an SPKI PEM public key

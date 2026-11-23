@@ -68,7 +68,7 @@ async function resolveLatestRelease(): Promise<ReleaseMetadata | null> {
               'Windows 10 or Windows 11 (64-bit)',
               'MetaTrader 5 Desktop Terminal installed',
               '"Allow Algo Trading" enabled in MT5',
-              'Active ArcadeFX user account'
+              'Active BM Forex Hub user account'
             ],
             publishedAt: parsed.publishedAt || new Date().toISOString(),
             available: true,

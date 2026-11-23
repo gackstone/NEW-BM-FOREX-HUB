@@ -1,7 +1,14 @@
 /**
- * Single source of truth for ArcadeFX desktop applications releases and downloads.
- * Covers both the MT5 Bridge (Telemetry & History Sync) and the ArcadeFX Companion App (Bot OS & Cockpit).
+ * Single source of truth for BM Forex Hub desktop application releases and downloads.
+ * Covers both the MT5 Bridge (Telemetry & History Sync) and the BM Forex Hub Companion App (Bot OS & Cockpit).
  */
+
+/**
+ * Desktop companion app custom URL protocol URI.
+ * NOTE: The underlying Windows protocol handler is registered by the installed companion binary
+ * as `arcadefx-companion://` and must only be renamed after rebuilding and re-releasing the installer.
+ */
+export const COMPANION_DEEP_LINK_URI = 'arcadefx-companion://open';
 
 export interface ApplicationReleaseConfig {
   id: 'bridge' | 'companion';
@@ -97,7 +104,7 @@ export const BRIDGE_DOWNLOAD_CONFIG: ApplicationReleaseConfig & {
     {
       step: 2,
       title: 'Install Desktop Bridge',
-      description: 'Run the verified installer (ArcadeFX-MT5-Bridge-Setup.exe) on the Windows PC running MetaTrader 5.'
+      description: 'Run the verified MT5 Bridge installer on the Windows PC running MetaTrader 5.'
     },
     {
       step: 3,
