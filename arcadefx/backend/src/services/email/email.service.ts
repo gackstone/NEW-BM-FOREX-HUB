@@ -210,83 +210,114 @@ export class EmailService {
     };
   }
 
-  // --- BRANDED EMAIL TEMPLATE GENERATORS ---
+  // --- BRANDED EMAIL TEMPLATE GENERATORS (BM Forex Hub Dark Navy & Gold) ---
+
+  private static get logoUrl(): string {
+    return `${getSiteUrl()}/BM-ForexHub-Logo-Circle.png`;
+  }
 
   /**
    * BM Forex Hub Branded OTP / Verification Code Template
+   * Restores the canonical dark navy + gold design with email-safe inline CSS.
    */
-  static generateOtpTemplate(otpCode: string, name: string = 'Trader'): string {
+  static generateOtpTemplate(
+    otpCode: string,
+    name: string = 'Trader',
+    heading: string = 'Verify Your Email'
+  ): string {
+    const year = new Date().getFullYear();
     return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Verification Code - BM Forex Hub</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f19; color: #f3f4f6; margin: 0; padding: 20px; }
-    .card { max-width: 560px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 36px 32px; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .brand { font-size: 22px; font-weight: 700; color: #3b82f6; letter-spacing: 0.5px; }
-    .code-box { background: #1e293b; border: 1px solid #334155; border-radius: 8px; font-size: 32px; letter-spacing: 6px; font-weight: 800; color: #60a5fa; text-align: center; padding: 16px; margin: 28px 0; font-family: monospace; }
-    .footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 32px; border-top: 1px solid #1f2937; padding-top: 20px; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${heading} — BM Forex Hub</title>
 </head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div class="brand">BM FOREX HUB</div>
-      <p style="color: #9ca3af; font-size: 14px; margin-top: 6px;">Secure Verification Code</p>
-    </div>
-    <p>Hello ${name},</p>
-    <p>Please use the following single-use verification code to authenticate your account request. This code expires in 10 minutes.</p>
-    <div class="code-box">${otpCode}</div>
-    <p style="font-size: 13px; color: #9ca3af;">If you did not request this verification code, please ignore this email or contact support immediately.</p>
-    <div class="footer">
-      &copy; ${new Date().getFullYear()} BM Forex Hub. All rights reserved.<br>
-      High-Performance Forex Intelligence & Systematic Trading.
-    </div>
-  </div>
+<body style="margin:0;padding:0;background-color:#0A0E14;color:#E8E6DE;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#0A0E14;padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:500px;width:100%;background-color:#10161F;border:1px solid #232B38;border-radius:12px;overflow:hidden;border-collapse:separate;">
+          <tr>
+            <td align="center" style="padding:28px 24px;background-color:#141B26;border-bottom:1px solid #232B38;text-align:center;">
+              <img src="${this.logoUrl}" alt="BM Forex Hub" width="56" height="56" style="width:56px;height:56px;border-radius:50%;display:block;margin:0 auto 12px auto;border:0;outline:none;text-decoration:none;" />
+              <h1 style="margin:0;font-family:'Plus Jakarta Sans','Inter',Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;color:#E8E6DE;letter-spacing:0.06em;text-transform:uppercase;">BM FOREX HUB</h1>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:32px 24px;background-color:#10161F;text-align:center;">
+              <h2 style="margin:0 0 12px 0;font-family:'Plus Jakarta Sans','Inter',Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;color:#FFFFFF;">${heading}</h2>
+              <p style="margin:0 0 24px 0;font-size:14px;line-height:1.6;color:#8B93A3;">Hello ${name}, use the verification code below to complete your authentication request:</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 24px auto;">
+                <tr>
+                  <td align="center" style="background-color:#1E1B16;border:1px solid #5A4A2A;border-radius:10px;padding:18px 28px;">
+                    <span style="font-family:ui-monospace,'SFMono-Regular','Cascadia Mono',Menlo,Consolas,'Courier New',monospace;font-size:32px;font-weight:700;color:#D4A24C;letter-spacing:0.25em;display:inline-block;padding-left:0.25em;">${otpCode}</span>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0;font-size:13px;line-height:1.6;color:#8B93A3;">This code is valid for <strong style="color:#E8E6DE;">15 minutes</strong>. If you did not request this code, please ignore this email.</p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:20px 24px;background-color:#0A0E14;border-top:1px solid #232B38;text-align:center;font-size:12px;color:#5B6472;">
+              &copy; ${year} BM Forex Hub. All rights reserved.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
     `.trim();
   }
 
   /**
-   * BM Forex Hub Branded Notification Template
+   * BM Forex Hub Branded Notification / Receipt Template
+   * Email-safe dark navy + gold design matching the canonical brand identity.
    */
   static generateNotificationTemplate(title: string, message: string, name: string = 'Trader', actionUrl?: string, actionText?: string): string {
+    const year = new Date().getFullYear();
+    const siteUrl = getSiteUrl();
     return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>${title} - BM Forex Hub</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b0f19; color: #f3f4f6; margin: 0; padding: 20px; }
-    .card { max-width: 580px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 36px 32px; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .brand { font-size: 22px; font-weight: 700; color: #3b82f6; letter-spacing: 0.5px; }
-    .content { line-height: 1.6; color: #e5e7eb; font-size: 15px; margin: 20px 0; }
-    .btn { display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 600; margin-top: 18px; text-align: center; }
-    .footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 32px; border-top: 1px solid #1f2937; padding-top: 20px; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title} — BM Forex Hub</title>
 </head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div class="brand">BM FOREX HUB</div>
-      <h2 style="color: #f9fafb; font-size: 18px; margin-top: 8px;">${title}</h2>
-    </div>
-    <div class="content">
-      <p>Hello ${name},</p>
-      <div>${message}</div>
-      ${actionUrl ? `<div style="text-align: center;"><a href="${actionUrl}" class="btn">${actionText || 'Open BM Forex Hub'}</a></div>` : ''}
-    </div>
-    <div class="footer">
-      &copy; ${new Date().getFullYear()} BM Forex Hub. All rights reserved.<br>
-      High-Performance Forex Intelligence & Systematic Trading.
-    </div>
-  </div>
+<body style="margin:0;padding:0;background-color:#0A0E14;color:#E8E6DE;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#0A0E14;padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;width:100%;background-color:#10161F;border:1px solid #232B38;border-radius:12px;overflow:hidden;border-collapse:separate;">
+          <tr>
+            <td align="center" style="padding:28px 24px;background-color:#141B26;border-bottom:1px solid #232B38;text-align:center;">
+              <img src="${this.logoUrl}" alt="BM Forex Hub" width="56" height="56" style="width:56px;height:56px;border-radius:50%;display:block;margin:0 auto 12px auto;border:0;outline:none;text-decoration:none;" />
+              <h1 style="margin:0;font-family:'Plus Jakarta Sans','Inter',Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;color:#E8E6DE;letter-spacing:0.06em;text-transform:uppercase;">BM FOREX HUB</h1>
+              <p style="margin:6px 0 0 0;font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#D4A24C;letter-spacing:0.15em;text-transform:uppercase;">Official Communication</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 28px;background-color:#10161F;font-size:15px;line-height:1.6;color:#E8E6DE;text-align:left;">
+              <h2 style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans','Inter',Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;color:#FFFFFF;">${title}</h2>
+              <p style="margin:0 0 14px 0;color:#E8E6DE;">Hello ${name},</p>
+              <div style="color:#CBD2DC;">${message}</div>
+              ${actionUrl ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:24px auto 4px auto;"><tr><td align="center" style="background-color:#D4A24C;border-radius:8px;"><a href="${actionUrl}" style="display:inline-block;padding:12px 28px;font-size:14px;font-weight:700;color:#0A0E14;text-decoration:none;">${actionText || 'Open BM Forex Hub'}</a></td></tr></table>` : ''}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:20px 24px;background-color:#0A0E14;border-top:1px solid #232B38;text-align:center;font-size:12px;color:#5B6472;line-height:1.5;">
+              &copy; ${year} BM Forex Hub. All rights reserved.<br />
+              <a href="${siteUrl}" style="color:#8B93A3;text-decoration:underline;">${siteUrl}</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
     `.trim();

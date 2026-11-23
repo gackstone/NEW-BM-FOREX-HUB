@@ -93,8 +93,9 @@ export class OtpService {
     }
 
     // 4. Render branded HTML template and dispatch email
-    const emailSubject = `Your BM Forex Hub Verification Code: ${otpCode}`;
-    const emailHtml = EmailService.generateOtpTemplate(otpCode, firstName);
+    const heading = type === 'recovery' ? 'Reset Your Password' : 'Verify Your Email';
+    const emailSubject = `${heading} — Code: ${otpCode} | BM Forex Hub`;
+    const emailHtml = EmailService.generateOtpTemplate(otpCode, firstName, heading);
 
     const deliveryResult = await EmailService.send({
       to: cleanEmail,
