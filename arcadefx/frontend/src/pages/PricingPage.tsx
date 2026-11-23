@@ -228,7 +228,7 @@ export const PricingPage: React.FC = () => {
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="w-3.5 h-3.5 text-profit shrink-0" />
-                          <span>Supports M-Pesa, Card &amp; Binance USDT</span>
+                          <span>Supports M-Pesa, Card &amp; Bybit USDT</span>
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="w-3.5 h-3.5 text-profit shrink-0" />
@@ -287,7 +287,7 @@ export const PricingPage: React.FC = () => {
               </div>
               <h4 className="text-sm font-bold text-content-primary">Multiple Payment Rails</h4>
               <p className="text-xs text-content-secondary max-w-xs">
-                Pay seamlessly with M-Pesa Mobile Money, Visa/Mastercard, or Binance USDT (TRC20).
+                Pay seamlessly with M-Pesa Mobile Money, Visa/Mastercard, or Bybit USDT (TRC20).
               </p>
             </div>
           </div>

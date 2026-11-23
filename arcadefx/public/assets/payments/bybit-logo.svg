@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 36" fill="none" role="img" aria-label="Bybit">
+  <rect width="120" height="36" rx="8" fill="#121417"/>
+  <text x="16" y="25" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5" fill="#FFFFFF">BYB</text>
+  <rect x="75" y="10" width="4.5" height="15" rx="1" fill="#F7A600"/>
+  <text x="84" y="25" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5" fill="#FFFFFF">T</text>
+</svg>

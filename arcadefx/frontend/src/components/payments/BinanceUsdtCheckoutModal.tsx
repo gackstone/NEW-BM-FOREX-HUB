@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { CryptoPaymentService } from '../../services/cryptoPaymentService';
 import { CryptoInvoice, CryptoPaymentConfig } from '../../types/cryptoPayment';
+import { CRYPTO_DEPOSIT_DEFAULTS } from '../../config/cryptoDepositConfig';
 
 interface BinanceUsdtCheckoutModalProps {
   isOpen: boolean;
@@ -134,8 +135,8 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
   if (!isOpen) return null;
 
   const handleCopyAddress = () => {
-    if (!invoice) return;
-    navigator.clipboard.writeText(invoice.receivingAddress);
+    const addr = invoice?.receivingAddress || config?.receivingAddress || CRYPTO_DEPOSIT_DEFAULTS.receivingAddress;
+    navigator.clipboard.writeText(addr);
     setCopiedAddress(true);
     setTimeout(() => setCopiedAddress(false), 2000);
   };
@@ -173,16 +174,23 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
     return `${mins}:${s < 10 ? '0' : ''}${s}`;
   };
 
+  const exchangeName = config?.providerDisplay || CRYPTO_DEPOSIT_DEFAULTS.exchangeName;
+  const assetSymbol = config?.asset || CRYPTO_DEPOSIT_DEFAULTS.asset;
+  const networkLabel = config?.network || CRYPTO_DEPOSIT_DEFAULTS.network;
+  const depositAddress = invoice?.receivingAddress || config?.receivingAddress || CRYPTO_DEPOSIT_DEFAULTS.receivingAddress;
+  const qrCodeSrc = config?.qrCodeUrl || CRYPTO_DEPOSIT_DEFAULTS.qrCodeUrl;
+  const logoSrc = config?.logoUrl || CRYPTO_DEPOSIT_DEFAULTS.logoUrl;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-xl my-auto rounded-2xl bg-surface border border-border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header with Binance Pay Branding */}
+        {/* Header with Bybit Branding */}
         <div className="px-5 py-4 border-b border-border bg-surface-secondary/50 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-auto flex items-center justify-center rounded-lg bg-[#F3BA2F] p-1.5 shadow-xs">
+            <div className="h-8 w-auto flex items-center justify-center rounded-lg bg-[#121417] p-1.5 shadow-xs">
               <img
-                src="/assets/payments/binance-pay-logo.png"
-                alt="Binance Pay"
+                src={logoSrc}
+                alt={exchangeName}
                 className="h-5 w-auto object-contain"
                 onError={e => {
                   // Fallback in case of path issue
@@ -193,14 +201,14 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm sm:text-base font-extrabold text-content-primary">
-                  Binance – USDT (TRC20)
+                  {exchangeName} – {assetSymbol} ({networkLabel})
                 </h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                   TRON Mainnet
                 </span>
               </div>
               <p className="text-[11px] text-content-secondary">
-                Direct wallet transfer to BM Forex Hub receiving vault
+                Direct wallet transfer to BM Forex Hub {exchangeName} receiving vault
               </p>
             </div>
           </div>
@@ -299,16 +307,16 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
 
               {/* QR Code & Transfer Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                {/* Authentic Binance Deposit QR Code */}
+                {/* Authentic Bybit Deposit QR Code */}
                 <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-white border border-border shadow-xs">
                   <img
-                    src="/assets/payments/binance-usdt-qr.png"
-                    alt="Binance USDT TRC20 Deposit QR"
+                    src={qrCodeSrc}
+                    alt={`${exchangeName} ${assetSymbol} ${networkLabel} Deposit QR`}
                     className="w-44 h-44 object-contain"
                   />
                   <div className="mt-2 text-center">
                     <span className="text-[10px] font-mono text-zinc-600 font-semibold uppercase tracking-wider block">
-                      Scan via Binance App
+                      Scan via {exchangeName} or TRON Wallet
                     </span>
                   </div>
                 </div>
@@ -345,7 +353,7 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
                       </button>
                     </div>
                     <div className="text-xs font-mono font-semibold text-content-primary break-all select-all bg-surface-secondary p-1.5 rounded-lg border border-border/50">
-                      {invoice?.receivingAddress}
+                      {depositAddress}
                     </div>
                   </div>
 
@@ -371,20 +379,20 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
                 >
                   <span className="flex items-center gap-2">
                     <HelpCircle className="w-4 h-4 text-primary" />
-                    <span>How to pay using Binance (Step-by-Step)</span>
+                    <span>How to pay using {exchangeName} (Step-by-Step)</span>
                   </span>
                   {showInstructions ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
                 {showInstructions && (
                   <div className="p-4 pt-2 text-[11px] text-content-secondary space-y-2 border-t border-border bg-surface">
                     <ol className="list-decimal pl-4 space-y-1.5 leading-relaxed">
-                      <li>Open the <strong>Binance mobile application</strong> or web portal.</li>
-                      <li>Go to <strong>Wallets</strong> → <strong>Withdraw</strong> (or open <strong>Binance Pay</strong>).</li>
-                      <li>Select <strong>USDT</strong> as the asset.</li>
-                      <li>Choose <strong>Send via Crypto Network</strong>.</li>
-                      <li>Scan the QR code above or paste the receiving address: <code className="text-content-primary font-mono select-all">TPP26iUrsJmstHVGh38rHYBipo6drZvj9D</code></li>
-                      <li>Select network: <strong>TRON (TRC20)</strong>.</li>
-                      <li>Enter amount: <strong>{invoice?.amountUsdt.toFixed(2)} USDT</strong> (+ standard Binance TRON fee so BM Forex Hub receives the full amount).</li>
+                      <li>Open the <strong>{exchangeName} mobile application</strong> or web portal (or any TRON TRC20 wallet).</li>
+                      <li>Go to <strong>Assets</strong> → <strong>Withdraw</strong>.</li>
+                      <li>Select <strong>{assetSymbol}</strong> as the asset.</li>
+                      <li>Choose <strong>On-Chain Withdrawal</strong>.</li>
+                      <li>Scan the QR code above or paste the receiving address: <code className="text-content-primary font-mono select-all">{depositAddress}</code></li>
+                      <li>Select network: <strong>{networkLabel}</strong>.</li>
+                      <li>Enter amount: <strong>{invoice?.amountUsdt.toFixed(2)} {assetSymbol}</strong> (+ standard TRON network fee so BM Forex Hub receives the full amount).</li>
                       <li>Confirm the withdrawal and copy the <strong>Transaction Hash (TXID)</strong> once completed.</li>
                     </ol>
                   </div>
@@ -398,7 +406,7 @@ export const BinanceUsdtCheckoutModal: React.FC<BinanceUsdtCheckoutModalProps> =
                     Submit Transaction Hash (TXID) for Instant Verification
                   </label>
                   <p className="text-[11px] text-content-secondary">
-                    Paste the 64-character TRON transaction ID generated by Binance once your transfer broadcasts.
+                    Paste the 64-character TRON transaction ID generated by {exchangeName} once your transfer broadcasts.
                   </p>
                 </div>
 

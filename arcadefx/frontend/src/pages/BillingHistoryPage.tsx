@@ -409,8 +409,10 @@ export const BillingHistoryPage: React.FC = () => {
                       <td className="py-3 px-3 text-content-secondary capitalize">
                         {p.provider === 'kora'
                           ? 'Kora (M-Pesa / Card)'
+                          : p.provider === 'bybit_usdt'
+                          ? 'Bybit USDT (TRC20)'
                           : p.provider === 'binance_usdt'
-                          ? 'Binance USDT TRC20'
+                          ? 'USDT (TRC20)'
                           : p.provider || 'Gateway'}
                       </td>
                       <td className="py-3 px-3 font-mono font-semibold text-content-primary">

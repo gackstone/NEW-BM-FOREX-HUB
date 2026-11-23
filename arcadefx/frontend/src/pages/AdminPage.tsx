@@ -280,7 +280,7 @@ export const AdminPage: React.FC = () => {
           { id: 'classes', label: 'Live Mentorship Classes', icon: Video },
           { id: 'content', label: 'CMS Articles & Videos', icon: BookOpen },
           { id: 'contacts', label: 'Trader Support & Leads', icon: MessageSquare },
-          { id: 'crypto-payments', label: 'Binance USDT Payments', icon: Wallet },
+          { id: 'crypto-payments', label: 'Bybit USDT Payments', icon: Wallet },
           { id: 'kyc', label: 'Didit KYC Verification', icon: ShieldAlert },
           { id: 'email', label: 'Email Campaigns (Resend)', icon: Mail },
           { id: 'audit', label: 'Searchable Audit Log', icon: FileText },

@@ -1,5 +1,5 @@
 /**
- * ArcadeFX Binance USDT (TRC20) Payment Types
+ * BM Forex Hub — Bybit USDT (TRC20) Payment Types
  */
 
 export type CryptoInvoiceStatus =

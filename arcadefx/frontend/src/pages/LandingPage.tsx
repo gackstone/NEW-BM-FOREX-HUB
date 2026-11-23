@@ -61,7 +61,7 @@ const getPlanFeatures = (plan: any): string[] => {
       `Automated MT5 execution (${plan.maxAccounts || 1} active account${(plan.maxAccounts || 1) > 1 ? 's' : ''})`,
       'Real-time Risk Guardian & drawdown stops',
       'Sub-millisecond deal lifecycle reconstruction',
-      'Supports M-Pesa, Card & Binance USDT'
+      'Supports M-Pesa, Card & Bybit USDT'
     ];
   }
   if (plan.category === 'copytrading') {
@@ -106,7 +106,7 @@ const getPlanFeatures = (plan: any): string[] => {
   }
   return [
     'Instant service entitlement & account sync',
-    'Supports M-Pesa, Card & Binance USDT',
+    'Supports M-Pesa, Card & Bybit USDT',
     'Direct technical onboarding support'
   ];
 };
@@ -576,7 +576,7 @@ export const LandingPage: React.FC = () => {
                   Looking for Physical Immersion Classes, Multi-VPS Fleets, or Managed Capital?
                 </h4>
                 <p className="text-xs text-content-secondary">
-                  Browse our complete institutional product suite, payment rails (M-Pesa, Card, Binance USDT), and legal entitlements.
+                  Browse our complete institutional product suite, payment rails (M-Pesa, Card, Bybit USDT), and legal entitlements.
                 </p>
               </div>
               <Link

@@ -69,7 +69,7 @@ export class CommerceBillingService {
     const priceUsd = plan.priceMonthlyCents / 100;
     const priceKes = await CurrencyConversionService.convertUsdToKes(priceUsd);
 
-    // 1. Handle Crypto Binance USDT (TRC20)
+    // 1. Handle Crypto Bybit USDT (TRC20)
     if (input.paymentMethod === 'crypto') {
       const invoice = await TronPaymentService.createInvoice({
         userId: input.userId,
@@ -80,7 +80,7 @@ export class CommerceBillingService {
       // Record in unified payments table
       await db.run(
         `INSERT INTO payments (id, user_id, merchant_txn_id, plan, amount, amount_usd, currency, payment_method, payment_provider, status, processor_ref, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, 'USDT', 'crypto_usdt', 'binance_usdt', 'pending', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+         VALUES (?, ?, ?, ?, ?, ?, 'USDT', 'crypto_usdt', 'bybit_usdt', 'pending', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
         [paymentId, input.userId, merchantTxnId, plan.code, priceUsd, priceUsd, invoice.id]
       );
 
@@ -88,10 +88,10 @@ export class CommerceBillingService {
         success: true,
         merchantTransactionId: merchantTxnId,
         invoice,
-        provider: 'binance_usdt',
+        provider: 'bybit_usdt',
         amount: priceUsd,
         currency: 'USDT',
-        message: 'Binance USDT payment invoice generated successfully.'
+        message: 'Bybit USDT (TRC20) payment invoice generated successfully.'
       };
     }
 

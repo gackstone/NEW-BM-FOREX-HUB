@@ -1,8 +1,8 @@
 /**
- * ArcadeFX — Binance USDT (TRC20) Direct Wallet Payment & Blockchain Verification Service
+ * BM Forex Hub — Bybit USDT (TRC20) Direct Wallet Payment & Blockchain Verification Service
  *
  * Implements direct wallet payment on TRON Mainnet:
- * - Receiving Wallet: TPP26iUrsJmstHVGh38rHYBipo6drZvj9D
+ * - Receiving Wallet: configured via CRYPTO_DEPOSIT_CONFIG (Bybit USDT TRON TRC20)
  * - Official USDT TRC20 Contract: TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t
  * - Precise 6-decimal integer arithmetic (Sun units) to prevent floating-point errors
  * - Independent TRON Mainnet blockchain verification
@@ -15,6 +15,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { getDatabaseAsync } from '../../db/db';
 import { SubscriptionService } from './subscription.service';
 import { getPlanByCode } from '../../config/plans.config';
+import { CRYPTO_DEPOSIT_CONFIG, isValidTronAddress } from '../../config/cryptoDeposit.config';
 import { logAuditEvent } from '../../middlewares/auth.middleware';
 
 export interface CryptoInvoice {
@@ -64,13 +65,17 @@ export interface CryptoPaymentConfig {
 }
 
 export class TronPaymentService {
-  // Constants & Defaults
-  public static readonly DEFAULT_RECEIVING_ADDRESS = 'TPP26iUrsJmstHVGh38rHYBipo6drZvj9D';
-  public static readonly OFFICIAL_USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+  // Constants & Defaults (sourced from single-source-of-truth config)
+  public static readonly DEFAULT_RECEIVING_ADDRESS = CRYPTO_DEPOSIT_CONFIG.receivingAddress;
+  public static readonly OFFICIAL_USDT_CONTRACT = CRYPTO_DEPOSIT_CONFIG.tokenContract;
   public static readonly USDT_DECIMALS = 6;
   public static readonly SUN_PER_USDT = 1_000_000; // 10^6
   public static readonly DEFAULT_EXPIRY_MINUTES = 60;
   public static readonly DEFAULT_CONFIRMATIONS = 19;
+
+  public static isValidTronAddress(address: string): boolean {
+    return isValidTronAddress(address);
+  }
 
   // TRC20 transfer(address,uint256) function selector
   private static readonly TRC20_TRANSFER_SELECTOR = 'a9059cbb';
@@ -81,7 +86,7 @@ export class TronPaymentService {
   private static readonly B58_CHARS = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
   /**
-   * Convert TRON Base58Check address (e.g. TPP26iUrsJmstHVGh38rHYBipo6drZvj9D) to Hex address (41...)
+   * Convert TRON Base58Check address (e.g. TA9BZBieW71V6xeaujYxQXBNv7A6yHs3gt) to Hex address (41...)
    */
   public static base58ToHexAddress(address: string): string {
     let val = BigInt(0);
@@ -152,13 +157,13 @@ export class TronPaymentService {
     return {
       enabled: map.get('usdt_payments_enabled') !== 'false',
       receivingAddress: map.get('receiving_wallet_address') || this.DEFAULT_RECEIVING_ADDRESS,
-      network: map.get('network') || 'TRON (TRC20)',
+      network: map.get('network') || CRYPTO_DEPOSIT_CONFIG.network,
       tokenContract: map.get('token_contract') || this.OFFICIAL_USDT_CONTRACT,
       invoiceExpiryMinutes: Number(map.get('invoice_expiry_minutes')) || this.DEFAULT_EXPIRY_MINUTES,
       requiredConfirmations: Number(map.get('required_confirmations')) || this.DEFAULT_CONFIRMATIONS,
       usdToUsdtRate: Number(map.get('usd_to_usdt_rate')) || 1.0,
-      qrCodeUrl: '/assets/payments/binance-usdt-qr.png',
-      logoUrl: '/assets/payments/binance-pay-logo.png'
+      qrCodeUrl: CRYPTO_DEPOSIT_CONFIG.qrCodeUrl,
+      logoUrl: CRYPTO_DEPOSIT_CONFIG.logoUrl
     };
   }
 
@@ -202,7 +207,7 @@ export class TronPaymentService {
       userId: adminUserId,
       action: 'ADMIN_CRYPTO_PAYMENT_CONFIG_UPDATED',
       entityType: 'PAYMENT_CONFIG',
-      entityId: 'binance_usdt_trc20',
+      entityId: 'bybit_usdt_trc20',
       ipAddress,
       details: updates
     });
@@ -220,7 +225,7 @@ export class TronPaymentService {
   }): Promise<CryptoInvoice> {
     const config = await this.getConfig();
     if (!config.enabled) {
-      throw new Error('Binance USDT (TRC20) payments are currently disabled by the administrator.');
+      throw new Error(`${CRYPTO_DEPOSIT_CONFIG.exchangeName} ${CRYPTO_DEPOSIT_CONFIG.asset} (${CRYPTO_DEPOSIT_CONFIG.network}) payments are currently disabled by the administrator.`);
     }
 
     const plan = getPlanByCode(params.planCode);
@@ -235,7 +240,7 @@ export class TronPaymentService {
     // Financial decimal arithmetic: precise integer Sun units
     const amountUsdt = Number((priceUsd * config.usdToUsdtRate).toFixed(2));
 
-    const invoiceId = `inv_binance_${uuidv4().replace(/-/g, '')}`;
+    const invoiceId = `inv_bybit_${uuidv4().replace(/-/g, '')}`;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + config.invoiceExpiryMinutes * 60 * 1000).toISOString();
 
@@ -558,11 +563,11 @@ export class TronPaymentService {
 
     // Call authoritative subscription service
     const subResult = await SubscriptionService.grantManualSubscription({
-      adminUserId: 'system-binance-payment',
+      adminUserId: 'system-bybit-payment',
       targetUserId: invoice.userId,
       planCode: invoice.planCode,
       durationDays,
-      reason: `Binance USDT (TRC20) payment confirmed. TXID: ${invoice.txHash || 'auto'}`
+      reason: `${CRYPTO_DEPOSIT_CONFIG.exchangeName} ${CRYPTO_DEPOSIT_CONFIG.asset} (${CRYPTO_DEPOSIT_CONFIG.network}) payment confirmed. TXID: ${invoice.txHash || 'auto'}`
     });
 
     const nowIso = new Date().toISOString();

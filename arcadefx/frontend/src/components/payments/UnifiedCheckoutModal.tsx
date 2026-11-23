@@ -188,7 +188,7 @@ export const UnifiedCheckoutModal: React.FC<UnifiedCheckoutModalProps> = ({
                     <Wallet className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-content-primary">Binance USDT (TRC20)</div>
+                    <div className="text-xs font-bold text-content-primary">Bybit USDT (TRC20)</div>
                     <div className="text-[11px] text-content-muted">Direct blockchain transfer with instant TXID verify</div>
                   </div>
                 </div>

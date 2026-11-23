@@ -1,10 +1,11 @@
 /**
- * ArcadeFX — Binance USDT (TRC20) Direct Wallet Payments API Routes
+ * BM Forex Hub — Bybit USDT (TRC20) Direct Wallet Payments API Routes
  * Mounts on /api/v1/payments/crypto, /v1/payments/crypto, and /api/payments/crypto.
  */
 
 import { Router, Request, Response } from 'express';
 import { TronPaymentService } from '../services/billing/tronPaymentService';
+import { CRYPTO_DEPOSIT_CONFIG } from '../config/cryptoDeposit.config';
 import { requireUserAuth, requireAdmin, AuthenticatedRequest } from '../middlewares/auth.middleware';
 
 const router = Router();
@@ -18,24 +19,24 @@ router.get('/config', async (_req: Request, res: Response) => {
     const config = await TronPaymentService.getConfig();
     res.json({
       success: true,
-      providerDisplay: 'Binance',
-      asset: 'USDT',
-      network: 'TRON (TRC20)',
-      blockchain: 'TRON MAINNET',
+      providerDisplay: CRYPTO_DEPOSIT_CONFIG.exchangeName,
+      asset: CRYPTO_DEPOSIT_CONFIG.asset,
+      network: config.network,
+      blockchain: CRYPTO_DEPOSIT_CONFIG.blockchain,
       receivingAddress: config.receivingAddress,
       tokenContract: config.tokenContract,
-      description: 'Pay USDT directly to the BM Forex Hub receiving wallet using the TRON network.',
+      description: `Pay ${CRYPTO_DEPOSIT_CONFIG.asset} directly to the BM Forex Hub ${CRYPTO_DEPOSIT_CONFIG.exchangeName} receiving wallet using the ${config.network} network.`,
       enabled: config.enabled,
       expiryMinutes: config.invoiceExpiryMinutes,
       qrCodeUrl: config.qrCodeUrl,
       logoUrl: config.logoUrl,
       instructions: [
-        'Open your Binance application.',
-        'Open Binance Pay or your Spot Wallet and select the cryptocurrency withdrawal/send function.',
-        'Select USDT as the withdrawal/send asset.',
-        'Choose the TRON (TRC20) network (never ERC20 or BEP20).',
+        `Open your ${CRYPTO_DEPOSIT_CONFIG.exchangeName} application or web portal.`,
+        'Go to Assets -> Withdraw and select the cryptocurrency withdrawal/send function.',
+        `Select ${CRYPTO_DEPOSIT_CONFIG.asset} as the withdrawal/send asset.`,
+        `Choose the ${config.network} network (never ERC20 or BEP20).`,
         'Copy the BM Forex Hub receiving address or scan the displayed QR code.',
-        'Enter the exact USDT amount shown on your BM Forex Hub invoice.',
+        `Enter the exact ${CRYPTO_DEPOSIT_CONFIG.asset} amount shown on your BM Forex Hub invoice.`,
         'Review the destination address and network carefully.',
         'Confirm and submit the transfer.',
         'Wait for the TRON blockchain transaction to be confirmed.',
@@ -44,7 +45,7 @@ router.get('/config', async (_req: Request, res: Response) => {
         'Submit for instant verification and subscription activation.'
       ],
       warning:
-        'IMPORTANT: Only send USDT using the TRON (TRC20) network. Transfers using ERC20, BEP20 or other networks are not supported by this payment option. Binance withdrawal fees apply; ensure the exact amount received equals the invoice amount.'
+        `IMPORTANT: Only send ${CRYPTO_DEPOSIT_CONFIG.asset} using the ${config.network} network. Transfers using ERC20, BEP20 or other networks are not supported by this payment option. Network withdrawal fees apply; ensure the exact amount received equals the invoice amount.`
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
@@ -211,7 +212,7 @@ router.post('/admin/config', requireUserAuth, requireAdmin, async (req: Authenti
     const updated = await TronPaymentService.updateConfig(req.body, req.user!.userId, ipAddress);
     res.json({
       success: true,
-      message: 'Binance USDT (TRC20) configuration updated successfully.',
+      message: `${CRYPTO_DEPOSIT_CONFIG.exchangeName} ${CRYPTO_DEPOSIT_CONFIG.asset} (${CRYPTO_DEPOSIT_CONFIG.network}) configuration updated successfully.`,
       config: updated
     });
   } catch (err: any) {

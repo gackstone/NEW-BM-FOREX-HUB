@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CryptoPaymentService } from '../../services/cryptoPaymentService';
 import { CryptoInvoice, CryptoPaymentConfig, AdminCryptoStats } from '../../types/cryptoPayment';
+import { CRYPTO_DEPOSIT_DEFAULTS } from '../../config/cryptoDepositConfig';
 
 export const AdminCryptoPaymentsTab: React.FC = () => {
   const [config, setConfig] = useState<CryptoPaymentConfig | null>(null);
@@ -67,7 +68,7 @@ export const AdminCryptoPaymentsTab: React.FC = () => {
         enabled: enabledToggle
       });
       setConfig(updated);
-      setMsg({ text: 'Binance USDT (TRC20) configuration updated successfully.', type: 'success' });
+      setMsg({ text: `${CRYPTO_DEPOSIT_DEFAULTS.exchangeName} ${CRYPTO_DEPOSIT_DEFAULTS.asset} (${CRYPTO_DEPOSIT_DEFAULTS.network}) configuration updated successfully.`, type: 'success' });
     } catch (err: any) {
       setMsg({ text: err.message || 'Failed to update configuration.', type: 'error' });
     } finally {
@@ -100,12 +101,12 @@ export const AdminCryptoPaymentsTab: React.FC = () => {
       {/* Tab Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F3BA2F] text-black flex items-center justify-center font-bold shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-[#121417] text-[#F7A600] flex items-center justify-center font-bold shadow-xs">
             <Wallet className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-content-primary">
-              Binance USDT (TRC20) Payments &amp; Vault Management
+              {CRYPTO_DEPOSIT_DEFAULTS.exchangeName} {CRYPTO_DEPOSIT_DEFAULTS.asset} ({CRYPTO_DEPOSIT_DEFAULTS.network}) Payments &amp; Vault Management
             </h2>
             <p className="text-xs text-content-secondary">
               Direct receiving wallet operations, blockchain verification monitor, and manual reconciliation
@@ -194,7 +195,7 @@ export const AdminCryptoPaymentsTab: React.FC = () => {
                 className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-xs font-mono text-content-primary outline-hidden"
               />
               <p className="text-[10px] text-content-muted">
-                Initial verified Binance deposit address: <code className="text-content-primary select-all">TPP26iUrsJmstHVGh38rHYBipo6drZvj9D</code>
+                Default verified {CRYPTO_DEPOSIT_DEFAULTS.exchangeName} deposit address: <code className="text-content-primary select-all">{CRYPTO_DEPOSIT_DEFAULTS.receivingAddress}</code>
               </p>
             </div>
 
@@ -214,8 +215,8 @@ export const AdminCryptoPaymentsTab: React.FC = () => {
 
           <div className="flex items-center justify-between pt-2">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-28 bg-[#F3BA2F] rounded-lg p-1 flex items-center justify-center">
-                <img src="/assets/payments/binance-pay-logo.png" alt="Binance Pay" className="h-5 object-contain" />
+              <div className="h-8 w-28 bg-[#121417] rounded-lg p-1 flex items-center justify-center">
+                <img src={CRYPTO_DEPOSIT_DEFAULTS.logoUrl} alt={CRYPTO_DEPOSIT_DEFAULTS.exchangeName} className="h-5 object-contain" />
               </div>
               <span className="text-[11px] text-content-secondary font-medium">Verified Branding Staged</span>
             </div>

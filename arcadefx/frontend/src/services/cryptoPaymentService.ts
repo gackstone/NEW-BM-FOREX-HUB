@@ -1,5 +1,5 @@
 /**
- * ArcadeFX Binance USDT (TRC20) Payment Frontend Service
+ * BM Forex Hub — Bybit USDT (TRC20) Payment Frontend Service
  */
 
 import { supabase } from '../lib/supabase';

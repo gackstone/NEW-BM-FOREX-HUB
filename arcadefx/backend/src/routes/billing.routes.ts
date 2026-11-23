@@ -58,7 +58,7 @@ router.get('/history', requireUserAuth, async (req: AuthenticatedRequest, res: R
  * Supports:
  * - 'mpesa': Kora Pay Mobile Money (M-Pesa / Airtel Money)
  * - 'card': Kora Pay / Stripe Card Checkout (Visa / Mastercard)
- * - 'crypto': Binance USDT (TRC20) Direct Wallet Transfer
+ * - 'crypto': Bybit USDT (TRC20) Direct Wallet Transfer
  */
 router.post('/checkout', requireUserAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {

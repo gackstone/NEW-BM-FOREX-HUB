@@ -317,7 +317,8 @@ export const AdminCommerceTab: React.FC = () => {
             >
               <option value="all">All Gateways</option>
               <option value="kora">Kora (Mobile Money / Cards)</option>
-              <option value="binance_usdt">Binance USDT TRC20</option>
+              <option value="bybit_usdt">Bybit USDT (TRC20)</option>
+              <option value="binance_usdt">Legacy USDT (TRC20)</option>
               <option value="stripe">Stripe</option>
               <option value="admin_grant">Admin Manual Grant</option>
             </select>
