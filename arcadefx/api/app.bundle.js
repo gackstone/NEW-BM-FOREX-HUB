@@ -50796,8 +50796,11 @@ var require_main4 = __commonJS({
 // src/lib/supabase.ts
 var supabase_exports = {};
 __export(supabase_exports, {
+  assertSupabaseRefMatch: () => assertSupabaseRefMatch,
   createTokenVerificationClient: () => createTokenVerificationClient,
+  decodeSupabaseJwtClaims: () => decodeSupabaseJwtClaims,
   default: () => supabase_default,
+  extractProjectRefFromUrl: () => extractProjectRefFromUrl,
   getSupabaseAdmin: () => getSupabaseAdmin,
   getSupabaseAnon: () => getSupabaseAnon,
   getSupabaseAnonKey: () => getSupabaseAnonKey,
@@ -50817,12 +50820,37 @@ function getSupabaseAnonKey() {
 function getSupabaseServiceRoleKey() {
   return (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_KEY || "").trim();
 }
+function extractProjectRefFromUrl(url) {
+  const m = (url || "").trim().match(/^https:\/\/([a-z0-9]{15,25})\.supabase\.co(?:\/|$)/i);
+  return m ? m[1] : null;
+}
+function decodeSupabaseJwtClaims(key) {
+  try {
+    if (!key || !key.startsWith("eyJ")) return null;
+    const parts = key.split(".");
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+    return { ref: payload.ref, role: payload.role };
+  } catch {
+    return null;
+  }
+}
+function assertSupabaseRefMatch(url, key, keyLabel) {
+  const urlRef = extractProjectRefFromUrl(url);
+  const claims = decodeSupabaseJwtClaims(key);
+  if (urlRef && claims?.ref && claims.ref !== urlRef) {
+    throw new Error(
+      `[Supabase Config Error] ${keyLabel} project ref (${claims.ref}) does not match SUPABASE_URL project ref (${urlRef}). Update your environment variables and redeploy.`
+    );
+  }
+}
 function getSupabaseAdmin() {
   const url = getSupabaseUrl();
   const serviceRoleKey = getSupabaseServiceRoleKey();
   if (!url || !serviceRoleKey) {
     throw new Error("Supabase credentials (SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY) not configured in environment variables");
   }
+  assertSupabaseRefMatch(url, serviceRoleKey, "SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseAdminInstance) {
     supabaseAdminInstance = createClient(url, serviceRoleKey, {
       auth: {
@@ -50839,6 +50867,7 @@ function getSupabaseAnon() {
   if (!url || !anonKey) {
     throw new Error("Supabase public credentials (SUPABASE_URL or SUPABASE_ANON_KEY) not configured in environment variables");
   }
+  assertSupabaseRefMatch(url, anonKey, "SUPABASE_ANON_KEY");
   if (!supabaseAnonInstance) {
     supabaseAnonInstance = createClient(url, anonKey, {
       auth: {
@@ -89521,8 +89550,8 @@ var SyncService = class {
 // src/buildInfo.ts
 var BUILD_INFO = {
   version: "1.0.6",
-  gitCommit: "c161f0e2f0339514d758fecc95faa72a56bb0aa0",
-  buildTimestamp: "2026-11-23T13:12:57.539Z",
+  gitCommit: "60db1352f224a8749572be4b2bab59e24e5dd40d",
+  buildTimestamp: "2026-11-23T13:39:09.783Z",
   environment: process.env.NODE_ENV || "production",
   sourceOrigin: "backend/src"
 };

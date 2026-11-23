@@ -13,6 +13,7 @@
     "build:frontend": "cd arcadefx && npm run build:frontend",
     "build:backend": "cd arcadefx && npm run build:backend",
     "test": "cd arcadefx && npm test",
-    "test:admin": "npm --prefix arcadefx/admin test"
+    "test:admin": "npm --prefix arcadefx/admin test",
+    "check:supabase": "node scripts/check-supabase-health.mjs"
   }
 }
