@@ -14,6 +14,7 @@
     "build:backend": "cd arcadefx && npm run build:backend",
     "test": "cd arcadefx && npm test",
     "test:admin": "npm --prefix arcadefx/admin test",
-    "check:supabase": "node scripts/check-supabase-health.mjs"
+    "check:supabase": "node scripts/check-supabase-health.mjs",
+    "check:auth-email": "node scripts/check-auth-email-health.mjs"
   }
 }
