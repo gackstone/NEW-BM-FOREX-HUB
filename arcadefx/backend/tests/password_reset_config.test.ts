@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { EmailService } from '../src/services/email/email.service';
 import {
   resolveSiteUrl as resolveBackendSiteUrl,
   getAuthRedirectUrl as getBackendAuthRedirectUrl,
@@ -148,5 +151,49 @@ describe('Password Reset Callback Parsing & State Helpers', () => {
     expect(validateNewPassword('short', 'short')).toMatch(/at least 8/i);
     expect(validateNewPassword('StrongPass123!', 'Mismatch123!')).toMatch(/do not match/i);
     expect(validateNewPassword('StrongPass123!', 'StrongPass123!')).toBeNull();
+  });
+});
+
+describe('BM Forex Hub Branded Email Templates (Dark Navy & Gold)', () => {
+  test('OTP email template renders circular logo, dark navy background, and gold 6-digit code', () => {
+    const html = EmailService.generateOtpTemplate('482910', 'Trader', 'Reset Your Password');
+    expect(html).toContain('BM-ForexHub-Logo-Circle.png');
+    expect(html).toContain('BM FOREX HUB');
+    expect(html).toContain('Reset Your Password');
+    expect(html).toContain('#0A0E14');
+    expect(html).toContain('#10161F');
+    expect(html).toContain('#D4A24C');
+    expect(html).toContain('482910');
+    expect(html).toContain('15 minutes');
+    expect(html).not.toContain('<script');
+  });
+
+  test('Notification email template renders circular logo, dark navy card, and gold CTA', () => {
+    const html = EmailService.generateNotificationTemplate(
+      'Payment Confirmed',
+      '<p>Thank you for your payment.</p>',
+      'Trader',
+      'https://bmforexhub.exchange/dashboard',
+      'Go to Dashboard'
+    );
+    expect(html).toContain('BM-ForexHub-Logo-Circle.png');
+    expect(html).toContain('#0A0E14');
+    expect(html).toContain('#D4A24C');
+    expect(html).toContain('https://bmforexhub.exchange/dashboard');
+  });
+
+  test('Supabase Reset Password HTML template matches original BM Forex Hub design and GoTrue placeholders', () => {
+    const templatePath = path.resolve(__dirname, '../../../docs/supabase-reset-password-template.html');
+    const html = fs.readFileSync(templatePath, 'utf8');
+    expect(html).toContain('https://bmforexhub.exchange/BM-ForexHub-Logo-Circle.png');
+    expect(html).toContain('BM FOREX HUB');
+    expect(html).toContain('Reset Your Password');
+    expect(html).toContain('{{ .Token }}');
+    expect(html).toContain('{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password');
+    expect(html).toContain('#0A0E14');
+    expect(html).toContain('#D4A24C');
+    expect(html).toContain('15 minutes');
+    expect(html).toContain('2026 BM Forex Hub');
+    expect(html).not.toContain('<script');
   });
 });

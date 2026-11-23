@@ -10,6 +10,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import tls from 'tls';
 
 function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -153,6 +154,51 @@ if (!mailFrom || !mailFrom.includes('@')) {
   pass(`MAIL_FROM_ADDRESS configured: ${mailFrom}`);
 }
 
+function verifyResendSmtpAuth(apiKey) {
+  return new Promise(resolve => {
+    const socket = tls.connect(465, 'smtp.resend.com', { servername: 'smtp.resend.com' });
+    let step = 0;
+    let buf = '';
+    let settled = false;
+
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      try { socket.end(); } catch {}
+      resolve(result);
+    };
+
+    socket.setTimeout(8000, () => finish({ ok: false, reason: 'SMTP connection timed out' }));
+    socket.on('error', err => finish({ ok: false, reason: err.message }));
+    socket.on('data', chunk => {
+      buf += chunk.toString();
+      if (!buf.endsWith('\r\n')) return;
+      const lines = buf.trim().split('\r\n');
+      const last = lines[lines.length - 1];
+      buf = '';
+      if (last[3] === '-') return;
+
+      if (step === 0 && last.startsWith('220')) {
+        step = 1;
+        socket.write('EHLO bmforexhub.exchange\r\n');
+      } else if (step === 1 && last.startsWith('250')) {
+        step = 2;
+        socket.write('AUTH LOGIN\r\n');
+      } else if (step === 2 && last.startsWith('334')) {
+        step = 3;
+        socket.write(Buffer.from('resend').toString('base64') + '\r\n');
+      } else if (step === 3 && last.startsWith('334')) {
+        step = 4;
+        socket.write(Buffer.from(apiKey).toString('base64') + '\r\n');
+      } else if (step === 4) {
+        const ok = last.startsWith('235');
+        socket.write('QUIT\r\n');
+        finish({ ok, reason: last });
+      }
+    });
+  });
+}
+
 // 4. Live Network Checks
 async function runNetworkChecks() {
   if (parsedAppUrl) {
@@ -173,6 +219,28 @@ async function runNetworkChecks() {
       }
     } catch (err) {
       fail(`Network error checking ${resetUrl}: ${err.message}`);
+    }
+
+    const logoUrl = `${parsedAppUrl.origin}/BM-ForexHub-Logo-Circle.png`;
+    try {
+      const logoRes = await fetch(logoUrl, { redirect: 'follow' });
+      const logoType = logoRes.headers.get('content-type') || '';
+      if (logoRes.status === 200 && logoType.includes('image/')) {
+        pass(`Email brand logo reachable: ${logoRes.url} -> HTTP 200 (${logoType})`);
+      } else {
+        fail(`Email brand logo ${logoUrl} returned HTTP ${logoRes.status} (${logoType})`);
+      }
+    } catch (err) {
+      fail(`Network error checking logo ${logoUrl}: ${err.message}`);
+    }
+  }
+
+  if (resendKey) {
+    const smtp = await verifyResendSmtpAuth(resendKey);
+    if (smtp.ok) {
+      pass(`Resend SMTP auth verified live (smtp.resend.com:465 -> ${smtp.reason})`);
+    } else {
+      fail(`Resend SMTP auth failed (smtp.resend.com:465 -> ${smtp.reason})`);
     }
   }
 

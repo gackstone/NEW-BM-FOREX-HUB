@@ -24,10 +24,11 @@ assert(forgotCode.includes("getAuthRedirectUrl('/reset-password')"), 'ForgotPass
 assert(!authCtxCode.includes('window.location.origin'), 'AuthContext does NOT derive OAuth/email redirects from window.location.origin');
 assert(authCtxCode.includes("emailRedirectTo: getAuthRedirectUrl('/auth/confirm')"), 'AuthContext sets emailRedirectTo via central config');
 
-// 3. ForgotPasswordPage anti-enumeration & cooldown
+// 3. ForgotPasswordPage anti-enumeration, cooldown & 6-digit recovery OTP
 assert(forgotCode.includes('If an account exists'), 'ForgotPasswordPage uses neutral anti-enumeration copy');
 assert(forgotCode.includes('RESEND_COOLDOWN_SECONDS'), 'ForgotPasswordPage enforces resend cooldown timer');
 assert(forgotCode.includes('over_email_send_rate_limit'), 'ForgotPasswordPage surfaces rate-limit errors clearly');
+assert(forgotCode.includes("type: 'recovery'") && forgotCode.includes('verifyOtp'), 'ForgotPasswordPage verifies 6-digit recovery code via supabase.auth.verifyOtp');
 
 // 4. ResetPasswordPage & AuthConfirmPage support all Supabase formats & states
 assert(resetCode.includes('verifyOtp'), 'ResetPasswordPage handles token_hash via verifyOtp');
