@@ -70,6 +70,43 @@ let supabaseAdminInstance: SupabaseClient | null = null;
 let supabaseAnonInstance: SupabaseClient | null = null;
 
 /**
+ * Extracts the Supabase project ref from a standard https://<ref>.supabase.co URL.
+ */
+export function extractProjectRefFromUrl(url: string): string | null {
+  const m = (url || '').trim().match(/^https:\/\/([a-z0-9]{15,25})\.supabase\.co(?:\/|$)/i);
+  return m ? m[1] : null;
+}
+
+/**
+ * Decodes (without verifying) a JWT payload to read `ref` and `role` claims for configuration validation.
+ */
+export function decodeSupabaseJwtClaims(key: string): { ref?: string; role?: string } | null {
+  try {
+    if (!key || !key.startsWith('eyJ')) return null;
+    const parts = key.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(Buffer.from(parts[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+    return { ref: payload.ref, role: payload.role };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Validates that configured Supabase URL and key belong to the same project ref.
+ * Throws a clear error if a JWT key's `ref` claim does not match the configured URL.
+ */
+export function assertSupabaseRefMatch(url: string, key: string, keyLabel: string): void {
+  const urlRef = extractProjectRefFromUrl(url);
+  const claims = decodeSupabaseJwtClaims(key);
+  if (urlRef && claims?.ref && claims.ref !== urlRef) {
+    throw new Error(
+      `[Supabase Config Error] ${keyLabel} project ref (${claims.ref}) does not match SUPABASE_URL project ref (${urlRef}). Update your environment variables and redeploy.`
+    );
+  }
+}
+
+/**
  * Returns the Supabase Admin client with service_role privileges.
  * Used for server-side trusted operations like MT5 bridge synchronization,
  * batch analytics generation, and system administration.
@@ -80,6 +117,7 @@ export function getSupabaseAdmin(): SupabaseClient {
   if (!url || !serviceRoleKey) {
     throw new Error('Supabase credentials (SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY) not configured in environment variables');
   }
+  assertSupabaseRefMatch(url, serviceRoleKey, 'SUPABASE_SERVICE_ROLE_KEY');
 
   if (!supabaseAdminInstance) {
     supabaseAdminInstance = createClient(url, serviceRoleKey, {
@@ -101,6 +139,7 @@ export function getSupabaseAnon(): SupabaseClient {
   if (!url || !anonKey) {
     throw new Error('Supabase public credentials (SUPABASE_URL or SUPABASE_ANON_KEY) not configured in environment variables');
   }
+  assertSupabaseRefMatch(url, anonKey, 'SUPABASE_ANON_KEY');
 
   if (!supabaseAnonInstance) {
     supabaseAnonInstance = createClient(url, anonKey, {
