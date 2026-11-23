@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, Eye, EyeOff, ShieldAlert, Loader2 } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, ShieldAlert, Loader2, CheckCircle2 } from 'lucide-react';
 import { AuthLayout } from '../components/auth/AuthLayout';
 
 export const LoginPage: React.FC = () => {
@@ -27,6 +27,7 @@ export const LoginPage: React.FC = () => {
 
   const redirectUrl = resolveRedirectUrl();
   const isPairingRedirect = redirectUrl.includes('/pair');
+  const passwordResetSuccess = searchParams.get('reset') === 'success';
 
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -64,6 +65,22 @@ export const LoginPage: React.FC = () => {
       metaDescription="Sign in to your BM Forex Hub trading account to review automated MT5 trade journals, edge metrics, and AI Coach analysis."
       canonicalPath="/login"
     >
+      {/* Password Reset Success Banner */}
+      {passwordResetSuccess && !error && (
+        <div
+          role="status"
+          className="mb-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-content-primary space-y-1 animate-in fade-in duration-200"
+        >
+          <div className="flex items-center space-x-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Password Updated</span>
+          </div>
+          <p className="text-[11px] leading-relaxed text-content-secondary">
+            Your password has been changed successfully. Sign in below with your new credentials.
+          </p>
+        </div>
+      )}
+
       {/* MT5 Bridge Redirect Alert */}
       {isPairingRedirect && (
         <div className="mb-4 p-3.5 rounded-xl bg-primary/10 border border-primary/25 text-xs text-content-secondary space-y-1">

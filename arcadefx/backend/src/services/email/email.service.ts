@@ -44,6 +44,8 @@ export class EmailService {
     const fromStr = `${options.fromName || this.defaultFrom.name} <${options.fromAddress || this.defaultFrom.address}>`;
     const db = await getDatabaseAsync();
 
+    let lastError = 'RESEND_API_KEY is not configured';
+
     // 1. Primary Driver: Resend HTTP API
     if (this.resendApiKey) {
       try {
@@ -68,28 +70,32 @@ export class EmailService {
           await this.logEmailDelivery(db, options.to, options.subject, 'resend', 'SUCCESS', data.id);
           return { success: true, provider: 'resend', messageId: data.id };
         } else {
-          const errText = data.message || `Resend error HTTP ${response.status}`;
-          console.warn('[EmailService] Resend failed, attempting fallback:', errText);
+          lastError = data.message || `Resend error HTTP ${response.status}`;
+          console.warn('[EmailService] Resend failed:', lastError);
         }
       } catch (err: any) {
-        console.warn('[EmailService] Resend network error:', err.message);
+        lastError = err.message || 'Resend network error';
+        console.warn('[EmailService] Resend network error:', lastError);
       }
     }
 
-    // 2. Secondary / Local Fallback: Mock / Log delivery in development or record to queue
+    // 2. Fail closed in production instead of faking SMTP delivery
+    if (process.env.NODE_ENV === 'production') {
+      await this.logEmailDelivery(db, options.to, options.subject, 'resend', 'FAILED', undefined, lastError);
+      return {
+        success: false,
+        provider: 'resend',
+        error: lastError
+      };
+    }
+
+    // 3. Development / Test mock delivery
     const mockId = `msg_${uuidv4().substring(0, 16)}`;
-    await this.logEmailDelivery(
-      db,
-      options.to,
-      options.subject,
-      process.env.NODE_ENV === 'production' ? 'smtp' : 'mock',
-      'SUCCESS',
-      mockId
-    );
+    await this.logEmailDelivery(db, options.to, options.subject, 'mock', 'SUCCESS', mockId);
 
     return {
       success: true,
-      provider: process.env.NODE_ENV === 'production' ? 'smtp' : 'mock',
+      provider: 'mock',
       messageId: mockId
     };
   }
