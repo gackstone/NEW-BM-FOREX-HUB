@@ -5,7 +5,7 @@
 
 export interface CompanyContactConfig {
   companyName: string;
-  parentEntity: string;
+  parentEntity?: string;
   licenceNumber: string;
   website: string;
   websiteUrl: string;
@@ -29,7 +29,6 @@ export interface CompanyContactConfig {
 
 export const COMPANY_DETAILS: CompanyContactConfig = {
   companyName: 'BM FOREX HUB LTD',
-  parentEntity: 'VARBAN COMPANY LIMITED',
   licenceNumber: 'PVT-PJUY6LJX',
   website: 'bmforexhub.exchange',
   websiteUrl: 'https://bmforexhub.exchange',

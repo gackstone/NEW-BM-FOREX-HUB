@@ -222,7 +222,7 @@ h1 { font-family: "Space Grotesk", sans-serif; font-size: 2rem; font-weight: 700
 
 <footer style="padding: 24px 0; border-top: 1px solid var(--line); text-align: center; font-size: 0.82rem; color: var(--dim); margin-top: 60px;">
   <div class="shell">
-    <p>&copy; <?= date('Y') ?> BM FOREX HUB. All Rights Reserved. Operated by Varban Company Limited (Parent: Stillrock Ventures).</p>
+    <p>&copy; <?= date('Y') ?> BM FOREX HUB. All Rights Reserved. Operated by BM FOREX HUB LTD (Parent: Stillrock Ventures).</p>
     <div style="display:flex; justify-content:center; gap:16px; margin-top:8px; flex-wrap:wrap;">
       <a href="terms.php">General Terms</a>
       <span style="color:var(--line);">|</span>

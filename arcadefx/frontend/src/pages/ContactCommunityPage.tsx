@@ -121,9 +121,11 @@ export const ContactCommunityPage: React.FC<ContactCommunityPageProps> = ({ isPu
                 <span className="text-sm font-bold text-content-primary block">
                   {COMPANY_DETAILS.companyName}
                 </span>
-                <span className="text-[11px] text-content-muted block">
-                  {COMPANY_DETAILS.parentEntity} • Licence: {COMPANY_DETAILS.licenceNumber}
-                </span>
+                {COMPANY_DETAILS.licenceNumber && (
+                  <span className="text-[11px] text-content-muted block">
+                    Licence: {COMPANY_DETAILS.licenceNumber}
+                  </span>
+                )}
               </div>
             </div>
 

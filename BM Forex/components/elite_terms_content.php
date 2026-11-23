@@ -2,7 +2,7 @@
 /**
  * BM FOREX HUB — Authoritative Elite Circle Terms and Conditions Content (v1.0)
  * Effective Date: 05 January 2026
- * Operating Entity: Varban Company Limited
+ * Operating Entity: BM FOREX HUB LTD
  * Associated Parent: Stillrock Ventures
  * Jurisdiction: Republic of Kenya
  *
@@ -22,7 +22,7 @@
     <div class="meta-grid">
       <div class="meta-item">Effective Date: <strong>05 January 2026</strong></div>
       <div class="meta-item">Version: <strong>1.0</strong></div>
-      <div class="meta-item">Operating Entity: <strong>Varban Company Limited</strong></div>
+      <div class="meta-item">Operating Entity: <strong>BM FOREX HUB LTD</strong></div>
       <div class="meta-item">Associated Parent: <strong>Stillrock Ventures</strong></div>
       <div class="meta-item">Jurisdiction: <strong>Republic of Kenya</strong></div>
       <div class="meta-item">Cycle Duration: <strong>4 Months Fixed</strong></div>
@@ -82,7 +82,7 @@
   <!-- Sections 1 to 39 -->
   <div class="legal-section" id="sec1">
     <h2>1. DEFINITIONS</h2>
-    <p><strong>Company</strong> means Varban Company Limited and, where applicable, related entities involved in administering BM FOREX HUB.<br>
+    <p><strong>Company</strong> means BM FOREX HUB LTD and, where applicable, related entities involved in administering BM FOREX HUB.<br>
     <strong>BM FOREX HUB</strong> means the trading, education, technology, marketing and/or financial-services brand operated by or on behalf of the Company.<br>
     <strong>Parent Company</strong> means Stillrock Ventures, where applicable.<br>
     <strong>Elite Circle</strong> means the program offered under the BM FOREX HUB brand.<br>
@@ -95,7 +95,7 @@
 
   <div class="legal-section" id="sec2">
     <h2>2. PARTIES AND CORPORATE STRUCTURE</h2>
-    <p>The Elite Circle may be marketed, administered, supported or operated through BM FOREX HUB and/or entities within the relevant corporate structure. The legal entity responsible for a transaction shall be identified in the relevant documentation. Where applicable, Varban Company Limited shall be the contracting or operating entity. Stillrock Ventures may act as a parent, holding, administrative, strategic or associated entity where applicable. Association with BM FOREX HUB does not automatically impose liability on shareholders, directors, employees, consultants, contractors or agents.</p>
+    <p>The Elite Circle may be marketed, administered, supported or operated through BM FOREX HUB and/or entities within the relevant corporate structure. The legal entity responsible for a transaction shall be identified in the relevant documentation. Where applicable, BM FOREX HUB LTD shall be the contracting or operating entity. Stillrock Ventures may act as a parent, holding, administrative, strategic or associated entity where applicable. Association with BM FOREX HUB does not automatically impose liability on shareholders, directors, employees, consultants, contractors or agents.</p>
   </div>
 
   <div class="legal-section" id="sec3">
@@ -289,7 +289,7 @@
   <div class="legal-section" id="sec39">
     <h2>39. COMPANY DETAILS</h2>
     <p><strong>Trading/Business Brand:</strong> BM FOREX HUB<br>
-    <strong>Operating Entity:</strong> Varban Company Limited<br>
+    <strong>Operating Entity:</strong> BM FOREX HUB LTD<br>
     <strong>Parent / Associated Company:</strong> Stillrock Ventures<br>
     <strong>Official Support Contact:</strong> +254 785 618608<br>
     <strong>Official Website:</strong> bmforexhub.exchange<br>

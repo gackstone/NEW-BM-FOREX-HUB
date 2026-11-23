@@ -90,7 +90,7 @@ assertTest("terms-elite.php file exists", file_exists($termsEliteFile));
 $termsContent = file_get_contents($termsEliteFile) . (file_exists($termsCompFile) ? file_get_contents($termsCompFile) : '');
 assertTest("Contains 39 sections", strpos($termsContent, '39. COMPANY DETAILS') !== false);
 assertTest("Contains Effective Date 05 January 2026", strpos($termsContent, '05 January 2026') !== false);
-assertTest("Contains Operating Entity Varban Company Limited", strpos($termsContent, 'Varban Company Limited') !== false);
+assertTest("Contains Operating Entity BM FOREX HUB LTD", strpos($termsContent, 'BM FOREX HUB LTD') !== false);
 assertTest("Contains Parent Company Stillrock Ventures", strpos($termsContent, 'Stillrock Ventures') !== false);
 assertTest("Contains Jurisdiction Republic of Kenya", strpos($termsContent, 'Republic of Kenya') !== false);
 

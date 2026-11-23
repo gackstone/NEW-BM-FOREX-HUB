@@ -91,7 +91,7 @@ $enrollId = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
     mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
 );
 $serverNow = date('c');
-$termsHash = hash('sha256', 'BM FOREX HUB ELITE CIRCLE TERMS AND CONDITIONS | Effective Date: 05 January 2026 | Operating Entity: Varban Company Limited | Parent: Stillrock Ventures | Jurisdiction: Republic of Kenya | 4-Month Managed Investment Cycle');
+$termsHash = hash('sha256', 'BM FOREX HUB ELITE CIRCLE TERMS AND CONDITIONS | Effective Date: 05 January 2026 | Operating Entity: BM FOREX HUB LTD | Parent: Stillrock Ventures | Jurisdiction: Republic of Kenya | 4-Month Managed Investment Cycle');
 
 $stmt = $pdo->prepare("
     INSERT INTO elite_circle_enrollments (

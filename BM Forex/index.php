@@ -958,7 +958,7 @@ if (file_exists($sqliteFile)) {
     <strong>This is an educational tool, not financial advice.</strong> The ticker tape and chart are genuine real-time <strong>TradingView</strong> embedded widgets. Signal levels on each card are computed from <strong>real market data</strong>: ECB daily reference rates (FX majors via the Frankfurter API) and a live gold spot feed (gold-api.com). Do not use this output to place real trades. Forex, gold, and CFD trading is highly leveraged and carries a high risk of loss. Past performance does not indicate future results. Always consult a licensed financial advisor and use a regulated broker&rsquo;s live data and execution before trading with real capital.
   </div>
   <div class="foot-row">
-    <span>BM Forex Hub &bull; VARBAN COMPANY LIMITED &bull; Registered under Licence Number: PVT-PJUY6LJX &mdash;</span>
+    <span>BM Forex Hub &bull; Registered under Licence Number: PVT-PJUY6LJX &mdash;</span>
     <span id="footClock">&mdash;</span>
     <span id="utcClock" style="color:var(--ink-dim);">&mdash;</span>
   </div>

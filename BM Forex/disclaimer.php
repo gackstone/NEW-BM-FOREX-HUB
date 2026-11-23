@@ -176,7 +176,7 @@ footer a{color:var(--gold)}
 <p><strong>Business Address:</strong><br>Shoppers Paradise Building, 4th Floor<br>Kenyatta Avenue<br>Nakuru, Kenya</p>
 
 </div></main>
-<footer><div class="shell"><a href="landing.php">Home</a> &middot; <a href="terms.php">Terms</a> &middot; <a href="privacy.php">Privacy</a> &middot; <a href="refund.php">Refund</a> &middot; <a href="risk-disclosure.php">Risk Disclosure</a> &middot; <a href="cookie-policy.php">Cookies</a> &middot; <a href="aml-kyc.php">AML &amp; KYC</a> &middot; <a href="copyright-ip.php">Copyright &amp; IP</a> &middot; <a href="disclaimer.php">Disclaimer</a> &middot; <a href="contact.php">Contact</a><p style="margin-top:8px">&copy; <?= date('Y') ?> BM FOREX HUB. All rights reserved.</p><p style="margin-top:4px">VARBAN COMPANY LIMITED &bull; Registered under Licence Number: PVT-PJUY6LJX</p></div></footer>
+<footer><div class="shell"><a href="landing.php">Home</a> &middot; <a href="terms.php">Terms</a> &middot; <a href="privacy.php">Privacy</a> &middot; <a href="refund.php">Refund</a> &middot; <a href="risk-disclosure.php">Risk Disclosure</a> &middot; <a href="cookie-policy.php">Cookies</a> &middot; <a href="aml-kyc.php">AML &amp; KYC</a> &middot; <a href="copyright-ip.php">Copyright &amp; IP</a> &middot; <a href="disclaimer.php">Disclaimer</a> &middot; <a href="contact.php">Contact</a><p style="margin-top:8px">&copy; <?= date('Y') ?> BM FOREX HUB. All rights reserved.</p><p style="margin-top:4px">Registered under Licence Number: PVT-PJUY6LJX</p></div></footer>
 <script src="js/motion.js" defer></script>
 <script src="js/ai-assistant.js" defer></script>
 </body>

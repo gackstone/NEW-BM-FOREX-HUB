@@ -42,13 +42,13 @@ if (file_exists(__DIR__ . '/../engine_config.php')) {
 // Canonical Terms Constants (Source of Truth: BM FOREX HUB Elite Circle Terms & Conditions)
 define('ELITE_TERMS_VERSION', '1.0');
 define('ELITE_TERMS_EFFECTIVE_DATE', '2026-01-05');
-define('ELITE_OPERATING_ENTITY', 'Varban Company Limited');
+define('ELITE_OPERATING_ENTITY', 'BM FOREX HUB LTD');
 define('ELITE_PARENT_COMPANY', 'Stillrock Ventures');
 define('ELITE_JURISDICTION', 'Republic of Kenya');
 define('ELITE_CYCLE_MONTHS', 4);
 
 // Canonical Terms Text for deterministic SHA-256 hash calculation
-const CANONICAL_TERMS_SUMMARY = "BM FOREX HUB ELITE CIRCLE TERMS AND CONDITIONS | Effective Date: 05 January 2026 | Operating Entity: Varban Company Limited | Parent: Stillrock Ventures | Jurisdiction: Republic of Kenya | 4-Month Managed Investment Cycle";
+const CANONICAL_TERMS_SUMMARY = "BM FOREX HUB ELITE CIRCLE TERMS AND CONDITIONS | Effective Date: 05 January 2026 | Operating Entity: BM FOREX HUB LTD | Parent: Stillrock Ventures | Jurisdiction: Republic of Kenya | 4-Month Managed Investment Cycle";
 define('ELITE_TERMS_CONTENT_HASH', hash('sha256', CANONICAL_TERMS_SUMMARY));
 
 function send_response($data, $code = 200) {

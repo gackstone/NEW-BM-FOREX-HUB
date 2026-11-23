@@ -300,7 +300,7 @@ body{background:#0B0F14;color:#FFFFFF;font-family:'Inter',system-ui,sans-serif;m
           <div class="terms-meta">
             <span><strong>Effective Date:</strong> 05 January 2026</span>
             <span><strong>Version:</strong> 1.0</span>
-            <span><strong>Operating Entity:</strong> Varban Company Limited</span>
+            <span><strong>Operating Entity:</strong> BM FOREX HUB LTD</span>
             <span><strong>Associated:</strong> Stillrock Ventures</span>
             <span><strong>Jurisdiction:</strong> Republic of Kenya</span>
           </div>
@@ -313,7 +313,7 @@ body{background:#0B0F14;color:#FFFFFF;font-family:'Inter',system-ui,sans-serif;m
 
         <div class="terms-section">
           <h5>1. DEFINITIONS</h5>
-          <p><strong>Company</strong> means Varban Company Limited and, where applicable, related entities involved in administering BM FOREX HUB.<br>
+          <p><strong>Company</strong> means BM FOREX HUB LTD and, where applicable, related entities involved in administering BM FOREX HUB.<br>
           <strong>BM FOREX HUB</strong> means the trading, education, technology, marketing and/or financial-services brand operated by or on behalf of the Company.<br>
           <strong>Parent Company</strong> means Stillrock Ventures, where applicable.<br>
           <strong>Elite Circle</strong> means the program offered under the BM FOREX HUB brand.<br>
@@ -326,7 +326,7 @@ body{background:#0B0F14;color:#FFFFFF;font-family:'Inter',system-ui,sans-serif;m
 
         <div class="terms-section">
           <h5>2. PARTIES AND CORPORATE STRUCTURE</h5>
-          <p>The Elite Circle may be marketed, administered, supported or operated through BM FOREX HUB and/or entities within the relevant corporate structure. The legal entity responsible for a transaction shall be identified in the relevant documentation. Where applicable, Varban Company Limited shall be the contracting or operating entity. Stillrock Ventures may act as a parent, holding, administrative, strategic or associated entity where applicable. Association with BM FOREX HUB does not automatically impose liability on shareholders, directors, employees, consultants, contractors or agents.</p>
+          <p>The Elite Circle may be marketed, administered, supported or operated through BM FOREX HUB and/or entities within the relevant corporate structure. The legal entity responsible for a transaction shall be identified in the relevant documentation. Where applicable, BM FOREX HUB LTD shall be the contracting or operating entity. Stillrock Ventures may act as a parent, holding, administrative, strategic or associated entity where applicable. Association with BM FOREX HUB does not automatically impose liability on shareholders, directors, employees, consultants, contractors or agents.</p>
         </div>
 
         <div class="terms-section">
@@ -520,7 +520,7 @@ body{background:#0B0F14;color:#FFFFFF;font-family:'Inter',system-ui,sans-serif;m
         <div class="terms-section">
           <h5>39. COMPANY DETAILS</h5>
           <p><strong>Trading/Business Brand:</strong> BM FOREX HUB<br>
-          <strong>Operating Entity:</strong> Varban Company Limited<br>
+          <strong>Operating Entity:</strong> BM FOREX HUB LTD<br>
           <strong>Parent / Associated Company:</strong> Stillrock Ventures<br>
           <strong>Official Support Contact:</strong> +254 785 618608<br>
           <strong>Official Website:</strong> bmforexhub.exchange<br>
@@ -595,7 +595,7 @@ body{background:#0B0F14;color:#FFFFFF;font-family:'Inter',system-ui,sans-serif;m
 
 <!-- Footer -->
 <footer style="margin-top:40px;padding:20px 24px;border-top:1px solid #1e2d42;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:0.77rem;color:#5b6475;">
-  <div>&copy; <?= date('Y') ?> BM Forex Hub. Operating Entity: Varban Company Limited.</div>
+  <div>&copy; <?= date('Y') ?> BM Forex Hub. Operating Entity: BM FOREX HUB LTD.</div>
   <div style="display:flex;gap:16px;flex-wrap:wrap;">
     <a href="terms.php" style="color:#5b6475;text-decoration:none;">Terms of Use</a>
     <span style="color:#1e2d42;">|</span>

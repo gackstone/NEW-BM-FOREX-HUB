@@ -306,7 +306,7 @@ section{padding:60px 0}
 <footer><div class="shell">
 <div class="links"><a href="landing.php">Home</a> · <a href="about.php">About</a> · <a href="terms.php">Terms</a> · <a href="privacy.php">Privacy</a> · <a href="refund.php">Refund</a> · <a href="risk-disclosure.php">Risk Disclosure</a> · <a href="cookie-policy.php">Cookies</a> · <a href="aml-kyc.php">AML &amp; KYC</a> · <a href="copyright-ip.php">Copyright &amp; IP</a> · <a href="disclaimer.php">Disclaimer</a> · <a href="contact.php">Contact</a></div>
 <p>&copy; <?= date('Y') ?> BM FOREX HUB. All rights reserved.</p>
-<p style="margin-top:4px">VARBAN COMPANY LIMITED &bull; Registered under Licence Number: PVT-PJUY6LJX</p>
+<p style="margin-top:4px">Registered under Licence Number: PVT-PJUY6LJX</p>
 </div></footer>
 
 <script src="js/motion.js" defer></script>
